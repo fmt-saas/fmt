@@ -23,10 +23,11 @@ class CondominiumBankAccount extends BankAccount {
                 'type'              => 'many2one',
                 'description'       => "The condominium the accounting entry refers to.",
                 'foreign_object'    => 'realestate\property\Condominium',
-                //'readonly'          => true
                 'visible'           => ['organisation_id', '=', null],
                 'dependents'        => ['condominium_identity_id'],
-                'onupdate'          => 'onupdateCondoId'
+                'onupdate'          => 'onupdateCondoId',
+                'readonly'          => true,
+                'required'          => true
             ],
 
             'object_class' => [
@@ -225,6 +226,10 @@ class CondominiumBankAccount extends BankAccount {
                         ->update(['description' => $condominiumBankAccount['name']], $lang);
                 });
         }
+    }
+
+    protected static function onafterinstantiate($self) {
+        $self->transition('validate');
     }
 
     protected static function onafterValidate($self) {

@@ -2,6 +2,11 @@
     "name": "Bank Account List ",
     "description": "This view is intended for displaying the bank accounts",
     "controller": "finance_bank_BankAccount_collect",
+    "header": {
+        "actions": {
+            "ACTION.CREATE": false
+        }
+    },
     "layout": {
         "items": [
             {

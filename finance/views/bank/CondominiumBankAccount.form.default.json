@@ -70,6 +70,11 @@
                                                 "type": "field",
                                                 "value": "bank_country",
                                                 "width": "25%"
+                                            },
+                                            {
+                                                "type": "field",
+                                                "value": "bank_account_suffix",
+                                                "width": "25%"
                                             }
                                         ]
                                     },
