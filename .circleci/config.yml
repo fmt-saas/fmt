@@ -21,7 +21,7 @@ jobs:
           name: Clone equal (#todo - use dockerhub image)
           command: |
             git clone https://github.com/equalframework/equal.git ~/repo
-            git checkout 2.0.2
+            git checkout 2.0.3
             mv ~/repo/packages ~/repo/packages.core
       - checkout:
           path: ~/repo/packages
@@ -96,7 +96,7 @@ jobs:
           name: Clone equal (#todo - use dockerhub image)
           command: |
             git clone https://github.com/equalframework/equal.git ~/repo
-            git checkout 2.0.2
+            git checkout 2.0.3
             mv ~/repo/packages ~/repo/packages.core
       - checkout:
           path: ~/repo/packages
