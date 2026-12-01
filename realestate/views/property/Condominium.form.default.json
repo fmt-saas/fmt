@@ -302,7 +302,7 @@
                                                         "layout": "inline",
                                                         "actions": {
                                                             "ACTION.SELECT" : false,
-                                                            "ACTION.ADD" : true
+                                                            "ACTION.CREATE" : true
                                                         }
                                                     }
                                                 }
