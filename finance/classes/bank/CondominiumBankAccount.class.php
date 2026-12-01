@@ -225,12 +225,16 @@ class CondominiumBankAccount extends BankAccount {
         $self->do('refresh_account_names');
     }
 
-    /*
+
     protected static function onafterinstantiate($self) {
         parent::onafterinstantiate($self);
-        $self->do('schedule_validation');
+        try {
+            $self->do('schedule_validation');
+        }
+        catch(\Exception $e) {
+            trigger_error('APP::unable to validate CondominiumBankAccountafter instantiation', EQ_REPORT_WARNING);
+        }
     }
-    */
 
     protected static function doScheduleValidation($self, $cron) {
         foreach($self->ids() as $id) {
