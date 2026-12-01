@@ -7,6 +7,7 @@
 namespace finance\bank;
 
 use core\Lang;
+use core\Task;
 use finance\accounting\Account;
 use finance\accounting\AccountBalanceChange;
 use finance\accounting\FiscalYear;
@@ -189,6 +190,10 @@ class CondominiumBankAccount extends BankAccount {
 
     public static function getPolicies(): array {
         return [
+            'can_schedule_validation' => [
+                'description' => 'Checks that the Bank Account is instantiated before scheduling its validation.',
+                'function'    => 'policyCanScheduleValidation'
+            ],
             'is_valid' => [
                 'description' => 'Verifies that the mandatory values are present for Condominium validation.',
                 'function'    => 'policyIsValid'
@@ -207,12 +212,51 @@ class CondominiumBankAccount extends BankAccount {
                 'description'   => 'Refresh the names of the related accounting accounts.',
                 'policies'      => [],
                 'function'      => 'doRefreshAccountNames'
+            ],
+            'schedule_validation' => [
+                'description'   => 'Schedule the automatic validation of the Bank Account.',
+                'policies'      => ['can_schedule_validation'],
+                'function'      => 'doScheduleValidation'
             ]
         ]);
     }
 
     protected static function onupdateDescription($self) {
         $self->do('refresh_account_names');
+    }
+
+    protected static function onafterinstantiate($self) {
+        parent::onafterinstantiate($self);
+        $self->do('schedule_validation');
+    }
+
+    protected static function policyCanScheduleValidation($self) {
+        $result = [];
+
+        $self->read(['state']);
+        foreach($self as $id => $condominiumBankAccount) {
+            if($condominiumBankAccount['state'] !== 'instance') {
+                $result[$id] = [
+                    'invalid_state' => 'The Bank Account must be instantiated before its validation can be scheduled.'
+                ];
+            }
+        }
+
+        return $result;
+    }
+
+    protected static function doScheduleValidation($self, $cron) {
+        foreach($self->ids() as $id) {
+            $task_name = "finance_bank_CondominiumBankAccount_validate.{$id}";
+
+            $cron->schedule(
+                $task_name,
+                time() + 1,
+                'finance_bank_CondominiumBankAccount_validate',
+                ['id' => $id]
+            );
+
+        }
     }
 
     protected static function doRefreshAccountNames($self) {
