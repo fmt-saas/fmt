@@ -230,6 +230,7 @@ class CondominiumBankAccount extends BankAccount {
     }
 
     protected static function onafterinstantiate($self) {
+        parent::onafterinstantiate($self);
         $self->transition('validate');
     }
 
@@ -273,6 +274,8 @@ class CondominiumBankAccount extends BankAccount {
             }
 
         }
+
+        return $result;
     }
 
     protected static function onupdateCondoId($self) {

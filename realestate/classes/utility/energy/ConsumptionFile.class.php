@@ -40,19 +40,31 @@ class ConsumptionFile extends \equal\orm\Model {
             ],
 
             'code' => [
-                'type'        => 'string',
-                'description' => 'Code identifying the consumption file.',
-                'required'    => true,
-                'dependents'  => ['name']
+                'type'           => 'string',
+                'description'    => 'Code identifying the consumption file.',
+                'required'       => true,
+                'dependents'     => ['name']
+            ],
+
+            'date_contract_from' => [
+                'type'           => 'date',
+                'description'    => 'Date on which the consumption contract starts.',
+                'required'       => true
+            ],
+
+            'date_first_statement' => [
+                'type'           => 'date',
+                'description'    => 'Date of the first consumption statement.',
+                'required'       => true
             ],
 
             'name' => [
-                'type'        => 'computed',
-                'result_type' => 'string',
-                'description' => 'Display name composed of the supplier name and consumption file code.',
-                'function'    => 'calcName',
-                'store'       => true,
-                'readonly'    => true
+                'type'           => 'computed',
+                'result_type'    => 'string',
+                'description'    => 'Display name composed of the supplier name and consumption file code.',
+                'function'       => 'calcName',
+                'store'          => true,
+                'readonly'       => true
             ],
 
             'consumption_file_sections_ids' => [
@@ -82,13 +94,13 @@ class ConsumptionFile extends \equal\orm\Model {
             ],
 
             'status' => [
-                'type'        => 'string',
-                'description' => 'Current configuration status of the consumption file.',
-                'selection'   => [
+                'type'           => 'string',
+                'description'    => 'Current configuration status of the consumption file.',
+                'selection'      => [
                     'pending',
                     'ready'
                 ],
-                'default'     => 'pending'
+                'default'        => 'pending'
             ]
         ];
     }

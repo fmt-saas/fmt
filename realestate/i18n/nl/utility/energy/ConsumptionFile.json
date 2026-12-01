@@ -7,6 +7,8 @@
         "accounting_account_id": {"label": "Boekhoudrekening", "description": "Boekhoudrekening die voor de verbruiksafrekening wordt gebruikt.", "help": "Selecteer de verbruiksafrekeningrekening die bij de gekozen mede-eigendom hoort."},
         "suppliership_id": {"label": "Leverancierscontract", "description": "Leverancierscontract dat aan het dossier is gekoppeld.", "help": "Het contract moet tot de geselecteerde mede-eigendom behoren."},
         "code": {"label": "Code", "description": "Code die het verbruiksdossier identificeert.", "help": "Voer de identificatie voor deze leveranciersconfiguratie in."},
+        "date_contract_from": {"label": "Startdatum contract", "description": "Datum waarop het verbruikscontract ingaat.", "help": "Voer de eerste dag in die door het verbruikscontract wordt gedekt."},
+        "date_first_statement": {"label": "Datum eerste afrekening", "description": "Datum van de eerste verbruiksafrekening.", "help": "Voer de einddatum van de eerste afrekenperiode in; die periode mag korter zijn dan één jaar."},
         "name": {"label": "Naam", "description": "Weergavenaam samengesteld uit leverancier en dossiercode.", "help": "Deze waarde wordt automatisch berekend."},
         "status": {"label": "Status", "description": "Huidige configuratiestatus.", "help": "Validatie vergrendelt de mede-eigendom, het contract en de code.", "selection": {"pending": "In afwachting", "ready": "Klaar"}},
         "consumption_file_sections_ids": {"label": "Secties", "description": "Boekhoudkundige secties van het dossier.", "help": "Minstens één volledige sectie is vereist voor validatie."},
