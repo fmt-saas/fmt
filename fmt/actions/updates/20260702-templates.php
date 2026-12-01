@@ -3,6 +3,13 @@
 use communication\template\Template;
 use communication\template\TemplatePart;
 
+eQual::announce([
+    'description'   => 'Update payment-reminder correspondence templates.',
+    'params'        => [],
+    'access'        => ['visibility' => 'private'],
+    'providers'     => ['orm']
+]);
+
 ['orm' => $orm] = eQual::inject(['orm']);
 
 $events = $orm->disableEvents();

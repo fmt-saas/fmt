@@ -34,8 +34,7 @@ class AssemblyRepresentation extends \equal\orm\Model {
                 'type'              => 'many2one',
                 'description'       => "Attendee holder of the proxy.",
                 'foreign_object'    => 'realestate\governance\AssemblyAttendee',
-                'required'          => true,
-                'dependents'        => ['identity_id']
+                'required'          => true
             ],
 
             'ownership_id' => [

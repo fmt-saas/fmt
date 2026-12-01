@@ -166,6 +166,14 @@ class PurchaseInvoiceLine extends \purchase\accounting\invoice\PurchaseInvoiceLi
                 'domain'            => ['condo_id', '=', 'object.condo_id']
             ],
 
+            'vat_rate' => [
+                'type'              => 'float',
+                'usage'             => 'amount/rate',
+                'description'       => 'VAT rate to be applied.',
+                'default'           => 0.0,
+                'dependents'        => ['vat'] // #memo - price should not be reset here, because field not computed
+            ],
+
             'price' => [
                 'type'              => 'float',
                 'usage'             => 'amount/money:2',

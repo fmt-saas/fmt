@@ -234,7 +234,17 @@ class AssemblyAttendee extends \equal\orm\Model {
                 ],
                 'description'       => "Workflow status of the assembly attendee.",
                 'default'           => 'pending'
-            ]
+            ],
+
+            'ownerships_ids' => [
+                'type'              => 'many2many',
+                'foreign_object'    => 'realestate\ownership\Ownership',
+                'foreign_field'     => 'attendees_ids',
+                'rel_table'         => 'realestate_governance_attendee_rel_ownership',
+                'rel_foreign_key'   => 'ownership_id',
+                'rel_local_key'     => 'attendee_id',
+                'description'       => "Ownership that are represented over time by the attendee."
+            ],
         ];
     }
 

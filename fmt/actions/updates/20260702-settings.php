@@ -1,6 +1,13 @@
 <?php
 use fmt\setting\Setting;
 
+eQual::announce([
+    'description'   => 'Initialize payment-reminder settings.',
+    'params'        => [],
+    'access'        => ['visibility' => 'private'],
+    'providers'     => ['orm']
+]);
+
 ['orm' => $orm] = eQual::inject(['orm']);
 
 $events = $orm->disableEvents();

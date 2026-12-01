@@ -115,7 +115,6 @@ class OwnershipTransfer extends \equal\orm\Model {
 
             'financial_statement_sent_date' => [
                 'type'              => 'date',
-                'default'           => false,
                 'description'       => "Date at which the settlement documents have been sent to the notary."
             ],
 

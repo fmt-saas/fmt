@@ -82,7 +82,6 @@ class ExpenseStatementOwnerLine extends \sale\accounting\invoice\SaleInvoiceLine
                 'description'       => "Accounting account the entry relates to.",
                 'required'          => true,
                 'ondelete'          => 'null',
-                'dependents'        => ['journal_id'],
                 'domain'            => [['condo_id', '=', 'object.condo_id'], ['is_control_account', '=', false]]
             ],
 

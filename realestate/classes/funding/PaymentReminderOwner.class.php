@@ -22,12 +22,9 @@ class PaymentReminderOwner extends \equal\orm\Model {
             ],
 
             'ownership_id' => [
-                'type'              => 'computed',
-                'result_type'       => 'many2one',
+                'type'              => 'many2one',
                 'description'       => "The ownership that the funding reminder refers to.",
-                'foreign_object'    => 'realestate\ownership\Ownership',
-                'store'             => true,
-                'relation'          => ['funding_id' => 'ownership_id']
+                'foreign_object'    => 'realestate\ownership\Ownership'
             ],
 
             'payment_reminder_id' => [

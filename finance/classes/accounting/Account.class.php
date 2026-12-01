@@ -339,7 +339,6 @@ class Account extends Model {
                 'foreign_object'    => 'finance\accounting\Matching',
                 'foreign_field'     => 'accounting_account_id',
                 'description'       => 'Matchings targeting the account.',
-                'visible'           => ['is_matchable', '=', true],
                 'domain'            => [['condo_id', '=', 'object.condo_id'], ['condo_id', '<>', null]]
             ],
 

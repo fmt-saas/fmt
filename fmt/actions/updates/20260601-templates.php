@@ -3,6 +3,13 @@
 use communication\template\Template;
 use communication\template\TemplatePart;
 
+eQual::announce([
+    'description'   => 'Add the first ownership-transfer paragraph template.',
+    'params'        => [],
+    'access'        => ['visibility' => 'private'],
+    'providers'     => ['orm']
+]);
+
 ['orm' => $orm] = eQual::inject(['orm']);
 
 $events = $orm->disableEvents();

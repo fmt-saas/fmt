@@ -34,7 +34,6 @@ class DocumentImport extends Model {
                 'description'       => "The condominium the document belongs to.",
                 'help'              => "At first, this value can be left to null (might be assigned manually or retrieved from document filename).",
                 'foreign_object'    => 'realestate\property\Condominium',
-                'dependents'        => ['suppliership_id'],
                 'required'          => true
             ],
 
@@ -48,8 +47,7 @@ class DocumentImport extends Model {
             'supplier_id' => [
                 'type'              => 'many2one',
                 'description'       => "The supplier the document originates from.",
-                'foreign_object'    => 'purchase\supplier\Supplier',
-                'dependents'        => ['suppliership_id'],
+                'foreign_object'    => 'purchase\supplier\Supplier'
             ],
 
             'name' => [

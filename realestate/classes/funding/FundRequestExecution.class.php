@@ -92,7 +92,7 @@ class FundRequestExecution extends \realestate\sale\accounting\invoice\SaleInvoi
                 'type'              => 'date',
                 'description'       => 'The date on which the invoice is recorded in the accounting system.',
                 'default'           => function () { return time(); },
-                'dependents'        => ['emission_date', 'fiscal_year_id', 'fiscal_period_id']
+                'dependents'        => ['fiscal_year_id', 'fiscal_period_id']
             ],
 
             'invoice_type' => [

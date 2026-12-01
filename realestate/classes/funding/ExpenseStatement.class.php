@@ -80,6 +80,15 @@ class ExpenseStatement extends \realestate\sale\accounting\invoice\SaleInvoice {
                 'readonly'          => true
             ],
 
+            'posting_date' => [
+                'type'              => 'date',
+                'description'       => 'The date at which the invoice is recorded in the accounting system.',
+                'default'           => function () { return time(); },
+                'help'              => 'There is a distinction between the requested posting date and the time at which the invoice is actually posted (emission date).',
+                // #memo - `fiscal_period_id` isn't computed in ExpenseStatement
+                // 'dependents'        => ['fiscal_period_id']
+            ],
+
             'fiscal_period_id' => [
                 'type'              => 'many2one',
                 'foreign_object'    => 'finance\accounting\FiscalPeriod',

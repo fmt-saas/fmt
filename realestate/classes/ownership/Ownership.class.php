@@ -239,7 +239,7 @@ class Ownership extends \equal\orm\Model {
 
             'fundings_ids' => [
                 'type'              => 'one2many',
-                'foreign_object'    => 'sale\pay\Funding',
+                'foreign_object'    => 'realestate\sale\pay\Funding',
                 'foreign_field'     => 'ownership_id',
                 'description'       => 'The fundings that relate to the ownership.'
             ],
