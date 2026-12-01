@@ -197,7 +197,7 @@ class CondominiumBankAccount extends BankAccount {
     }
 
     public static function getActions() {
-        return [
+        return array_merge(parent::getActions(), [
             'generate_accounts' => [
                 'description'   => 'Generate mandatory accounting Accounts for Ownership.',
                 'policies'      => [],
@@ -208,7 +208,7 @@ class CondominiumBankAccount extends BankAccount {
                 'policies'      => [],
                 'function'      => 'doRefreshAccountNames'
             ]
-        ];
+        ]);
     }
 
     protected static function onupdateDescription($self) {
@@ -227,11 +227,6 @@ class CondominiumBankAccount extends BankAccount {
                         ->update(['description' => $condominiumBankAccount['name']], $lang);
                 });
         }
-    }
-
-    protected static function onafterinstantiate($self) {
-        parent::onafterinstantiate($self);
-        $self->transition('validate');
     }
 
     protected static function onafterValidate($self) {
