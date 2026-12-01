@@ -1,0 +1,45 @@
+{
+    "name": "Messages",
+    "description": "List of agent messages.",
+    "sort": "desc",
+    "order": "created",
+    "layout": {
+        "items": [
+            {
+                "type": "field",
+                "value": "created",
+                "width": "15%",
+                "sortable": true,
+                "readonly": true
+            },
+            {
+                "type": "field",
+                "value": "conversation_id",
+                "width": "30%"
+            },
+            {
+                "type": "field",
+                "value": "sequence",
+                "width": "10%",
+                "sortable": true
+            },
+            {
+                "type": "field",
+                "value": "role",
+                "width": "15%",
+                "sortable": true
+            },
+            {
+                "type": "field",
+                "value": "status",
+                "width": "15%",
+                "sortable": true
+            },
+            {
+                "type": "field",
+                "value": "content",
+                "width": "30%"
+            }
+        ]
+    }
+}

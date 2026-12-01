@@ -15,9 +15,6 @@ use automation\agent\Message;
 use automation\agent\provider\OpenAIProvider;
 
 [$params, $providers] = eQual::announce([
-    'type'          => 'do',
-    'name'          => 'automation_agent_continue',
-    'package_name'  => 'automation',
     'description'   => 'Advance the pending agent message by exactly one LLM and tool orchestration round.',
     'params'        => [
         'conversation_id' => [
