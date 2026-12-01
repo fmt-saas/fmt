@@ -24,6 +24,15 @@
             "help": ""
         }
     },
-    "view": {},
+    "view": {
+        "form.default": {
+            "name": "Canal de conversation",
+            "description": "Configurer un canal et consulter ses conversations."
+        },
+        "list.default": {
+            "name": "Canaux de conversation",
+            "description": "Liste des canaux de conversation."
+        }
+    },
     "error": {}
 }

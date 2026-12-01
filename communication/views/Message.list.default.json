@@ -1,0 +1,26 @@
+{
+    "name": "Messages",
+    "description": "List of messages.",
+    "sort": "desc",
+    "order": "moment",
+    "layout": {
+        "items": [
+            {
+                "type": "field",
+                "value": "moment",
+                "width": "25%",
+                "sortable": true
+            },
+            {
+                "type": "field",
+                "value": "user_id",
+                "width": "25%"
+            },
+            {
+                "type": "field",
+                "value": "content",
+                "width": "50%"
+            }
+        ]
+    }
+}

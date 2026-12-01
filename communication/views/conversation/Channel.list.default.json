@@ -1,0 +1,21 @@
+{
+    "name": "Conversation channels",
+    "description": "List of conversation channels.",
+    "sort": "asc",
+    "order": "name",
+    "layout": {
+        "items": [
+            {
+                "type": "field",
+                "value": "name",
+                "width": "50%",
+                "sortable": true
+            },
+            {
+                "type": "field",
+                "value": "organisation_id",
+                "width": "50%"
+            }
+        ]
+    }
+}
