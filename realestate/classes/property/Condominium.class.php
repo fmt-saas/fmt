@@ -504,7 +504,7 @@ class Condominium extends Identity {
         return $result;
     }
 
-    public static function onupdateIdentityId($self) {
+    protected static function onupdateIdentityId($self) {
         $self->read(['identity_id']);
         foreach($self as $id => $condominium) {
             if($condominium['identity_id']) {
@@ -655,8 +655,16 @@ class Condominium extends Identity {
         return $result;
     }
 
-    protected static function policyCanOpenFiscalYear($self, $user_id, $access) {
+    /**
+     * @param \equal\orm\Collection             $self
+     * @param \equal\auth\AuthenticationManager $auth
+     * @param \equal\access\AccessController    $access
+     * @return array
+     */
+    protected static function policyCanOpenFiscalYear($self, $auth, $access) {
         $result = [];
+
+        $user_id = $auth->userId();
 
         $self->read(['creator']);
         $authorized_roles = ['director', 'manager', 'condo_manager'];
@@ -677,13 +685,17 @@ class Condominium extends Identity {
         return $result;
     }
 
-    protected static function policyCanCreateDraftFiscalYear($self, $user_id) {
+    /**
+     * @param \equal\orm\Collection             $self
+     * @param \equal\auth\AuthenticationManager $auth
+     * @param \equal\access\AccessController    $access
+     * @return array
+     */
+    protected static function policyCanCreateDraftFiscalYear($self, $auth, $access) {
         $result = [];
-        /** @var \fmt\access\AccessController */
         /*
         // #todo - idem (see above)
-        ['access' => $access] = \eQual::inject(['access']);
-
+        $user_id = $auth->userId();
         foreach($self as $id => $condominium) {
             if(!$access->userHasCondoRole($user_id, ['manager', 'accountant'], $id)) {
                 trigger_error("APP::user {$user_id} has no role not amongst requested condo role for condo {$id}.", EQ_REPORT_WARNING);

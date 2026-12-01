@@ -455,7 +455,7 @@ class FundRequestExecution extends \realestate\sale\accounting\invoice\SaleInvoi
         }
     }
 
-    public static function doAssignInvoiceNumber($self) {
+    protected static function doAssignInvoiceNumber($self) {
         $self->read(['organisation_id', 'condo_id', 'fiscal_year_id' => ['code'], 'fiscal_period_id' => ['code']]);
         foreach($self as $id => $requestExecution) {
             $format = Setting::get_value(
@@ -535,7 +535,7 @@ class FundRequestExecution extends \realestate\sale\accounting\invoice\SaleInvoi
         return $result;
     }
 
-    public static function doPerformExecution($self) {
+    protected static function doPerformExecution($self) {
         $self
             ->do('assign_invoice_number')
             ->do('generate_accounting_entry')
@@ -901,7 +901,7 @@ class FundRequestExecution extends \realestate\sale\accounting\invoice\SaleInvoi
      * When an execution has been called, an accounting entry has been generated, and it can no longer be modified.
      * However, it is possible to cancel it by passing a cancellation entry (reversal).
      */
-    public static function doGenerateAccountingEntry($self) {
+    protected static function doGenerateAccountingEntry($self) {
 
         $self->read([
                 'condo_id',

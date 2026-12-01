@@ -112,7 +112,7 @@ class Price extends Model {
         ];
     }
 
-    public static function calcName($self): array {
+    protected static function calcName($self): array {
         $result = [];
         $self->read([
             'product_id'    => ['sku'],
@@ -127,7 +127,7 @@ class Price extends Model {
         return $result;
     }
 
-    public static function calcPriceVat($self): array {
+    protected static function calcPriceVat($self): array {
         $result = [];
         $self->read(['price', 'vat_rate']);
         foreach($self as $id => $price) {

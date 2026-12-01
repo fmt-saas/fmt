@@ -186,7 +186,7 @@ class ExpenseStatementOwnerLine extends \sale\accounting\invoice\SaleInvoiceLine
         ];
     }
 
-    public static function calcName($self): array {
+    protected static function calcName($self): array {
         $result = [];
         $self->read(['date', 'description', 'account_id' => ['description']]);
         foreach($self as $id => $statementOwnerLine) {
@@ -205,7 +205,7 @@ class ExpenseStatementOwnerLine extends \sale\accounting\invoice\SaleInvoiceLine
         return $result;
     }
 
-    public static function calcPrice($self) {
+    protected static function calcPrice($self) {
         $result = [];
         $self->read(['owner_amount', 'tenant_amount']);
         foreach($self as $id => $statementOwnerLine) {

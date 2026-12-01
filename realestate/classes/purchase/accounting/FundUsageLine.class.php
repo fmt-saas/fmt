@@ -98,7 +98,7 @@ class FundUsageLine extends \equal\orm\Model {
         return $result;
     }
 
-    public static function calcExpenseAccountId($self) {
+    protected static function calcExpenseAccountId($self) {
         $result = [];
         $self->read(['condo_id', 'fund_account_id']);
         foreach($self as $id => $fundUsageLine) {

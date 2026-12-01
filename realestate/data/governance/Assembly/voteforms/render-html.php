@@ -9,7 +9,8 @@ use realestate\governance\Assembly;
 
 [$params, $providers] = eQual::announce([
     'description'   => 'Generate an html view of the vote forms for a given Assembly.',
-    'deprecated'    => 'This action is deprecated and should not be used anymore. Use either `realestate_governance_Assembly_voteforms_render-pdf` or `realestate_governance_Assembly_voteforms_single-pdf` providers instead.',
+    'help'          => 'This action is deprecated and should not be used anymore. Use either `realestate_governance_Assembly_voteforms_render-pdf` or `realestate_governance_Assembly_voteforms_single-pdf` providers instead.',
+    'deprecated'    => true,
     'params'        => [
         'id' => [
             'description'       => 'Identifier of the specific Assembly to consider.',

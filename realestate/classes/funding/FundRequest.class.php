@@ -325,7 +325,7 @@ class FundRequest extends \equal\orm\Model {
         return $result;
     }
 
-    public static function policyCanCancel($self): array {
+    protected static function policyCanCancel($self): array {
         // aucune execution posted ou aucune execution
         $result = [];
         $self->read(['status', 'request_executions_ids' => ['status']]);
@@ -348,7 +348,7 @@ class FundRequest extends \equal\orm\Model {
         return $result;
     }
 
-    public static function policyCanGenerateAllocation($self): array {
+    protected static function policyCanGenerateAllocation($self): array {
         $result = [];
         $self->read(['status', 'fiscal_year_id' => ['status']]);
 
@@ -369,7 +369,7 @@ class FundRequest extends \equal\orm\Model {
         return $result;
     }
 
-    public static function policyCanGenerateExecutions($self): array {
+    protected static function policyCanGenerateExecutions($self): array {
         $result = [];
         $self->read(['status', 'request_amount', 'allocated_amount']);
 
@@ -384,7 +384,7 @@ class FundRequest extends \equal\orm\Model {
         return $result;
     }
 
-    public static function policyHasMandatoryData($self): array {
+    protected static function policyHasMandatoryData($self): array {
         $result = [];
         $self->read(['condo_id', 'request_date', 'has_date_range', 'date_from', 'date_to', 'request_account_id', 'request_bank_account_id', 'payment_terms_id']);
         foreach($self as $id => $fundRequest) {
@@ -464,7 +464,7 @@ class FundRequest extends \equal\orm\Model {
         return null;
     }
 
-    public static function calcAllocatedAmount($self) {
+    protected static function calcAllocatedAmount($self) {
         $result = [];
         $self->read(['request_lines_ids' => ['allocated_amount']]);
         foreach($self as $id => $fundRequest) {
@@ -479,7 +479,7 @@ class FundRequest extends \equal\orm\Model {
         return $result;
     }
 
-    public static function calcRequestAmount($self) {
+    protected static function calcRequestAmount($self) {
         $result = [];
         $self->read(['request_lines_ids' => ['request_amount']]);
         foreach($self as $id => $fundRequest) {
@@ -594,7 +594,7 @@ class FundRequest extends \equal\orm\Model {
         return $result;
     }
 
-    public static function doGenerateAllocation($self) {
+    protected static function doGenerateAllocation($self) {
         $self->read([
                 'condo_id',
                 'date_from',
@@ -726,7 +726,7 @@ class FundRequest extends \equal\orm\Model {
     /**
      *
      */
-    public static function doGenerateExecutions($self) {
+    protected static function doGenerateExecutions($self) {
 
         $self->read([
                 'condo_id',

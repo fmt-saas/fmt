@@ -1,0 +1,14 @@
+{
+  "name": "Property lot statutory quota",
+  "plural": "Property lot statutory quotas",
+  "description": "Statutory shares assigned to a property lot.",
+  "model": {
+    "condo_id": { "label": "Condominium", "description": "Condominium containing the property lot.", "help": "Select the condominium concerned by the quota." },
+    "property_lot_id": { "label": "Property lot", "description": "Property lot associated with the quota.", "help": "Select the property lot defined in the deed." },
+    "property_lot_shares": { "label": "Statutory shares", "description": "Number of statutory shares assigned to the lot.", "help": "Enter the shares specified by the notarial deed." }
+  },
+  "view": {
+    "form.default": { "name": "Property lot statutory quota", "description": "Configure the statutory shares assigned to a property lot." },
+    "list.default": { "name": "Property lot statutory quotas", "description": "List of statutory shares assigned to property lots." }
+  }
+}

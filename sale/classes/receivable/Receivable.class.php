@@ -212,7 +212,7 @@ class Receivable extends Model {
         ];
     }
 
-    public static function calcName($self) {
+    protected static function calcName($self) {
         $result = [];
         $self->read(['sale_entry_id' => ['name', 'date', 'object_class'], 'product_id' => ['name']]);
         $date_format = Setting::get_value('core', 'locale', 'date_format', 'm/d/Y');
@@ -227,7 +227,7 @@ class Receivable extends Model {
         return $result;
     }
 
-    public static function calcTotal($self) {
+    protected static function calcTotal($self) {
         $result = [];
         $self->read(['qty', 'unit_price', 'free_qty', 'discount']);
         foreach($self as $id => $receivable) {
@@ -237,7 +237,7 @@ class Receivable extends Model {
         return $result;
     }
 
-    public static function calcPrice($self) {
+    protected static function calcPrice($self) {
         $result = [];
         $self->read(['total', 'vat_rate']);
         $currency_decimal_precision = Setting::get_value('core', 'locale', 'currency.decimal_precision', 2);

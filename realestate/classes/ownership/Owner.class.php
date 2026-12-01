@@ -354,7 +354,15 @@ class Owner extends Identity {
         }
     }
 
-    protected static function policyCanManageUserAccount($self, $user_id, $access): array {
+    /**
+     * @param \equal\orm\Collection             $self
+     * @param \equal\auth\AuthenticationManager $auth
+     * @param \equal\access\AccessController    $access
+     * @return array
+     */
+    protected static function policyCanManageUserAccount($self, $auth, $access): array {
+        $user_id = $auth->userId();
+
         $result = [];
         $is_allowed = $user_id === EQ_ROOT_USER_ID
             || $access->userHasGroup($user_id, 'admins')
@@ -443,7 +451,7 @@ class Owner extends Identity {
         }
     }
 
-    public static function onupdateIdentityId($self) {
+    protected static function onupdateIdentityId($self) {
         $self->read(['identity_id']);
         foreach($self as $id => $owner) {
             if($owner['identity_id']) {

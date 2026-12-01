@@ -104,7 +104,7 @@ class ExpenseStatementOwner extends \equal\orm\Model {
         ];
     }
 
-    public static function calcPropertyLotsCount($self) {
+    protected static function calcPropertyLotsCount($self) {
         $result = [];
         $self->read(['statement_owner_lines_ids' => ['property_lot_id']]);
         foreach($self as $id => $statementOwner) {
@@ -117,7 +117,7 @@ class ExpenseStatementOwner extends \equal\orm\Model {
         return $result;
     }
 
-    public static function calcExpenseAmount($self) {
+    protected static function calcExpenseAmount($self) {
         $result = [];
         $self->read(['statement_owner_lines_ids' => ['price']]);
         foreach($self as $id => $statementOwner) {

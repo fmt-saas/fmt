@@ -187,7 +187,7 @@ class Customer extends \identity\Identity {
         }
     }
 
-    public static function calcAddress($self) {
+    protected static function calcAddress($self) {
         $result = [];
         $self->read(['address_street', 'address_city']);
         foreach($self as $id => $customer) {

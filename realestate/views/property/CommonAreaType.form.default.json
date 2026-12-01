@@ -1,0 +1,26 @@
+{
+    "name": "Common area type",
+    "description": "Configure a category used for condominium common areas.",
+    "layout": {
+        "groups": [
+            {
+                "sections": [
+                    {
+                        "rows": [
+                            {
+                                "columns": [
+                                    {
+                                        "width": "100%",
+                                        "items": [
+                                            { "type": "field", "value": "name", "width": "100%" }
+                                        ]
+                                    }
+                                ]
+                            }
+                        ]
+                    }
+                ]
+            }
+        ]
+    }
+}

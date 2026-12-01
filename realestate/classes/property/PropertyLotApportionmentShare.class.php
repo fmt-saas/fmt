@@ -77,7 +77,7 @@ class PropertyLotApportionmentShare extends \equal\orm\Model {
         return parent::canupdate($self);
     }
 
-    public static function calcName($self) {
+    protected static function calcName($self) {
         $result = [];
         $self->read(['property_lot_id' => ['code', 'property_lot_ref'], 'property_lot_shares']);
         foreach($self as $id => $apportionment) {

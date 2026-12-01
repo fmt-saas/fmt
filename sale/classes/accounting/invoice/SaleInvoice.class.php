@@ -180,7 +180,7 @@ class SaleInvoice extends \finance\accounting\invoice\Invoice {
         ];
     }
 
-    public static function calcPriceBilled($self) {
+    protected static function calcPriceBilled($self) {
         $result = [];
         $self->read(['invoice_type', 'price']);
         foreach($self as $id => $invoice) {
@@ -301,7 +301,7 @@ class SaleInvoice extends \finance\accounting\invoice\Invoice {
         return $result;
     }
 
-    public static function calcPaymentReference($self): array {
+    protected static function calcPaymentReference($self): array {
         $result = [];
         $self->read(['status', 'invoice_number']);
         foreach($self as $id => $invoice) {
@@ -351,7 +351,7 @@ class SaleInvoice extends \finance\accounting\invoice\Invoice {
         return strtotime("+$delay_count days", $due_date);
     }
 
-    public static function calcDueDate($self): array {
+    protected static function calcDueDate($self): array {
         $result = [];
         $self->read(['emission_date', 'payment_terms_id' => ['delay_from', 'delay_count']]);
         foreach($self as $id => $invoice) {
@@ -446,7 +446,7 @@ class SaleInvoice extends \finance\accounting\invoice\Invoice {
     /**
      * Create new credit notes to reverse the invoices.
      */
-    public static function doReverseInvoice($self) {
+    protected static function doReverseInvoice($self) {
         $self->read([
                 'status',
                 'invoice_type',

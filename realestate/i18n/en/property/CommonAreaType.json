@@ -1,0 +1,12 @@
+{
+  "name": "Common area type",
+  "plural": "Common area types",
+  "description": "Category used to classify condominium common areas.",
+  "model": {
+    "name": { "label": "Name", "description": "Name of the common area type.", "help": "Enter a clear name for the category." }
+  },
+  "view": {
+    "form.default": { "name": "Common area type", "description": "Configure a category used for common areas." },
+    "list.default": { "name": "Common area types", "description": "List of categories used for common areas." }
+  }
+}

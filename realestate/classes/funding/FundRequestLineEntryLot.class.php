@@ -83,7 +83,7 @@ class FundRequestLineEntryLot extends \equal\orm\Model {
     /**
      * Reset parent objects allocated_amount
      */
-    public static function onupdateAllocatedAmount($self) {
+    protected static function onupdateAllocatedAmount($self) {
         $result = [];
         $self->read(['line_entry_id', 'request_line_id', 'fund_request_id']);
         foreach($self as $id => $entryLot) {

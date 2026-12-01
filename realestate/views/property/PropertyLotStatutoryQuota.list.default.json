@@ -1,0 +1,13 @@
+{
+    "name": "Property lot statutory quotas",
+    "description": "List of statutory shares assigned to property lots.",
+    "order": "property_lot_id",
+    "sort": "asc",
+    "layout": {
+        "items": [
+            { "type": "field", "value": "condo_id", "width": "30%" },
+            { "type": "field", "value": "property_lot_id", "width": "45%", "sortable": true },
+            { "type": "field", "value": "property_lot_shares", "width": "25%", "sortable": true }
+        ]
+    }
+}

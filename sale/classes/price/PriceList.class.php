@@ -123,7 +123,7 @@ class PriceList extends Model {
         ];
     }
 
-    public static function calcDuration($self): array {
+    protected static function calcDuration($self): array {
         $result = [];
         $self->read(['date_from', 'date_to']);
         foreach($self as $id => $list) {
@@ -133,7 +133,7 @@ class PriceList extends Model {
         return $result;
     }
 
-    public static function calcIsActive($self): array {
+    protected static function calcIsActive($self): array {
         $result = [];
         $self->read(['prices_ids', 'date_from', 'date_to', 'status']);
         $now = time();
@@ -149,7 +149,7 @@ class PriceList extends Model {
         return $result;
     }
 
-    public static function calcPricesCount($self): array {
+    protected static function calcPricesCount($self): array {
         $result = [];
         $self->read(['prices_ids']);
         foreach($self as $id => $list) {

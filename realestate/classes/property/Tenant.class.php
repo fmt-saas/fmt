@@ -66,7 +66,7 @@ class Tenant extends Identity {
         ];
     }
 
-    public static function onupdateIdentityId($self) {
+    protected static function onupdateIdentityId($self) {
         $self->read(['identity_id']);
         foreach($self as $id => $owner) {
             if($owner['identity_id']) {

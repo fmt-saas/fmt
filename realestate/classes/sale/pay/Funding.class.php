@@ -321,7 +321,16 @@ class Funding extends \sale\pay\Funding {
                 'store'             => false,
                 'readonly'          => true,
                 'visible'           => ['ownership_id', '<>', null]
-            ]
+            ],
+
+            'payment_reminders_ids' => [
+                'type'              => 'many2many',
+                'foreign_object'    => 'realestate\funding\PaymentReminder',
+                'foreign_field'     => 'fundings_ids',
+                'rel_table'         => 'realestate_ownership_transfer_rel_documents',
+                'rel_foreign_key'   => 'payment_reminder_id',
+                'rel_local_key'     => 'funding_id'
+            ],
 
         ];
     }

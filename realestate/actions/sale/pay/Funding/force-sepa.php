@@ -9,9 +9,6 @@ use realestate\purchase\accounting\invoice\PurchaseInvoice;
 use realestate\sale\pay\Funding;
 
 [$params, $providers] = eQual::announce([
-    'type'          => 'do',
-    'name'          => 'realestate_sale_pay_Funding_force-sepa',
-    'package_name'  => 'realestate',
     'description'   => 'Force SEPA generation for an outgoing Funding linked to a purchase invoice.',
     'params'        => [
         'id' =>  [

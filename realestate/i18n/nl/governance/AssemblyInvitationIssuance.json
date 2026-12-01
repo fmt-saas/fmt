@@ -1,0 +1,10 @@
+{
+  "name": "Uitgifte van uitnodigingen voor de vergadering",
+  "plural": "Uitgiften van uitnodigingen voor de vergadering",
+  "description": "Registratie van de uitgifte van uitnodigingen voor een vergadering.",
+  "model": {},
+  "view": {
+    "form.default": { "name": "Uitgifte van uitnodigingen", "description": "Bekijk de metadata van een uitgifte van uitnodigingen." },
+    "list.default": { "name": "Uitgiften van uitnodigingen", "description": "Lijst van uitgegeven uitnodigingen voor vergaderingen." }
+  }
+}

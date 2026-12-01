@@ -162,7 +162,7 @@ class SaleInvoice extends \sale\accounting\invoice\SaleInvoice {
     /**
      * Create the accounting entries according tp invoices lines.
      */
-    public static function doGenerateAccountingEntries($self) {
+    protected static function doGenerateAccountingEntries($self) {
         $self->read(['id', 'condo_id']);
         foreach($self as $id => $invoice) {
             try {
@@ -193,7 +193,7 @@ class SaleInvoice extends \sale\accounting\invoice\SaleInvoice {
         }
     }
 
-    public static function doAssignInvoiceNumber($self) {
+    protected static function doAssignInvoiceNumber($self) {
         $self->read(['condo_id', 'fiscal_year_id' => ['code'], 'fiscal_period_id' => ['code']]);
         foreach($self as $id => $invoice) {
             $format = Setting::get_value(

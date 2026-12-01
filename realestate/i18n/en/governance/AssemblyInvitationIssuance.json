@@ -1,0 +1,10 @@
+{
+  "name": "Assembly invitation issuance",
+  "plural": "Assembly invitation issuances",
+  "description": "Record representing the issuance of assembly invitations.",
+  "model": {},
+  "view": {
+    "form.default": { "name": "Assembly invitation issuance", "description": "Review the metadata of an assembly invitation issuance." },
+    "list.default": { "name": "Assembly invitation issuances", "description": "List of assembly invitation issuance records." }
+  }
+}

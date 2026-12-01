@@ -24,5 +24,14 @@
             "help": ""
         }
     },
-    "view": {}
+    "view": {
+        "form.default": {
+            "name": "Partie commune",
+            "description": "Configurer une partie commune et ses quotes-parts."
+        },
+        "list.default": {
+            "name": "Parties communes",
+            "description": "Liste des parties communes des copropriétés."
+        }
+    }
 }

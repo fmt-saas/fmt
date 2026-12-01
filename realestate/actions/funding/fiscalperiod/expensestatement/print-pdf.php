@@ -10,7 +10,6 @@
     'params'        => [
 
         'fiscal_period_id' => [
-            'label'             => 'Fiscal Period',
             'description'       => 'Identifier of the targeted Fiscal Period.',
             'type'              => 'many2one',
             'foreign_object'    => 'finance\accounting\FiscalPeriod',

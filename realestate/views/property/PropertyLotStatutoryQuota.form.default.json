@@ -1,0 +1,28 @@
+{
+    "name": "Property lot statutory quota",
+    "description": "Configure the statutory shares assigned to a property lot.",
+    "layout": {
+        "groups": [
+            {
+                "sections": [
+                    {
+                        "rows": [
+                            {
+                                "columns": [
+                                    {
+                                        "width": "100%",
+                                        "items": [
+                                            { "type": "field", "value": "condo_id", "width": "50%" },
+                                            { "type": "field", "value": "property_lot_id", "width": "50%" },
+                                            { "type": "field", "value": "property_lot_shares", "width": "25%" }
+                                        ]
+                                    }
+                                ]
+                            }
+                        ]
+                    }
+                ]
+            }
+        ]
+    }
+}

@@ -316,7 +316,7 @@ class Funding extends \equal\orm\Model {
         ];
     }
 
-    public static function policyIsPaid($self): array {
+    protected static function policyIsPaid($self): array {
         $result = [];
         $self->read(['is_paid']);
         foreach($self as $id => $funding) {

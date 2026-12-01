@@ -1325,7 +1325,7 @@ class ExpenseStatement extends \realestate\sale\accounting\invoice\SaleInvoice {
      *
      *
      */
-    public static function doGenerateAccountingEntries($self) {
+    protected static function doGenerateAccountingEntries($self) {
         $self->read([
                 'condo_id',
                 'assigned_delta',
@@ -2525,7 +2525,7 @@ class ExpenseStatement extends \realestate\sale\accounting\invoice\SaleInvoice {
      * Generates a structure that holds all information for generating closing accounting entries and expense statement report (addressed to owners).
      *
      */
-    public static function calcSchema($self) {
+    protected static function calcSchema($self) {
         $result = [];
 
         $self->read([

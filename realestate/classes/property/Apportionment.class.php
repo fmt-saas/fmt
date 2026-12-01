@@ -295,7 +295,7 @@ class Apportionment extends \equal\orm\Model {
         ]);
     }
 
-    public static function calcName($self) {
+    protected static function calcName($self) {
         $result = [];
         $self->read(['state', 'status', 'is_statutory', 'total_shares', 'code', 'description']);
         foreach($self as $id => $apportionment) {
@@ -311,7 +311,7 @@ class Apportionment extends \equal\orm\Model {
         return $result;
     }
 
-    public static function calcApportionmentCode($self) {
+    protected static function calcApportionmentCode($self) {
         $result = [];
         $self->read(['state', 'status', 'is_statutory', 'condo_id']);
         foreach($self as $id => $apportionment) {
@@ -340,7 +340,7 @@ class Apportionment extends \equal\orm\Model {
         return $result;
     }
 
-    public static function calcAssignedShares($self) {
+    protected static function calcAssignedShares($self) {
         $result = [];
         $self->read(['apportionment_shares_ids' => ['property_lot_shares']]);
         foreach($self as $id => $apportionment) {
@@ -353,7 +353,7 @@ class Apportionment extends \equal\orm\Model {
 
     }
 
-    public static function calcCountPropertyLots($self) {
+    protected static function calcCountPropertyLots($self) {
         $result = [];
         $self->read(['apportionment_shares_ids']);
         foreach($self as $id => $key) {
@@ -362,7 +362,7 @@ class Apportionment extends \equal\orm\Model {
         return $result;
     }
 
-    public static function doDuplicateApportionment($self) {
+    protected static function doDuplicateApportionment($self) {
         $self->read(['condo_id', 'description', 'is_statutory', 'common_area_id', 'total_shares', 'apportionment_shares_ids']);
 
         foreach($self as $id => $apportionment) {

@@ -1,0 +1,11 @@
+{
+    "name": "Common area types",
+    "description": "List of categories used for condominium common areas.",
+    "order": "name",
+    "sort": "asc",
+    "layout": {
+        "items": [
+            { "type": "field", "value": "name", "width": "100%", "sortable": true }
+        ]
+    }
+}

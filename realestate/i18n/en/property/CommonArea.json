@@ -1,0 +1,15 @@
+{
+  "name": "Common area",
+  "plural": "Common areas",
+  "description": "Area shared by the occupants of a condominium.",
+  "model": {
+    "condo_id": { "label": "Condominium", "description": "Condominium containing the common area.", "help": "Select the condominium that contains this common area." },
+    "name": { "label": "Name", "description": "Name of the common area.", "help": "Enter a clear name for the common area." },
+    "area_type_id": { "label": "Area type", "description": "Category assigned to the common area.", "help": "Select the category that best describes this area." },
+    "total_shares": { "label": "Total shares", "description": "Total shares assigned to the common area.", "help": "Enter the total used when allocating this common area." }
+  },
+  "view": {
+    "form.default": { "name": "Common area", "description": "Configure a condominium common area and its shares." },
+    "list.default": { "name": "Common areas", "description": "List of condominium common areas." }
+  }
+}
