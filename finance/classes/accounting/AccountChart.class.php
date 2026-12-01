@@ -83,7 +83,7 @@ class AccountChart extends Model {
         ];
     }
 
-    public static function policyIsDraft($self) {
+    protected static function policyIsDraft($self) {
         $result = [];
         $self->read(['status']);
         foreach($self as $id => $accountChart) {

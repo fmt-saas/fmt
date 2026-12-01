@@ -16,7 +16,8 @@ use realestate\property\Condominium;
 
 [$params, $providers] = eQual::announce([
     'description'   => 'Advanced search for Balance Lines: returns a collection of Reports according to extra parameters.',
-    'deprecated'    =>  'Opening and Closing Balances are now directly linked to a Fiscal Year.',
+    'help'          => 'Opening and Closing Balances are now directly linked to a Fiscal Year.',
+    'deprecated'    => true,
     'extends'       => 'core_model_collect',
     'params'        => [
 
@@ -36,7 +37,6 @@ use realestate\property\Condominium;
 
         'has_fiscal_year' => [
             'type'              => 'boolean',
-            'label'             => 'Fiscal Year',
             'description'       => "Toggle to specify fiscal year or use arbitrary dates.",
             'default'           => true
         ],
@@ -100,7 +100,6 @@ use realestate\property\Condominium;
 
         'use_collectors' => [
             'type'              => 'boolean',
-            'label'             => 'Collectors',
             'description'       => "Toggle to group accounts into collectors.",
             'default'           => true
         ],

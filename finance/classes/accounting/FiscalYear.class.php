@@ -832,9 +832,13 @@ class FiscalYear extends Model {
     }
 
     /**
-     * @param   \fmt\access\AccessController $access
+     * @param \equal\orm\Collection             $self
+     * @param \equal\auth\AuthenticationManager $auth
+     * @param \fmt\access\AccessController      $access
      */
-    protected static function policyCanOpenFiscalYear($self, $user_id, $access) {
+    protected static function policyCanOpenFiscalYear($self, $auth, $access) {
+        $user_id = $auth->userId();
+
         $result = [];
 
         $self->read(['condo_id' => ['id', 'creator']]);
@@ -984,7 +988,7 @@ class FiscalYear extends Model {
         return $result;
     }
 
-    public static function policyCanPreclose($self): array {
+    protected static function policyCanPreclose($self): array {
         $result = [];
         $self->read([
             'status', 'condo_id', 'date_to',
@@ -1025,7 +1029,7 @@ class FiscalYear extends Model {
      * Check for reverting from Closed to Preclosed status.
      * This is useful when the fiscal year is closed by mistake or when we need to reopen it for a short period of time (e.g. to make some adjustments after closing).
      */
-    public static function policyCanRePreclose($self): array {
+    protected static function policyCanRePreclose($self): array {
         $result = [];
         $self->read(['status', 'condo_id', 'date_to', 'previous_fiscal_year_id' => ['status']]);
 

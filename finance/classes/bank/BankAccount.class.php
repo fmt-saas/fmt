@@ -251,7 +251,7 @@ class BankAccount extends Model {
         return $result;
     }
 
-    public static function calcBankName($self, $lang) {
+    protected static function calcBankName($self, $lang) {
         $result = [];
         $self->read(['bank_account_iban']);
         foreach($self as $id => $bankAccount) {
@@ -263,7 +263,7 @@ class BankAccount extends Model {
         return $result;
     }
 
-    public static function calcBankCountry($self) {
+    protected static function calcBankCountry($self) {
         $result = [];
         $self->read(['bank_account_iban']);
         foreach($self as $id => $bankAccount) {
@@ -272,7 +272,7 @@ class BankAccount extends Model {
         return $result;
     }
 
-    public static function calcBankAccountBic($self, $lang) {
+    protected static function calcBankAccountBic($self, $lang) {
         $result = [];
         $self->read(['bank_account_iban']);
         foreach($self as $id => $bankAccount) {
@@ -284,7 +284,7 @@ class BankAccount extends Model {
         return $result;
     }
 
-    public static function calcName($self, $lang) {
+    protected static function calcName($self, $lang) {
         $result = [];
         $self->read(['description', 'organisation_id', 'bank_account_iban'], $lang);
         foreach($self as $id => $bankAccount) {

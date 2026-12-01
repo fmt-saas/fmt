@@ -802,7 +802,7 @@ class AccountingEntry extends Model {
         return $result;
     }
 
-    public static function policyCanValidate($self): array {
+    protected static function policyCanValidate($self): array {
         $result = [];
         $self->read(['status', 'entry_lines_ids' => ['status']]);
         foreach($self as $id => $accountingEntry) {
@@ -824,7 +824,7 @@ class AccountingEntry extends Model {
         return $result;
     }
 
-    public static function policyIsValid($self): array {
+    protected static function policyIsValid($self): array {
         $result = [];
         $self->read(['is_balanced', 'entry_lines_ids']);
         foreach($self as $id => $accountingEntry) {

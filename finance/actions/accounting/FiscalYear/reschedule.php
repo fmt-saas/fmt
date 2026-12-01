@@ -74,7 +74,6 @@ use finance\accounting\FiscalYear;
         ],
         'force_single_period' => [
             'type'              => 'boolean',
-            'label'             => 'Force single period',
             'description'       => 'Generate a single fiscal period covering the complete fiscal year.',
             'default'           => false,
             'visible'           => ['fiscal_period_frequency', '=', 'A']

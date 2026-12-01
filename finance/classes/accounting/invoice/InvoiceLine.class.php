@@ -131,7 +131,7 @@ class InvoiceLine extends Model {
         return $result;
     }
 
-    public static function calcVat($self) {
+    protected static function calcVat($self) {
         $result = [];
         $self->read(['total', 'vat_rate']);
         foreach($self as $id => $line) {
@@ -142,7 +142,7 @@ class InvoiceLine extends Model {
         return $result;
     }
 
-    public static function calcPrice($self) {
+    protected static function calcPrice($self) {
         $result = [];
         $self->read(['total', 'vat_rate']);
         foreach($self as $id => $line) {

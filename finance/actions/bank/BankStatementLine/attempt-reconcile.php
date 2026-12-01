@@ -43,7 +43,6 @@ use realestate\sale\pay\Funding;
 
         'funding_id' => [
             'type'              => 'many2one',
-            'label'             => 'Funding',
             'description'       => 'The fiscal year the balance refers to.',
             'foreign_object'    => 'realestate\sale\pay\Funding',
             'visible'           => ['has_manual_funding', '=', true],
@@ -54,8 +53,6 @@ use realestate\sale\pay\Funding;
                 ['status', '<>', 'balanced'],
                 ['funding_type', '<>', 'due_balance']
             ],
-            'order'             => 'due_date',
-            'sort'              => 'asc',
             'required'          => false,
             'help'              => "If given, the reconcile attempt is made exclusively on that Funding. Required only if `has_manual_funding` is set to true."
         ]
