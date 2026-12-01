@@ -109,6 +109,7 @@
                                                 "type": "field",
                                                 "label" : "Identity",
                                                 "value": "owner_identity_id",
+                                                "visible": false,
                                                 "width": "100%"
                                             },
                                             {

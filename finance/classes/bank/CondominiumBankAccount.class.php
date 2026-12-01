@@ -67,7 +67,8 @@ class CondominiumBankAccount extends BankAccount {
                 'foreign_object'    => 'identity\Identity',
                 'description'       => "The condominium identity this bank account belongs to.",
                 'relation'          => ['condo_id' => 'identity_id'],
-                'store'             => true
+                'store'             => true,
+                'readonly'          => true
             ],
 
             'ownership_id' => [
