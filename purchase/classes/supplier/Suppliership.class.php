@@ -239,7 +239,7 @@ class Suppliership extends \equal\orm\Model {
     /**
      * #memo - realestate.main.suppliership.sequence is initialized at Condominium creation (doGenerateSequences)
      */
-    public static function calcSuppliershipCode($self) {
+    protected static function calcSuppliershipCode($self) {
         $result = [];
         $self->read(['state', 'condo_id', 'supplier_id']);
         foreach($self as $id => $suppliership) {
@@ -303,7 +303,7 @@ class Suppliership extends \equal\orm\Model {
      * Upon creation of a suppliership, it is necessary to create accounts for:
      * - 440xxxxx:        suppliers
      */
-    public static function doGenerateAccounts($self) {
+    protected static function doGenerateAccounts($self) {
         $self->read(['condo_id', 'name', 'code']);
 
         foreach($self as $id => $suppliership) {

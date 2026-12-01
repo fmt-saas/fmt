@@ -95,7 +95,7 @@ class Task extends \core\followup\Task {
         ];
     }
 
-    public static function calcDescription($self): array {
+    protected static function calcDescription($self): array {
         $purchase_invoice_description_format = Setting::get_value('purchase', 'accounting', 'task.description_format', '');
         $date_format = Setting::get_value('core', 'locale', 'date_format', 'm/d/Y');
 
@@ -131,7 +131,7 @@ class Task extends \core\followup\Task {
         return $result;
     }
 
-    public static function calcObjectClass($self): array {
+    protected static function calcObjectClass($self): array {
         $result = [];
         $self->read(['task_type', 'purchase_invoice_id']);
         foreach($self as $id => $task) {
@@ -147,7 +147,7 @@ class Task extends \core\followup\Task {
         return $result;
     }
 
-    public static function calcObjectId($self): array {
+    protected static function calcObjectId($self): array {
         $result = [];
         $self->read(['task_type', 'purchase_invoice_id']);
         foreach($self as $id => $task) {
@@ -199,7 +199,7 @@ class Task extends \core\followup\Task {
         ];
     }
 
-    public static function onupdateIsDone($self) {
+    protected static function onupdateIsDone($self) {
         parent::onupdateIsDone($self);
 
         $self->do('cancel_alerts');
