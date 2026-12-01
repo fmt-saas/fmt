@@ -194,7 +194,7 @@ class Employee extends Identity {
         }
     }
 
-    public static function onupdateIdentityId($self) {
+    protected static function onupdateIdentityId($self) {
         $self->read(['identity_id']);
         foreach($self as $id => $employee) {
             if($employee['identity_id']) {
@@ -243,7 +243,15 @@ class Employee extends Identity {
         }
     }
 
-    protected static function policyCanCreateUserAccount($self, $user_id, $access): array {
+    /**
+     * @param \equal\orm\Collection             $self
+     * @param \equal\auth\AuthenticationManager $auth
+     * @param \equal\access\AccessController    $access
+     * @return array
+     */
+    protected static function policyCanCreateUserAccount($self, $auth, $access): array {
+        $user_id = $auth->userId();
+
         $result = [];
         $is_allowed = $user_id === EQ_ROOT_USER_ID
             || $access->userHasGroup($user_id, 'admins')
@@ -258,7 +266,15 @@ class Employee extends Identity {
         return $result;
     }
 
-    protected static function policyCanManageUserAccount($self, $user_id, $access): array {
+    /**
+     * @param \equal\orm\Collection             $self
+     * @param \equal\auth\AuthenticationManager $auth
+     * @param \equal\access\AccessController    $access
+     * @return array
+     */
+    protected static function policyCanManageUserAccount($self, $auth, $access): array {
+        $user_id = $auth->userId();
+
         $result = [];
         $is_allowed = $user_id === EQ_ROOT_USER_ID
             || $access->userHasGroup($user_id, 'admins')
