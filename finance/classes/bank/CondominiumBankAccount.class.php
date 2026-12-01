@@ -27,8 +27,8 @@ class CondominiumBankAccount extends BankAccount {
                 'visible'           => ['organisation_id', '=', null],
                 'dependents'        => ['condominium_identity_id'],
                 'onupdate'          => 'onupdateCondoId',
-                'readonly'          => true,
-                'required'          => true
+                // 'readonly'          => true,
+                // 'required'          => true
             ],
 
             'object_class' => [
@@ -215,7 +215,7 @@ class CondominiumBankAccount extends BankAccount {
             ],
             'schedule_validation' => [
                 'description'   => 'Schedule the automatic validation of the Bank Account.',
-                'policies'      => ['can_schedule_validation'],
+                'policies'      => [],
                 'function'      => 'doScheduleValidation'
             ]
         ]);
@@ -228,21 +228,6 @@ class CondominiumBankAccount extends BankAccount {
     protected static function onafterinstantiate($self) {
         parent::onafterinstantiate($self);
         $self->do('schedule_validation');
-    }
-
-    protected static function policyCanScheduleValidation($self) {
-        $result = [];
-
-        $self->read(['state']);
-        foreach($self as $id => $condominiumBankAccount) {
-            if($condominiumBankAccount['state'] !== 'instance') {
-                $result[$id] = [
-                    'invalid_state' => 'The Bank Account must be instantiated before its validation can be scheduled.'
-                ];
-            }
-        }
-
-        return $result;
     }
 
     protected static function doScheduleValidation($self, $cron) {
