@@ -1,0 +1,35 @@
+{
+    "name": "Type de contrat",
+    "plural": "Types de contrat",
+    "description": "Type utilisé pour caractériser les contrats.",
+    "model": {
+        "name": {
+            "label": "Nom",
+            "description": "Nom du type de contrat.",
+            "help": ""
+        },
+        "description": {
+            "label": "Description",
+            "description": "Description du type de contrat.",
+            "help": ""
+        },
+        "is_active": {
+            "label": "Actif",
+            "description": "Indique si le type de contrat est actif.",
+            "help": ""
+        }
+    },
+    "view": {
+        "form.default": {
+            "name": "Type de contrat",
+            "description": "Formulaire de modification d'un type de contrat.",
+            "layout": {}
+        },
+        "list.default": {
+            "name": "Types de contrat",
+            "description": "Liste des types de contrat.",
+            "layout": {}
+        }
+    },
+    "error": {}
+}

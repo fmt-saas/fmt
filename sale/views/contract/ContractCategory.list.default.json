@@ -1,0 +1,28 @@
+{
+    "name": "Contract Categories",
+    "description": "Default list of contract categories.",
+    "access": {
+        "groups": ["order.default.users"]
+    },
+    "layout": {
+        "items": [
+            {
+                "type": "field",
+                "value": "name",
+                "width": "35%",
+                "sortable": true
+            },
+            {
+                "type": "field",
+                "value": "description",
+                "width": "50%"
+            },
+            {
+                "type": "field",
+                "value": "is_active",
+                "width": "15%",
+                "sortable": true
+            }
+        ]
+    }
+}

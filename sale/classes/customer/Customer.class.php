@@ -166,7 +166,7 @@ class Customer extends \identity\Identity {
         ];
     }
 
-    public static function onupdateIdentityId($self) {
+    protected static function onupdateIdentityId($self) {
         $self->read(['identity_id']);
         foreach($self as $id => $customer) {
             if($customer['identity_id']) {
@@ -175,7 +175,7 @@ class Customer extends \identity\Identity {
         }
     }
 
-    public static function onupdateCustomerNatureId($self) {
+    protected static function onupdateCustomerNatureId($self) {
         $self->read(['customer_nature_id' => ['rate_class_id', 'customer_type_id']]);
         foreach($self as $id => $customer) {
             if($customer['customer_nature_id']) {
@@ -196,7 +196,7 @@ class Customer extends \identity\Identity {
         return $result;
     }
 
-    public static function onupdateCustomerTypeId($self) {
+    protected static function onupdateCustomerTypeId($self) {
         $self->read(['customer_type_id']);
 
         foreach($self as $id => $customer) {

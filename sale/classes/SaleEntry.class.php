@@ -256,7 +256,7 @@ class SaleEntry extends Model {
      * @param $self
      * @return array
      */
-    public static function policyReadyForValidation($self): array {
+    protected static function policyReadyForValidation($self): array {
         $result = [];
         $self->read(['id']);
         foreach($self as $id => $entry) {
@@ -265,7 +265,7 @@ class SaleEntry extends Model {
         return $result;
     }
 
-    public static function policyBillable($self): array {
+    protected static function policyBillable($self): array {
         $result = [];
         $self->read(['status', 'is_internal', 'customer_id', 'product_id', 'price_id', 'unit_price', 'qty', 'is_billable']);
         foreach($self as $id => $entry) {
@@ -280,7 +280,7 @@ class SaleEntry extends Model {
         return $result;
     }
 
-    public static function doCreateReceivable($self) {
+    protected static function doCreateReceivable($self) {
         $self->read(['id', 'is_internal', 'date', 'invoice_group', 'object_class']);
         foreach($self as $id => $entry) {
             if($entry['is_internal']) {

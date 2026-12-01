@@ -298,7 +298,7 @@ class Subscription extends Model  {
      * @param  array                        $ids
      * @return void
      */
-    public static function onupdateIsAutoRenew($om, $ids, $values, $lang) {
+    protected static function onupdateIsAutoRenew($om, $ids, $values, $lang) {
         $subscriptions = $om->read(self::getType(), $ids, ['date_to','is_auto_renew']);
         $cron = $om->getContainer()->get('cron');
 
