@@ -455,6 +455,14 @@ class FundRequestExecution extends \realestate\sale\accounting\invoice\SaleInvoi
         }
     }
 
+    /**
+     * Do action `assign_invoice_number` but bypass policies
+     * @deprecated
+     */
+    public static function triggerDoAssignInvoiceNumber($self) {
+        self::doAssignInvoiceNumber($self);
+    }
+
     protected static function doAssignInvoiceNumber($self) {
         $self->read(['organisation_id', 'condo_id', 'fiscal_year_id' => ['code'], 'fiscal_period_id' => ['code']]);
         foreach($self as $id => $requestExecution) {

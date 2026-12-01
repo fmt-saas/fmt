@@ -45,6 +45,7 @@ class AccessController extends \equal\access\AccessController {
      * @param string        $role             The role for which assignment is being tested.
      * @param integer|null  $condo_id         The identifier of the condo for which the test is requested. If null, it will check for global role.
      * @param integer       $user_id          The identifier of the user for which the test is requested.
+     * @return boolean
      */
     public function hasCondoRole($role, $condo_id=null, $user_id=null): bool {
 

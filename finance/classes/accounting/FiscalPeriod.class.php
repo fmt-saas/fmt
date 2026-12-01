@@ -429,7 +429,7 @@ class FiscalPeriod extends Model {
             }
 
             foreach($requestExecutions as $requestExecution) {
-                FundRequestExecution::doAssignInvoiceNumber(
+                FundRequestExecution::triggerDoAssignInvoiceNumber(
                     FundRequestExecution::id($requestExecution['id'])
                 );
             }
