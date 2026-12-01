@@ -7,8 +7,11 @@
 
 namespace realestate\funding;
 
+use communication\email\Email;
+use documents\Document;
 use documents\export\ExportingTask;
 use documents\export\ExportingTaskLine;
+use documents\export\ExportingTaskLog;
 use finance\accounting\Journal;
 use finance\accounting\Account;
 use finance\accounting\FiscalYear;
@@ -267,6 +270,11 @@ class FundRequestExecution extends \realestate\sale\accounting\invoice\SaleInvoi
                 'policies'      => [],
                 'function'      => 'doGenerateFundRequestExecutionCorrespondences'
             ],
+            'schedule_fund_request_execution_documents_generation' => [
+                'description'   => 'Schedule generation of the fund request execution correspondence documents.',
+                'policies'      => [],
+                'function'      => 'doScheduleFundRequestExecutionDocumentsGeneration'
+            ],
             'send_fund_request_execution_correspondences' => [
                 'description'   => 'Generate individual correspondences for requesting the fundings.',
                 'policies'      => [],
@@ -438,6 +446,13 @@ class FundRequestExecution extends \realestate\sale\accounting\invoice\SaleInvoi
 
     protected static function onafterCall($self) {
         $self->update(['name' => null]);
+        try {
+            $self->do('schedule_fund_request_execution_documents_generation');
+        }
+        catch(\Exception $e) {
+            trigger_error("APP::Error while scheduling fund request execution documents generation: {$e->getMessage()}", EQ_REPORT_ERROR);
+            // #memo - do not relay exception here (non critical)
+        }
     }
 
     public static function doAssignInvoiceNumber($self) {
@@ -536,15 +551,13 @@ class FundRequestExecution extends \realestate\sale\accounting\invoice\SaleInvoi
     /**
      * Generate fund request correspondences for each ownership.
      */
-    protected static function doGenerateFundRequestExecutionCorrespondences($self, $cron) {
+    protected static function doGenerateFundRequestExecutionCorrespondences($self) {
         $self->read(['condo_id', 'execution_lines_ids' => ['ownership_id']]);
         foreach($self as $id => $fundRequestExecution) {
             // remove any previously created correspondence
             FundRequestExecutionCorrespondence::search(['fund_request_execution_id', '=', $id])->delete(true);
 
             $ownerships_ids = array_column($fundRequestExecution['execution_lines_ids']->toArray(), 'ownership_id');
-
-            $now = time() + 60;
 
             foreach($ownerships_ids as $ownership_id) {
                 // fetch Ownership communication preferences
@@ -590,28 +603,33 @@ class FundRequestExecution extends \realestate\sale\accounting\invoice\SaleInvoi
                             continue;
                         }
 
-                        $fundRequestExecutionCorrespondence = FundRequestExecutionCorrespondence::create([
+                        FundRequestExecutionCorrespondence::create([
                             'condo_id'                  => $fundRequestExecution['condo_id'],
                             'fund_request_execution_id' => $id,
                             'ownership_id'              => $ownership_id,
                             'owner_id'                  => $owner_id,
                             'communication_method'      => $communication_method
-                        ])
-                        ->first();
-
-                        // schedule generate of document
-                        $cron->schedule(
-                            "realestate_funding_FundRequestExecutionCorrespondence_generate-document.{$fundRequestExecutionCorrespondence['id']}",
-                            ++$now,
-                            'realestate_funding_FundRequestExecutionCorrespondence_generate-document',
-                            [
-                                'id'  => $fundRequestExecutionCorrespondence['id']
-                            ]
-                        );
-
+                        ]);
                     }
                 }
             }
+        }
+    }
+
+    /**
+     * Schedule the asynchronous generation of correspondence documents.
+     */
+    protected static function doScheduleFundRequestExecutionDocumentsGeneration($self, $cron) {
+        foreach($self->ids() as $id) {
+            $task_name = "realestate_funding_FundRequestExecution_generate-documents.{$id}";
+
+            $cron->cancel($task_name);
+            $cron->schedule(
+                $task_name,
+                time() + 1,
+                'realestate_funding_FundRequestExecution_generate-documents',
+                ['id' => $id]
+            );
         }
     }
 
@@ -653,8 +671,10 @@ class FundRequestExecution extends \realestate\sale\accounting\invoice\SaleInvoi
             if(!$is_sending_disabled) {
                 if(isset($map_communication_methods['email'])) {
                     // schedule queuing of fund request emails
+                    $task_name = "realestate.fundrequest.send-fundings.{$id}";
+                    $cron->cancel($task_name);
                     $cron->schedule(
-                        "realestate.fundrequest.send-fundings.{$id}",
+                        $task_name,
                         time() + (5 * 60),
                         'realestate_funding_FundRequestExecution_send-fundings-emails',
                         [
@@ -701,16 +721,86 @@ class FundRequestExecution extends \realestate\sale\accounting\invoice\SaleInvoi
 
     }
 
-    protected static function doUnlock($self) {
-        $self->read(['status', 'accounting_entry_id']);
+    protected static function doUnlock($self, $cron) {
+        $self->read(['status', 'condo_id', 'accounting_entry_id']);
 
         foreach($self as $id => $fundRequestExecution) {
             if($fundRequestExecution['status'] !== 'posted') {
                 continue;
             }
 
+            $cron->cancel("realestate_funding_FundRequestExecution_generate-documents.{$id}");
+            $cron->cancel("realestate.fundrequest.send-fundings.{$id}");
+
             if($fundRequestExecution['accounting_entry_id']) {
                 AccountingEntry::id($fundRequestExecution['accounting_entry_id'])->do('cancel');
+            }
+
+            $map_document_ids = [];
+
+            // remove emails and correspondences, if any
+            $fundRequestExecutionCorrespondences = FundRequestExecutionCorrespondence::search([
+                    ['condo_id', '=', $fundRequestExecution['condo_id']],
+                    ['fund_request_execution_id', '=', $id]
+                ])
+                ->read(['document_id']);
+
+            $correspondence_ids = $fundRequestExecutionCorrespondences->ids();
+            foreach($fundRequestExecutionCorrespondences as $correspondence_id => $fundRequestExecutionCorrespondence) {
+                $cron->cancel("realestate_funding_FundRequestExecutionCorrespondence_generate-document.{$correspondence_id}");
+                if($fundRequestExecutionCorrespondence['document_id']) {
+                    $map_document_ids[$fundRequestExecutionCorrespondence['document_id']] = true;
+                }
+            }
+
+            if(count($correspondence_ids) > 0) {
+                $emails = Email::search([
+                        ['object_class', '=', FundRequestExecutionCorrespondence::class],
+                        ['object_id', 'in', $correspondence_ids]
+                    ]);
+
+                foreach($emails->ids() as $email_id) {
+                    $cron->cancel("monitoring.check_email.{$email_id}");
+                }
+
+                $emails->delete(true);
+                FundRequestExecutionCorrespondence::ids($correspondence_ids)->delete(true);
+            }
+
+            // remove exporting tasks and generated export documents, if any
+            $exportingTasks = ExportingTask::search([
+                    ['object_class', '=', static::class],
+                    ['object_id', '=', $id]
+                ])
+                ->read(['exporting_task_lines_ids' => ['document_id']]);
+
+            foreach($exportingTasks as $exportingTask) {
+                foreach($exportingTask['exporting_task_lines_ids'] as $exportingTaskLine) {
+                    if($exportingTaskLine['document_id']) {
+                        $map_document_ids[$exportingTaskLine['document_id']] = true;
+                    }
+                }
+            }
+
+            $exporting_task_ids = $exportingTasks->ids();
+            if(count($exporting_task_ids) > 0) {
+                ExportingTaskLog::search(['task_id', 'in', $exporting_task_ids])->delete(true);
+                ExportingTask::ids($exporting_task_ids)->delete(true);
+            }
+
+            // remove correspondence documents, if any
+            $document_ids = Document::search([
+                    ['condo_id', '=', $fundRequestExecution['condo_id']],
+                    ['fund_request_execution_id', '=', $id]
+                ])
+                ->ids();
+
+            foreach($document_ids as $document_id) {
+                $map_document_ids[$document_id] = true;
+            }
+
+            if(count($map_document_ids) > 0) {
+                Document::ids(array_keys($map_document_ids))->delete(true);
             }
 
             $funding_ids = Funding::search([
@@ -790,8 +880,9 @@ class FundRequestExecution extends \realestate\sale\accounting\invoice\SaleInvoi
             }
 
             self::id($id)->update([
-                'status'              => 'proforma',
-                'accounting_entry_id' => null
+                'status'                      => 'proforma',
+                'accounting_entry_id'         => null,
+                'fundings_exporting_task_id'  => null
             ]);
         }
     }
