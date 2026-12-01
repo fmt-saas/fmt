@@ -225,10 +225,12 @@ class CondominiumBankAccount extends BankAccount {
         $self->do('refresh_account_names');
     }
 
+    /*
     protected static function onafterinstantiate($self) {
         parent::onafterinstantiate($self);
         $self->do('schedule_validation');
     }
+    */
 
     protected static function doScheduleValidation($self, $cron) {
         foreach($self->ids() as $id) {
