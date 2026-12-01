@@ -27,8 +27,8 @@ class CondominiumBankAccount extends BankAccount {
                 'visible'           => ['organisation_id', '=', null],
                 'dependents'        => ['condominium_identity_id'],
                 'onupdate'          => 'onupdateCondoId',
-                'readonly'          => true,
-                // 'required'          => true
+                // 'readonly'          => true,
+                'required'          => true
             ],
 
             'object_class' => [
