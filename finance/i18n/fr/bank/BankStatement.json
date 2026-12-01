@@ -219,5 +219,9 @@
             }
         }
     },
-    "error": {}
+    "error": {
+        "errors": {
+            "bank_account_not_validated": "Le compte bancaire de la copropriété doit être validé avant de comptabiliser le relevé."
+        }
+    }
 }

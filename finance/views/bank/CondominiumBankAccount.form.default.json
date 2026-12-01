@@ -1,6 +1,14 @@
 {
     "name": "Bank Account",
     "description": "Default form for bank account.",
+    "header": {
+        "actions": {
+            "ACTION.SAVE": [
+                { "id": "SAVE_AND_VIEW" },
+                { "id": "SAVE_AND_CLOSE" }
+            ]
+        }
+    },
     "actions": [
         {
             "id": "action.validate",

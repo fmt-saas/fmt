@@ -296,7 +296,16 @@
                                             {
                                                 "type": "field",
                                                 "value": "bank_accounts_ids",
-                                                "width": "100%"
+                                                "width": "100%",
+                                                "widget": {
+                                                    "header": {
+                                                        "layout": "inline",
+                                                        "actions": {
+                                                            "ACTION.SELECT" : false,
+                                                            "ACTION.ADD" : true
+                                                        }
+                                                    }
+                                                }
                                             }
                                         ]
                                     }

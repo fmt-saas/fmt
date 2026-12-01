@@ -1546,11 +1546,27 @@ class BankStatementLine extends Model {
                 continue;
             }
 
-            $bankAccount = CondominiumBankAccount::id($bankStatementLine['bank_statement_id']['bank_account_id'])->read(['condo_id'])->first();
+            $bankAccount = CondominiumBankAccount::id($bankStatementLine['bank_statement_id']['bank_account_id'])
+                ->read(['condo_id', 'status', 'accounting_account_id'])
+                ->first();
 
             if(!$bankAccount) {
                 $result[$id] = [
                     'missing_bank_account_condominium' => 'No condominium found for Bank Statement IBAN.'
+                ];
+                continue;
+            }
+
+            if($bankAccount['status'] !== 'validated') {
+                $result[$id] = [
+                    'bank_account_not_validated' => 'The condominium bank account must be validated before posting a bank statement line.'
+                ];
+                continue;
+            }
+
+            if(!$bankAccount['accounting_account_id']) {
+                $result[$id] = [
+                    'bank_account_missing_accounting_account' => 'The validated condominium bank account must be associated with an accounting account.'
                 ];
                 continue;
             }

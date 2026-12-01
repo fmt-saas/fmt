@@ -333,7 +333,9 @@ class BankStatement extends Model {
     protected static function policyCanPost($self) {
         $result = [];
         $self->read([
-                'condo_id', 'bank_account_id', 'statement_number', 'expected_opening_balance', 'opening_date', 'opening_balance', 'closing_balance',
+                'condo_id',
+                'bank_account_id' => ['status'],
+                'statement_number', 'expected_opening_balance', 'opening_date', 'opening_balance', 'closing_balance',
                 'statement_lines_ids' => ['id']
             ]);
         // #todo - check iban and bic consistency (should have been done before)
@@ -350,6 +352,13 @@ class BankStatement extends Model {
             if(!$bankStatement['bank_account_id']) {
                 $result[$id] = [
                     'missing_bank_account_id' => "Bank Statement ({$id}) is not linked to a Bank Account."
+                ];
+                continue;
+            }
+
+            if($bankStatement['bank_account_id']['status'] !== 'validated') {
+                $result[$id] = [
+                    'bank_account_not_validated' => 'The condominium bank account must be validated before posting a bank statement.'
                 ];
                 continue;
             }

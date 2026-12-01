@@ -232,7 +232,7 @@ class CondominiumBankAccount extends BankAccount {
             ->read(['condo_id'])
             ->do('generate_accounts');
 
-        // update sequences for existing fiscal years
+        // Ensure existing fiscal years have accounting-entry sequences for the bank sub-journal generated above.
         foreach($self as $id => $condominiumBankAccount) {
             FiscalYear::search(['condo_id', '=', $condominiumBankAccount['condo_id']])
                 ->do('generate_sequences');
