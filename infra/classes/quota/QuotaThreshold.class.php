@@ -94,7 +94,7 @@ class QuotaThreshold extends Model {
         ];
     }
 
-    public static function calcDisplayValue($self): array {
+    protected static function calcDisplayValue($self): array {
         $formatBytes = function($bytes, $decimals = 2) {
             $gb = 1024 ** 3;
             $mb = 1024 ** 2;
@@ -119,7 +119,7 @@ class QuotaThreshold extends Model {
         return $result;
     }
 
-    public static function calcDisplayMaxValue($self): array {
+    protected static function calcDisplayMaxValue($self): array {
         $formatBytes = function($bytes, $decimals = 2) {
             $gb = 1024 ** 3;
             $mb = 1024 ** 2;
