@@ -114,6 +114,9 @@ class Suppliership extends \equal\orm\Model {
         ];
     }
 
+    protected static function onafterinstantiate($self) {
+        $self->transition('validate');
+    }
 
     public static function getWorkflow() {
         return [
