@@ -100,6 +100,7 @@ class AssemblyItem extends AssemblyItemTemplate {
                     ['has_parent_group', '=', true],
                     ['condo_id', '=', 'object.condo_id']
                 ],
+                'dependents'        => ['items_count'],
                 'visible'           => ['is_group', '=', true],
             ],
 
