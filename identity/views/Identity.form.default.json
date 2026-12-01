@@ -1,4 +1,6 @@
 {
+    "name": "Identity",
+    "description": "Review identity details, contact information, and related records.",
     "layout": {
         "groups": [
             {

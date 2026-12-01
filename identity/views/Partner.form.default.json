@@ -1,4 +1,6 @@
 {
+    "name": "Partner",
+    "description": "Review a partner relationship and its contact details.",
     "access": {
         "groups": ["users"]
     },
@@ -58,7 +60,8 @@
                                         "items": [
                                             {
                                                 "type": "label",
-                                                "value": ""
+                                                "value": "",
+                                                "width": "100%"
                                             }
                                         ]
                                     },

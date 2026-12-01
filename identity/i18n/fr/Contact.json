@@ -1,5 +1,7 @@
 {
     "name": "Contact",
     "plural": "Contacts",
-    "description": "Les contacts regroupent des informations concernant des personnes liées à une identité spécifique."
+    "description": "Les contacts regroupent des informations concernant des personnes liées à une identité spécifique.",
+    "model": {},
+    "view": {}
 }

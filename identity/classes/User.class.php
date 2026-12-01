@@ -316,13 +316,13 @@ class User extends \core\User {
         return [];
     }
 
-    public static function onupdateValidated($self): void {
+    protected static function onupdateValidated($self): void {
     }
 
-    public static function onupdateIsEmployee($self): void {
+    protected static function onupdateIsEmployee($self): void {
     }
 
-    public static function onupdateIsOwner($self): void {
+    protected static function onupdateIsOwner($self): void {
     }
 
     protected static function onupdateInstanceUuid($self) {
