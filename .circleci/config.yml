@@ -129,7 +129,7 @@ jobs:
       - run: php run.php --do=init_package --package=fmt --force=true --import=false --test=true
       # Run static analysis
       - run: ~/repo/vendor/bin/phpstan analyse --no-progress --level=1 --memory-limit=-1 --configuration=packages/phpstan.neon
-      - # Run package consistency check
+      # Run package consistency check
       - run: php run.php --do=test_package-consistency --level=error --package=automation
       - run: php run.php --do=test_package-consistency --level=error --package=communication
       - run: php run.php --do=test_package-consistency --level=error --package=documents
