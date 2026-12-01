@@ -101,7 +101,7 @@ class UpdateRequestLine extends Model {
         return $result;
     }
 
-    public static function calcDisplayNewValue($self, $orm): array {
+    protected static function calcDisplayNewValue($self, $orm): array {
         $date_format = null;
         $time_format = null;
 
@@ -140,7 +140,7 @@ class UpdateRequestLine extends Model {
         return $result;
     }
 
-    public static function calcDisplayOldValue($self, $orm): array {
+    protected static function calcDisplayOldValue($self, $orm): array {
         $date_format = null;
         $time_format = null;
 
