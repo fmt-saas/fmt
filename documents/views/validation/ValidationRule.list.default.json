@@ -1,0 +1,32 @@
+{
+    "name": "Validation rules",
+    "description": "List of document validation rules.",
+    "sort": "asc",
+    "order": "name",
+    "layout": {
+        "items": [
+            {
+                "type": "field",
+                "value": "name",
+                "width": "30%",
+                "sortable": true
+            },
+            {
+                "type": "field",
+                "value": "document_type_id",
+                "width": "25%"
+            },
+            {
+                "type": "field",
+                "value": "document_subtype_id",
+                "width": "25%"
+            },
+            {
+                "type": "field",
+                "value": "is_active",
+                "width": "20%",
+                "sortable": true
+            }
+        ]
+    }
+}

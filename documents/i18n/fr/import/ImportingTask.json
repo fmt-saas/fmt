@@ -1,5 +1,15 @@
 {
     "name": "Tâche d'import",
     "plural": "Tâches d'import",
-    "description": "Regroupe un ensemble d'actions d'import (documents téléchargés, archives ZIP…) déclenchées par le back-office ou une automatisation. Structure placeholder en attendant la définition détaillée des champs."
+    "description": "Regroupe un ensemble d'actions d'import (documents téléchargés, archives ZIP…) déclenchées par le back-office ou une automatisation. Structure placeholder en attendant la définition détaillée des champs.",
+    "view": {
+        "form.default": {
+            "name": "Tâche d'import",
+            "description": "Consulter les métadonnées d'une tâche d'import de documents."
+        },
+        "list.default": {
+            "name": "Tâches d'import",
+            "description": "Liste des tâches d'import de documents."
+        }
+    }
 }

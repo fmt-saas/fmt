@@ -33,5 +33,15 @@
             "description": "Liste des contrôles unitaires à exécuter.",
             "help": ""
         }
+    },
+    "view": {
+        "form.default": {
+            "name": "Règle de validation",
+            "description": "Configurer une règle de validation documentaire et ses contrôles."
+        },
+        "list.default": {
+            "name": "Règles de validation",
+            "description": "Liste des règles de validation documentaire."
+        }
     }
 }

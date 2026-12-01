@@ -1149,7 +1149,7 @@ class Document extends Model {
      * By convention, generated thumbnail is always a JPEG image.
      *
      */
-    public static function calcPreviewImage($self) {
+    protected static function calcPreviewImage($self) {
         $result = [];
         $target_width = 150;
         $target_height = 150;

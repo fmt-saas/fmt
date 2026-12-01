@@ -733,7 +733,7 @@ class DocumentProcess extends Model {
         return $result;
     }
 
-    public static function policyCanPerformMatching($self): array {
+    protected static function policyCanPerformMatching($self): array {
         $result = [];
         $self->read(['status']);
         foreach($self as $id => $documentProcess) {
@@ -818,7 +818,7 @@ class DocumentProcess extends Model {
      * #memo - this still does not guarantee that information is accurate
      *
      */
-    public static function policyIsComplete($self): array {
+    protected static function policyIsComplete($self): array {
         $result = [];
         $self->read(['status', 'document_type_id' => ['json_schema'], 'document_subtype_id', 'document_id' => ['document_json']]);
         foreach($self as $id => $documentProcess) {
@@ -874,7 +874,7 @@ class DocumentProcess extends Model {
      * Check that all information required in order to perform the "recording" (i.e. creation of a proforma resource)
      * are present and consistent with the logic associated to the document type.
      */
-    public static function policyIsValid($self): array {
+    protected static function policyIsValid($self): array {
         $result = [];
         $self->read(['status', 'document_type_id' => ['json_schema'], 'document_subtype_id', 'document_id' => ['document_json']]);
         // #todo - use ValidationRule based on document_type
@@ -959,7 +959,7 @@ class DocumentProcess extends Model {
      *  - create the document based on received data
      *  - and initiate the processing.
      */
-    public static function onupdateData($self) {
+    protected static function onupdateData($self) {
         $self->read(['name', 'data', 'document_type_id', 'document_subtype_id']);
         foreach($self as $id => $documentProcess) {
             // create a new document
@@ -1018,7 +1018,7 @@ class DocumentProcess extends Model {
         */
     }
 
-    public static function onupdateDocumentSubtypeId($self) {
+    protected static function onupdateDocumentSubtypeId($self) {
         $self->read(['document_subtype_id', 'document_id']);
         foreach($self as $id => $documentProcess) {
             if(isset($documentProcess['document_id'])) {
@@ -1027,7 +1027,7 @@ class DocumentProcess extends Model {
         }
     }
 
-    public static function onupdateSupplierId($self) {
+    protected static function onupdateSupplierId($self) {
         $self->read(['supplier_id', 'document_id']);
         foreach($self as $id => $documentProcess) {
             if(isset($documentProcess['document_id'])) {
@@ -1036,7 +1036,7 @@ class DocumentProcess extends Model {
         }
     }
 
-    public static function onupdateOwnershipId($self) {
+    protected static function onupdateOwnershipId($self) {
         $self->read(['ownership_id', 'document_id']);
         foreach($self as $id => $documentProcess) {
             if(isset($documentProcess['document_id'])) {
