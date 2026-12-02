@@ -6,6 +6,7 @@
 */
 
 use finance\accounting\Journal;
+use finance\accounting\Account;
 use finance\accounting\MiscOperation;
 use finance\accounting\MiscOperationLine;
 use finance\bank\BankStatement;
@@ -14,8 +15,21 @@ use finance\bank\CondominiumBankAccount;
 use realestate\finance\accounting\AccountingEntry;
 use realestate\finance\accounting\AccountingEntryLine;
 use realestate\finance\accounting\MoneyTransfer;
+use realestate\property\Condominium;
 
 $providers = eQual::inject(['context', 'orm', 'auth', 'access']);
+
+$getTestCondominium = function() {
+    $condominium = Condominium::search(['registration_number', '=', '0554791203'])
+        ->read(['id'])
+        ->first();
+
+    if(!$condominium) {
+        throw new Exception('missing_test_condominium');
+    }
+
+    return $condominium;
+};
 
 $tests = [
 
@@ -23,19 +37,34 @@ $tests = [
             'description'       => "Create Misc Operation.",
             'help'              => "Create an accounting entry, with 2 balanced lines. Entry balance test is expected to return true.",
             'return'            => ['boolean'],
-            'arrange'           => function() {
+            'arrange'           => function() use($getTestCondominium) {
+
+                    $condominium = $getTestCondominium();
 
                     $bankAccount = CondominiumBankAccount::search([
-                            ['condo_id', '=', 1],
+                            ['condo_id', '=', $condominium['id']],
                             ['bank_account_type', '=', 'bank_savings']
                         ])
                         ->read(['accounting_account_id'])
                         ->first();
 
-                    $journal = Journal::search([['condo_id', '=', 1],['journal_type', '=', 'MISC']])->first();
+                    $journal = Journal::search([
+                            ['condo_id', '=', $condominium['id']],
+                            ['journal_type', '=', 'MISC']
+                        ])
+                        ->first();
+                    $transferAccount = Account::search([
+                            ['condo_id', '=', $condominium['id']],
+                            ['operation_assignment', '=', 'bank_transfer']
+                        ])
+                        ->first();
+
+                    if(!$bankAccount || !$journal || !$transferAccount) {
+                        throw new Exception('incomplete_test_accounting_context');
+                    }
 
                     $accountingEntry = AccountingEntry::create([
-                            'condo_id'          => 1,
+                            'condo_id'          => $condominium['id'],
                             'description'       => 'reprise de compte épargne',
                             'entry_date'        => strtotime('2024-01-01T00:00:00Z'),
                             'journal_id'        => $journal['id']
@@ -43,14 +72,14 @@ $tests = [
                         ->first();
 
                     AccountingEntryLine::create([
-                            'condo_id'              => 1,
+                            'condo_id'              => $condominium['id'],
                             'accounting_entry_id'   => $accountingEntry['id'],
-                            'account_id'            => 676,
+                            'account_id'            => $transferAccount['id'],
                             'credit'                => 5000
                         ]);
 
                     AccountingEntryLine::create([
-                            'condo_id'              => 1,
+                            'condo_id'              => $condominium['id'],
                             'accounting_entry_id'   => $accountingEntry['id'],
                             'account_id'            => $bankAccount['accounting_account_id'],
                             'debit'                 => 5000
@@ -62,8 +91,12 @@ $tests = [
                     AccountingEntry::id($accountingEntry['id'])
                         ->transition('validate');
                 },
-            'assert'            => function() {
-                    $bankAccount = CondominiumBankAccount::search([['condo_id', '=', 1], ['bank_account_type', '=', 'bank_savings']])
+            'assert'            => function() use($getTestCondominium) {
+                    $condominium = $getTestCondominium();
+                    $bankAccount = CondominiumBankAccount::search([
+                            ['condo_id', '=', $condominium['id']],
+                            ['bank_account_type', '=', 'bank_savings']
+                        ])
                         ->read(['current_balance'])
                         ->first();
 
@@ -77,15 +110,26 @@ $tests = [
             'description'       => "Create Money transfer.",
             'help'              => "Create an accounting entry, with 2 balanced lines. Entry balance test is expected to return true.",
             'return'            => ['boolean'],
-            'arrange'           => function() {
-                    $currentAccount = CondominiumBankAccount::search([['condo_id', '=', 1], ['bank_account_type', '=', 'bank_current']])
+            'arrange'           => function() use($getTestCondominium) {
+                    $condominium = $getTestCondominium();
+                    $currentAccount = CondominiumBankAccount::search([
+                            ['condo_id', '=', $condominium['id']],
+                            ['bank_account_type', '=', 'bank_current']
+                        ])
                         ->first();
 
-                    $savingsAccount = CondominiumBankAccount::search([['condo_id', '=', 1], ['bank_account_type', '=', 'bank_savings']])
+                    $savingsAccount = CondominiumBankAccount::search([
+                            ['condo_id', '=', $condominium['id']],
+                            ['bank_account_type', '=', 'bank_savings']
+                        ])
                         ->first();
+
+                    if(!$currentAccount || !$savingsAccount) {
+                        throw new Exception('incomplete_test_bank_context');
+                    }
 
                     $moneyTransfer = MoneyTransfer::create([
-                            'condo_id'                      => 1,
+                            'condo_id'                      => $condominium['id'],
                             'description'                   => 'Money Transfer',
                             'posting_date'                  => time(),
                             'amount'                        => 5000,
@@ -101,8 +145,12 @@ $tests = [
                     MoneyTransfer::id($moneyTransfer['id'])
                         ->transition('post');
                 },
-            'assert'            => function() {
-                    $bankAccount = CondominiumBankAccount::search([['condo_id', '=', 1], ['bank_account_type', '=', 'bank_savings']])
+            'assert'            => function() use($getTestCondominium) {
+                    $condominium = $getTestCondominium();
+                    $bankAccount = CondominiumBankAccount::search([
+                            ['condo_id', '=', $condominium['id']],
+                            ['bank_account_type', '=', 'bank_savings']
+                        ])
                         ->read(['available_balance'])
                         ->first();
 
@@ -121,13 +169,15 @@ $tests = [
                         ->update(['name' => 'bank_statement_import.xlsx'])
                         ->update(['data' => $data]);
                 },
-            'act'               => function() {
-                    BankStatement::search(['condo_id', '=', 1], ['sort' => ['date' => 'desc'], 'limit' => 2])
+            'act'               => function() use($getTestCondominium) {
+                    $condominium = $getTestCondominium();
+                    BankStatement::search(['condo_id', '=', $condominium['id']], ['sort' => ['date' => 'desc'], 'limit' => 2])
                         ->do('attempt_reconcile')
                         ->transition('post');
                 },
-            'assert'            => function() {
-                    $moneyTransfer = MoneyTransfer::search(['condo_id', '=', 1])->read(['payment_status'])->first();
+            'assert'            => function() use($getTestCondominium) {
+                    $condominium = $getTestCondominium();
+                    $moneyTransfer = MoneyTransfer::search(['condo_id', '=', $condominium['id']])->read(['payment_status'])->first();
                     return $moneyTransfer['payment_status'] === 'balanced';
                 },
             'rollback'          => function() {

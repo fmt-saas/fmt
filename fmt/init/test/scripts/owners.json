@@ -1,0 +1,35 @@
+[
+    {
+        "key": "francky_tirant",
+        "firstname": "Francky",
+        "lastname": "TIRANT",
+        "email": "kinggalleryworld@gmail.com",
+        "address_street": "Rue Haute, 115",
+        "address_city": "Bruxelles",
+        "address_zip": "1000",
+        "property_lot_ref": "1A",
+        "shares": 400
+    },
+    {
+        "key": "assam_onaissi",
+        "firstname": "Assam",
+        "lastname": "ONAISSI",
+        "email": "bassam@onaissi.net",
+        "address_street": "Rue Haute, 115",
+        "address_city": "Bruxelles",
+        "address_zip": "1000",
+        "property_lot_ref": "2A",
+        "shares": 350
+    },
+    {
+        "key": "martine_coppens",
+        "firstname": "Martine",
+        "lastname": "COPPENS",
+        "email": "martine.coppens01@gmail.com",
+        "address_street": "Rue Haute, 117",
+        "address_city": "Bruxelles",
+        "address_zip": "1000",
+        "property_lot_ref": "3A",
+        "shares": 250
+    }
+]
