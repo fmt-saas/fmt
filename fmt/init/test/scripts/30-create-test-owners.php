@@ -6,6 +6,7 @@
 */
 
 use identity\Identity;
+use realestate\ownership\Owner;
 use realestate\ownership\Ownership;
 use realestate\property\Condominium;
 use realestate\property\PropertyLot;
@@ -64,15 +65,22 @@ foreach($owners_fixture as $owner_fixture) {
     }
 
     $ownership = Ownership::create([
-            'condo_id'             => $condominium['id'],
-            'description'          => 'Test ownership for ' . $owner_fixture['firstname'] . ' ' . $owner_fixture['lastname'],
-            'ownership_type'       => 'unique',
-            'shares_total'         => 1,
-            'date_from'            => strtotime('2024-01-01T00:00:00Z'),
-            'creation_identity_id' => $identity['id']
+            'condo_id'       => $condominium['id'],
+            'description'    => 'Test ownership for ' . $owner_fixture['firstname'] . ' ' . $owner_fixture['lastname'],
+            'ownership_type' => 'unique',
+            'shares_total'   => 1,
+            'date_from'      => strtotime('2024-01-01T00:00:00Z')
         ])
         ->read(['id'])
         ->first();
+
+    Owner::create([
+            'condo_id'             => $condominium['id'],
+            'ownership_id'         => $ownership['id'],
+            'identity_id'          => $identity['id'],
+            'shares_full_property' => 1
+        ])
+        ->do('sync_from_identity');
 
     PropertyLot::id($property_lot['id'])->update(['active_ownership_id' => $ownership['id']]);
 
