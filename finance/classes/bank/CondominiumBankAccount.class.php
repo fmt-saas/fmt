@@ -218,9 +218,14 @@ class CondominiumBankAccount extends BankAccount {
 
 
     protected static function onafterinstantiate($self) {
+        $self->read(['status']);
         parent::onafterinstantiate($self);
         try {
-            $self->transition('validate');
+            foreach($self as $id => $condominiumBankAccount) {
+                if($condominiumBankAccount['status'] != 'validated') {
+                    self::id($id)->transition('validate');
+                }
+            }
         }
         catch(\Exception $e) {
             trigger_error('APP::unable to validate CondominiumBankAccount after instantiation', EQ_REPORT_WARNING);
