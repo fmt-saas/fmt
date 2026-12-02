@@ -12,10 +12,13 @@ use finance\accounting\MiscOperationLine;
 use finance\bank\BankStatement;
 use finance\bank\BankStatementImport;
 use finance\bank\CondominiumBankAccount;
+use equal\data\DataFormatter;
+use PhpOffice\PhpSpreadsheet\IOFactory;
 use realestate\finance\accounting\AccountingEntry;
 use realestate\finance\accounting\AccountingEntryLine;
 use realestate\finance\accounting\MoneyTransfer;
 use realestate\property\Condominium;
+use realestate\sale\pay\Funding;
 
 $providers = eQual::inject(['context', 'orm', 'auth', 'access']);
 
@@ -163,22 +166,70 @@ $tests = [
             'description'       => "Import Bank statement with Money transfer.",
             'help'              => "Load a bank statement, validate it, and account for the validation of the Money Transfer.",
             'return'            => ['boolean'],
-            'arrange'           => function() {
-                    $data = file_get_contents(EQ_BASEDIR . '/packages/fmt/tests/' . 'bank_isabel_demo.xlsx');
+            'arrange'           => function() use($getTestCondominium) {
+                    $condominium = $getTestCondominium();
+                    $moneyTransfer = MoneyTransfer::search(
+                            [
+                                ['condo_id', '=', $condominium['id']],
+                                ['status', '=', 'posted']
+                            ],
+                            ['sort' => ['id' => 'desc'], 'limit' => 1]
+                        )
+                        ->read(['id'])
+                        ->first();
+
+                    if(!$moneyTransfer) {
+                        throw new Exception('missing_test_money_transfer');
+                    }
+
+                    $funding = Funding::search(['money_transfer_id', '=', $moneyTransfer['id']])
+                        ->read(['payment_reference'])
+                        ->first();
+
+                    if(!$funding || !$funding['payment_reference']) {
+                        throw new Exception('missing_test_money_transfer_reference');
+                    }
+
+                    $spreadsheet = IOFactory::load(EQ_BASEDIR . '/packages/fmt/tests/bank_isabel_demo.xlsx');
+                    $worksheet = $spreadsheet->getActiveSheet();
+                    $paymentReference = DataFormatter::format($funding['payment_reference'], 'scor');
+                    $worksheet->setCellValue('T2', $paymentReference);
+                    $worksheet->setCellValue('T3', $paymentReference);
+
+                    $tmpFile = tempnam(sys_get_temp_dir(), 'bank_statement_import_test_');
+                    if($tmpFile === false) {
+                        throw new Exception('unable_to_create_temporary_import_file', EQ_ERROR_UNKNOWN);
+                    }
+
+                    try {
+                        IOFactory::createWriter($spreadsheet, 'Xlsx')->save($tmpFile);
+                        $data = file_get_contents($tmpFile);
+                    }
+                    finally {
+                        $spreadsheet->disconnectWorksheets();
+                        unlink($tmpFile);
+                    }
+
                     BankStatementImport::create()
                         ->update(['name' => 'bank_statement_import.xlsx'])
                         ->update(['data' => $data]);
+
+                    return $moneyTransfer['id'];
                 },
-            'act'               => function() use($getTestCondominium) {
+            'act'               => function($money_transfer_id) use($getTestCondominium) {
                     $condominium = $getTestCondominium();
                     BankStatement::search(['condo_id', '=', $condominium['id']], ['sort' => ['date' => 'desc'], 'limit' => 2])
                         ->do('attempt_reconcile')
                         ->transition('post');
+
+                    return $money_transfer_id;
                 },
-            'assert'            => function() use($getTestCondominium) {
-                    $condominium = $getTestCondominium();
-                    $moneyTransfer = MoneyTransfer::search(['condo_id', '=', $condominium['id']])->read(['payment_status'])->first();
-                    return $moneyTransfer['payment_status'] === 'balanced';
+            'assert'            => function($money_transfer_id) {
+                    $moneyTransfer = MoneyTransfer::id($money_transfer_id)
+                        ->read(['payment_status'])
+                        ->first();
+
+                    return $moneyTransfer && $moneyTransfer['payment_status'] === 'balanced';
                 },
             'rollback'          => function() {
                 }

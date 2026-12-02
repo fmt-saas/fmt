@@ -55,6 +55,70 @@ $checkItems = function($expected_items, $items) {
     return true;
 };
 
+$prepareCondominiumImport = function() {
+    $managerEmployee = Employee::create([
+            'firstname' => 'Manager',
+            'lastname'  => 'Condominium Import Test'
+        ])
+        ->read(['id'])
+        ->first();
+
+    $accountantEmployee = Employee::create([
+            'firstname' => 'Accountant',
+            'lastname'  => 'Condominium Import Test'
+        ])
+        ->read(['id'])
+        ->first();
+
+    $supplier = Supplier::search(['registration_number', '=', 'TEST-DULIEU'])
+        ->read(['id'])
+        ->first();
+
+    if(!$supplier) {
+        throw new Exception('missing_test_supplier');
+    }
+
+    $spreadsheet = IOFactory::load(EQ_BASEDIR . '/packages/fmt/tests/condominium_import.xlsx');
+    $condominiumWorksheet = $spreadsheet->getSheetByName('Condominium');
+    $suppliershipsWorksheet = $spreadsheet->getSheetByName('Supplierships');
+    if(!$condominiumWorksheet || !$suppliershipsWorksheet) {
+        throw new Exception('missing_condominium_import_worksheet', EQ_ERROR_UNKNOWN);
+    }
+
+    $condominiumWorksheet->setCellValue('L2', $managerEmployee['id']);
+    $condominiumWorksheet->setCellValue('M2', $accountantEmployee['id']);
+    $suppliershipsWorksheet->setCellValue('A2', $supplier['id']);
+
+    $tmpFile = tempnam(sys_get_temp_dir(), 'condominium_import_test_');
+    if($tmpFile === false) {
+        throw new Exception('unable_to_create_temporary_import_file', EQ_ERROR_UNKNOWN);
+    }
+
+    try {
+        IOFactory::createWriter($spreadsheet, 'Xlsx')->save($tmpFile);
+        return file_get_contents($tmpFile);
+    }
+    finally {
+        $spreadsheet->disconnectWorksheets();
+        unlink($tmpFile);
+    }
+};
+
+$cleanupCondominiumImportEmployees = function() {
+    $employees = Employee::search(['lastname', '=', 'Condominium Import Test'])->read(['identity_id']);
+    $identityIds = [];
+    foreach($employees as $employee) {
+        if($employee['identity_id']) {
+            $identityIds[] = $employee['identity_id'];
+        }
+    }
+
+    Employee::search(['lastname', '=', 'Condominium Import Test'])->delete(true);
+    foreach($identityIds as $identityId) {
+        Identity::id($identityId)->delete(true);
+    }
+};
+
 $tests = [
     '0101' => [
         'description'       => "Tests that check data import works for suppliers_import.",
@@ -231,43 +295,8 @@ $tests = [
             Removes the created data import and document.
         ",
         'return'            => ['boolean'],
-        'arrange'           => function() {
-            $managerEmployee = Employee::create([
-                    'firstname' => 'Manager',
-                    'lastname'  => 'Condominium Import Test'
-                ])
-                ->read(['id'])
-                ->first();
-
-            $accountantEmployee = Employee::create([
-                    'firstname' => 'Accountant',
-                    'lastname'  => 'Condominium Import Test'
-                ])
-                ->read(['id'])
-                ->first();
-
-            $spreadsheet = IOFactory::load(EQ_BASEDIR . '/packages/fmt/tests/condominium_import.xlsx');
-            $worksheet = $spreadsheet->getSheetByName('Condominium');
-            if(!$worksheet) {
-                throw new Exception('missing_condominium_worksheet', EQ_ERROR_UNKNOWN);
-            }
-
-            $worksheet->setCellValue('L2', $managerEmployee['id']);
-            $worksheet->setCellValue('M2', $accountantEmployee['id']);
-
-            $tmpFile = tempnam(sys_get_temp_dir(), 'condominium_import_test_');
-            if($tmpFile === false) {
-                throw new Exception('unable_to_create_temporary_import_file', EQ_ERROR_UNKNOWN);
-            }
-
-            try {
-                IOFactory::createWriter($spreadsheet, 'Xlsx')->save($tmpFile);
-                $data = file_get_contents($tmpFile);
-            }
-            finally {
-                $spreadsheet->disconnectWorksheets();
-                unlink($tmpFile);
-            }
+        'arrange'           => function() use($prepareCondominiumImport) {
+            $data = $prepareCondominiumImport();
 
             $document = Document::create([
                     'name' => 'Condominium import test 1'
@@ -290,22 +319,10 @@ $tests = [
         'assert'            => function($check_results) {
             return $check_results['errors'] === 0;
         },
-        'rollback'          => function() {
+        'rollback'          => function() use($cleanupCondominiumImportEmployees) {
             DataImport::search(['name', '=', 'Condominium import test 1'])->delete(true);
             Document::search(['name', '=', 'Condominium import test 1'])->delete(true);
-
-            $employees = Employee::search(['lastname', '=', 'Condominium Import Test'])->read(['identity_id']);
-            $identityIds = [];
-            foreach($employees as $employee) {
-                if($employee['identity_id']) {
-                    $identityIds[] = $employee['identity_id'];
-                }
-            }
-
-            Employee::search(['lastname', '=', 'Condominium Import Test'])->delete(true);
-            foreach($identityIds as $identityId) {
-                Identity::id($identityId)->delete(true);
-            }
+            $cleanupCondominiumImportEmployees();
         }
     ],
     '0302' => [
@@ -317,8 +334,8 @@ $tests = [
             Removes the created data import, document, identities and condominium.
         ",
         'return'            => ['boolean'],
-        'arrange'           => function() {
-            $data = file_get_contents(EQ_BASEDIR . '/packages/fmt/tests/' . 'condominium_import.xlsx');
+        'arrange'           => function() use($prepareCondominiumImport) {
+            $data = $prepareCondominiumImport();
 
             $document = Document::create([
                 'name' => 'Condominium import test 2'
@@ -555,7 +572,7 @@ $tests = [
 
             return true;
         },
-        'rollback'          => function() use($orm) {
+        'rollback'          => function() use($orm, $cleanupCondominiumImportEmployees) {
             DataImport::search(['name', '=', 'Condominium import test 2'])->delete(true);
             Document::search(['name', '=', 'Condominium import test 2'])->delete(true);
 
@@ -601,6 +618,8 @@ $tests = [
                 $items_ids = $type::search(['condo_id', '=', $condominium['id']])->ids();
                 $orm->delete($type, $items_ids, true);
             }
+
+            $cleanupCondominiumImportEmployees();
         }
     ],
     '0303' => [
