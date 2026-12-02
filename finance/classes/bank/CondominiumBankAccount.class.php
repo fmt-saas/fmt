@@ -190,10 +190,6 @@ class CondominiumBankAccount extends BankAccount {
 
     public static function getPolicies(): array {
         return [
-            'can_schedule_validation' => [
-                'description' => 'Checks that the Bank Account is instantiated before scheduling its validation.',
-                'function'    => 'policyCanScheduleValidation'
-            ],
             'is_valid' => [
                 'description' => 'Verifies that the mandatory values are present for Condominium validation.',
                 'function'    => 'policyIsValid'
@@ -212,11 +208,6 @@ class CondominiumBankAccount extends BankAccount {
                 'description'   => 'Refresh the names of the related accounting accounts.',
                 'policies'      => [],
                 'function'      => 'doRefreshAccountNames'
-            ],
-            'schedule_validation' => [
-                'description'   => 'Schedule the automatic validation of the Bank Account.',
-                'policies'      => [],
-                'function'      => 'doScheduleValidation'
             ]
         ]);
     }
@@ -229,24 +220,10 @@ class CondominiumBankAccount extends BankAccount {
     protected static function onafterinstantiate($self) {
         parent::onafterinstantiate($self);
         try {
-            $self->do('schedule_validation');
+            $self->transition('validate');
         }
         catch(\Exception $e) {
-            trigger_error('APP::unable to validate CondominiumBankAccountafter instantiation', EQ_REPORT_WARNING);
-        }
-    }
-
-    protected static function doScheduleValidation($self, $cron) {
-        foreach($self->ids() as $id) {
-            $task_name = "finance_bank_CondominiumBankAccount_validate.{$id}";
-
-            $cron->schedule(
-                $task_name,
-                time() + 1,
-                'finance_bank_CondominiumBankAccount_validate',
-                ['id' => $id]
-            );
-
+            trigger_error('APP::unable to validate CondominiumBankAccount after instantiation', EQ_REPORT_WARNING);
         }
     }
 
