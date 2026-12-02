@@ -10,6 +10,7 @@ use documents\DocumentType;
 use documents\recording\RecordingRule;
 use documents\recording\RecordingRuleLine;
 use finance\accounting\Account;
+use finance\bank\Bank;
 use identity\Identity;
 use purchase\supplier\Supplier;
 use purchase\supplier\Suppliership;
@@ -38,6 +39,73 @@ $condominium = Condominium::search(['registration_number', '=', '0554791203'])
 
 if(!$condominium) {
     throw new \RuntimeException('missing_test_condominium');
+}
+
+$bank = Bank::search(['bic', '=', 'GEBABEBB'])
+    ->read(['id'])
+    ->first();
+
+if(!$bank) {
+    $bank_supplier_type = SupplierType::search(['code', '=', 'bank'])
+        ->read(['id'])
+        ->first();
+
+    if(!$bank_supplier_type) {
+        throw new \RuntimeException('missing_test_bank_supplier_type');
+    }
+
+    $bank_identity = Identity::create([
+            'type_id'             => 3,
+            'type'                => 'CO',
+            'legal_name'          => 'BNP PARIBAS FORTIS',
+            'short_name'          => 'BNP PARIBAS FORTIS - FINTRO',
+            'registration_number' => '0403199702',
+            'has_vat'             => true,
+            'vat_number'          => 'BE0403199702',
+            'nationality'         => 'BE',
+            'lang_id'             => 2,
+            'address_street'      => 'Rue Montagne du Parc, 3',
+            'address_city'        => 'Bruxelles',
+            'address_zip'         => '1000',
+            'address_country'     => 'BE',
+            'email'               => 'info@bnpparibasfortis.com',
+            'is_active'           => true
+        ])
+        ->first();
+
+    $bank = Bank::create([
+            'identity_id'      => $bank_identity['id'],
+            'supplier_type_id' => $bank_supplier_type['id'],
+            'bic'              => 'GEBABEBB',
+            'is_active'        => true,
+            'address_street'   => 'Rue Montagne du Parc, 3',
+            'address_city'     => 'Bruxelles',
+            'address_zip'      => '1000',
+            'address_country'  => 'BE'
+        ])
+        ->do('sync_from_identity')
+        ->read(['id'])
+        ->first();
+}
+
+$bank_suppliership = Suppliership::search([
+        ['condo_id', '=', $condominium['id']],
+        ['supplier_id', '=', $bank['id']]
+    ])
+    ->read(['id', 'status'])
+    ->first();
+
+if(!$bank_suppliership) {
+    $bank_suppliership = Suppliership::create([
+            'condo_id'    => $condominium['id'],
+            'supplier_id' => $bank['id']
+        ])
+        ->read(['id', 'status'])
+        ->first();
+}
+
+if($bank_suppliership['status'] !== 'validated') {
+    Suppliership::id($bank_suppliership['id'])->transition('validate');
 }
 
 foreach($suppliers_fixture as $supplier_fixture) {
