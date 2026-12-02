@@ -67,8 +67,12 @@ foreach($suppliers_fixture as $supplier_fixture) {
         ->first();
 
     $supplier = Supplier::create([
-            'identity_id' => $identity['id'],
-            'is_active'   => true
+            'identity_id'     => $identity['id'],
+            'is_active'       => true,
+            'address_street'  => $supplier_fixture['address_street'],
+            'address_city'    => $supplier_fixture['address_city'],
+            'address_zip'     => $supplier_fixture['address_zip'],
+            'address_country' => 'BE'
         ])
         ->do('sync_from_identity')
         ->read(['id'])
