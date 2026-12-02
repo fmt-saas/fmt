@@ -38,9 +38,10 @@ class ConsumptionFileLot extends \equal\orm\Model {
             ],
 
             'property_lot_extref' => [
-                'type'        => 'string',
-                'description' => 'External reference used by the supplier to identify the property lot.',
-                'required'    => true
+                'type'           => 'string',
+                'usage'          => 'text/plain:50',
+                'description'    => 'External reference used by the supplier to identify the property lot.',
+                'required'       => true
             ]
         ];
     }
