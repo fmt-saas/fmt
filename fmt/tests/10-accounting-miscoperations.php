@@ -7,6 +7,7 @@
 
 use finance\accounting\Journal;
 use finance\accounting\Account;
+use finance\accounting\FiscalYear;
 use finance\accounting\MiscOperation;
 use finance\accounting\MiscOperationLine;
 use finance\bank\BankStatement;
@@ -14,6 +15,7 @@ use finance\bank\BankStatementImport;
 use finance\bank\CondominiumBankAccount;
 use equal\data\DataFormatter;
 use PhpOffice\PhpSpreadsheet\IOFactory;
+use PhpOffice\PhpSpreadsheet\Shared\Date as XlsDate;
 use realestate\finance\accounting\AccountingEntry;
 use realestate\finance\accounting\AccountingEntryLine;
 use realestate\finance\accounting\MoneyTransfer;
@@ -190,11 +192,27 @@ $tests = [
                         throw new Exception('missing_test_money_transfer_reference');
                     }
 
+                    $fiscalYear = FiscalYear::search([
+                            ['condo_id', '=', $condominium['id']],
+                            ['status', '=', 'open']
+                        ])
+                        ->read(['date_from'])
+                        ->first();
+
+                    if(!$fiscalYear) {
+                        throw new Exception('missing_test_open_fiscal_year');
+                    }
+
                     $spreadsheet = IOFactory::load(EQ_BASEDIR . '/packages/fmt/tests/bank_isabel_demo.xlsx');
                     $worksheet = $spreadsheet->getActiveSheet();
                     $paymentReference = DataFormatter::format($funding['payment_reference'], 'scor');
                     $worksheet->setCellValue('T2', $paymentReference);
                     $worksheet->setCellValue('T3', $paymentReference);
+
+                    $statementDate = XlsDate::PHPToExcel($fiscalYear['date_from']);
+                    foreach(['I2', 'K2', 'N2', 'O2', 'I3', 'K3', 'N3', 'O3'] as $cell) {
+                        $worksheet->setCellValue($cell, $statementDate);
+                    }
 
                     $tmpFile = tempnam(sys_get_temp_dir(), 'bank_statement_import_test_');
                     if($tmpFile === false) {
