@@ -5,15 +5,16 @@
     Licensed under the GNU AGPL v3 License - https://www.gnu.org/licenses/agpl-3.0.html
 */
 
-use finance\accounting\Journal;
+use documents\Document;
+use documents\processing\DocumentProcess;
+use equal\data\DataFormatter;
 use finance\accounting\Account;
 use finance\accounting\FiscalYear;
-use finance\accounting\MiscOperation;
-use finance\accounting\MiscOperationLine;
+use finance\accounting\Journal;
 use finance\bank\BankStatement;
 use finance\bank\BankStatementImport;
+use finance\bank\BankStatementLine;
 use finance\bank\CondominiumBankAccount;
-use equal\data\DataFormatter;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 use PhpOffice\PhpSpreadsheet\Shared\Date as XlsDate;
 use realestate\finance\accounting\AccountingEntry;
@@ -23,8 +24,9 @@ use realestate\property\Condominium;
 use realestate\sale\pay\Funding;
 
 $providers = eQual::inject(['context', 'orm', 'auth', 'access']);
+$testFixtures = [];
 
-$getTestCondominium = function() {
+$getTestAccountingContext = function() {
     $condominium = Condominium::search(['registration_number', '=', '0554791203'])
         ->read(['id'])
         ->first();
@@ -33,224 +35,425 @@ $getTestCondominium = function() {
         throw new Exception('missing_test_condominium');
     }
 
-    return $condominium;
+    $currentAccount = CondominiumBankAccount::search([
+            ['condo_id', '=', $condominium['id']],
+            ['bank_account_type', '=', 'bank_current']
+        ])
+        ->read(['id'])
+        ->first();
+    $savingsAccount = CondominiumBankAccount::search([
+            ['condo_id', '=', $condominium['id']],
+            ['bank_account_type', '=', 'bank_savings']
+        ])
+        ->read(['id', 'accounting_account_id', 'current_balance', 'available_balance'])
+        ->first();
+    $journal = Journal::search([
+            ['condo_id', '=', $condominium['id']],
+            ['journal_type', '=', 'MISC']
+        ])
+        ->read(['id'])
+        ->first();
+    $transferAccount = Account::search([
+            ['condo_id', '=', $condominium['id']],
+            ['operation_assignment', '=', 'bank_transfer']
+        ])
+        ->read(['id'])
+        ->first();
+    $fiscalYear = FiscalYear::search([
+            ['condo_id', '=', $condominium['id']],
+            ['status', '=', 'open']
+        ])
+        ->read(['date_from'])
+        ->first();
+
+    if(!$currentAccount || !$savingsAccount || !$journal || !$transferAccount || !$fiscalYear) {
+        throw new Exception('incomplete_test_accounting_context');
+    }
+
+    return [
+        'condo_id'                  => $condominium['id'],
+        'current_account_id'        => $currentAccount['id'],
+        'savings_account_id'        => $savingsAccount['id'],
+        'savings_accounting_id'     => $savingsAccount['accounting_account_id'],
+        'initial_savings_balance'   => (float) $savingsAccount['current_balance'],
+        'initial_available_balance' => (float) $savingsAccount['available_balance'],
+        'journal_id'                => $journal['id'],
+        'transfer_account_id'       => $transferAccount['id'],
+        'entry_date'                => $fiscalYear['date_from']
+    ];
+};
+
+$createOpeningBalanceFixture = function($description) use($getTestAccountingContext) {
+    $fixture = $getTestAccountingContext();
+
+    $accountingEntry = AccountingEntry::create([
+            'condo_id'    => $fixture['condo_id'],
+            'description' => $description,
+            'entry_date'  => $fixture['entry_date'],
+            'journal_id'  => $fixture['journal_id']
+        ])
+        ->read(['id'])
+        ->first();
+
+    // Keep transfer reconciliation isolated from any pre-existing pending funding.
+    $fixture['amount'] = round(5000 + ($accountingEntry['id'] / 100), 2);
+
+    AccountingEntryLine::create([
+        'condo_id'            => $fixture['condo_id'],
+        'accounting_entry_id' => $accountingEntry['id'],
+        'account_id'          => $fixture['transfer_account_id'],
+        'credit'              => $fixture['amount']
+    ]);
+
+    AccountingEntryLine::create([
+        'condo_id'            => $fixture['condo_id'],
+        'accounting_entry_id' => $accountingEntry['id'],
+        'account_id'          => $fixture['savings_accounting_id'],
+        'debit'               => $fixture['amount']
+    ]);
+
+    $fixture['opening_entry_id'] = $accountingEntry['id'];
+
+    return $fixture;
+};
+
+$createMoneyTransferFixture = function($description) use($createOpeningBalanceFixture) {
+    $fixture = $createOpeningBalanceFixture($description . ' opening balance');
+
+    AccountingEntry::id($fixture['opening_entry_id'])->transition('validate');
+
+    $moneyTransfer = MoneyTransfer::create([
+            'condo_id'                    => $fixture['condo_id'],
+            'description'                 => $description,
+            'posting_date'                => time(),
+            'amount'                      => $fixture['amount'],
+            'bank_account_id'             => $fixture['savings_account_id'],
+            'counterpart_bank_account_id' => $fixture['current_account_id']
+        ])
+        ->read(['id'])
+        ->first();
+
+    $fixture['money_transfer_id'] = $moneyTransfer['id'];
+
+    return $fixture;
+};
+
+$prepareBankStatementFixture = function(array &$fixture) {
+    $funding = Funding::search([
+            ['money_transfer_id', '=', $fixture['money_transfer_id']],
+            ['bank_account_id', '=', $fixture['savings_account_id']]
+        ])
+        ->read(['payment_reference'])
+        ->first();
+
+    if(!$funding || !$funding['payment_reference']) {
+        throw new Exception('missing_test_money_transfer_reference');
+    }
+
+    $fiscalYear = FiscalYear::search([
+            ['condo_id', '=', $fixture['condo_id']],
+            ['status', '=', 'open']
+        ])
+        ->read(['date_from'])
+        ->first();
+
+    if(!$fiscalYear) {
+        throw new Exception('missing_test_open_fiscal_year');
+    }
+
+    $spreadsheet = IOFactory::load(EQ_BASEDIR . '/packages/fmt/tests/bank_isabel_demo.xlsx');
+    $worksheet = $spreadsheet->getActiveSheet();
+    $paymentReference = DataFormatter::format($funding['payment_reference'], 'scor');
+    $worksheet->setCellValue('T2', $paymentReference);
+    $worksheet->setCellValue('T3', $paymentReference);
+
+    $currentAccount = CondominiumBankAccount::id($fixture['current_account_id'])
+        ->read(['current_balance'])
+        ->first();
+    $savingsAccount = CondominiumBankAccount::id($fixture['savings_account_id'])
+        ->read(['current_balance'])
+        ->first();
+
+    $statementNumber = ($fixture['money_transfer_id'] * 2) % 1000;
+    $worksheet->setCellValue('G2', sprintf('%03d', $statementNumber));
+    $worksheet->setCellValue('G3', sprintf('%03d', ($statementNumber + 1) % 1000));
+    $worksheet->setCellValue('J2', $currentAccount['current_balance']);
+    $worksheet->setCellValue('L2', $currentAccount['current_balance'] + $fixture['amount']);
+    $worksheet->setCellValue('P2', $fixture['amount']);
+    $worksheet->setCellValue('J3', $savingsAccount['current_balance']);
+    $worksheet->setCellValue('L3', $savingsAccount['current_balance'] - $fixture['amount']);
+    $worksheet->setCellValue('P3', -$fixture['amount']);
+
+    $statementDate = XlsDate::PHPToExcel($fiscalYear['date_from']);
+    foreach(['I2', 'K2', 'N2', 'O2', 'I3', 'K3', 'N3', 'O3'] as $cell) {
+        $worksheet->setCellValue($cell, $statementDate);
+    }
+
+    $tmpFile = tempnam(sys_get_temp_dir(), 'bank_statement_import_test_');
+    if($tmpFile === false) {
+        throw new Exception('unable_to_create_temporary_import_file', EQ_ERROR_UNKNOWN);
+    }
+
+    try {
+        IOFactory::createWriter($spreadsheet, 'Xlsx')->save($tmpFile);
+        $data = file_get_contents($tmpFile);
+    }
+    finally {
+        $spreadsheet->disconnectWorksheets();
+        unlink($tmpFile);
+    }
+
+    $importName = "test_1103_bank_statement_import_{$fixture['money_transfer_id']}.xlsx";
+    $processName = pathinfo($importName, PATHINFO_FILENAME);
+    $fixture['expected_process_names'] = [
+        $processName . '(1).xlsx',
+        $processName . '(2).xlsx'
+    ];
+
+    $bankStatementImport = BankStatementImport::create(['name' => $importName])
+        ->read(['id'])
+        ->first();
+    $fixture['bank_statement_import_id'] = $bankStatementImport['id'];
+
+    BankStatementImport::id($bankStatementImport['id'])->update(['data' => $data]);
+
+    $fixture['document_process_ids'] = [];
+    $fixture['document_ids'] = [];
+    $fixture['bank_statement_ids'] = [];
+
+    foreach($fixture['expected_process_names'] as $expectedProcessName) {
+        $documentProcess = DocumentProcess::search(['name', '=', $expectedProcessName])
+            ->read(['id', 'document_id', 'document_bank_statement_id'])
+            ->first(true);
+
+        if(!$documentProcess) {
+            continue;
+        }
+
+        $fixture['document_process_ids'][] = $documentProcess['id'];
+        if($documentProcess['document_id']) {
+            $fixture['document_ids'][] = $documentProcess['document_id'];
+        }
+        if($documentProcess['document_bank_statement_id']) {
+            $fixture['bank_statement_ids'][] = $documentProcess['document_bank_statement_id'];
+        }
+    }
+
+    if(count($fixture['bank_statement_ids']) !== 2) {
+        throw new Exception('unexpected_test_bank_statement_count');
+    }
+};
+
+$cleanupTestFixture = function($fixture) use($providers) {
+    if(!is_array($fixture)) {
+        return;
+    }
+
+    /* @var \equal\orm\ObjectManager $orm */
+    $orm = $providers['orm'];
+    $accountingEntryIds = [];
+
+    $documentProcessIds = $fixture['document_process_ids'] ?? [];
+    $documentIds = $fixture['document_ids'] ?? [];
+    $statementIds = $fixture['bank_statement_ids'] ?? [];
+
+    if(count($documentProcessIds)) {
+        $documentProcesses = DocumentProcess::ids($documentProcessIds)
+            ->read(['document_id', 'document_bank_statement_id']);
+
+        foreach($documentProcesses as $documentProcess) {
+            if($documentProcess['document_id']) {
+                $documentIds[] = $documentProcess['document_id'];
+            }
+            if($documentProcess['document_bank_statement_id']) {
+                $statementIds[] = $documentProcess['document_bank_statement_id'];
+            }
+        }
+    }
+
+    $documentProcessIds = array_unique($documentProcessIds);
+    $documentIds = array_unique($documentIds);
+    $statementIds = array_unique($statementIds);
+
+    if(count($statementIds)) {
+        $statements = BankStatement::ids($statementIds)
+            ->read(['document_process_id', 'document_id', 'statement_lines_ids']);
+        $statementLineIds = [];
+
+        foreach($statements as $statement) {
+            if($statement['document_process_id']) {
+                $documentProcessIds[] = $statement['document_process_id'];
+            }
+            if($statement['document_id']) {
+                $documentIds[] = $statement['document_id'];
+            }
+            $statementLineIds = array_merge($statementLineIds, $statement['statement_lines_ids']);
+        }
+
+        if(count($statementLineIds)) {
+            $statementLines = BankStatementLine::ids($statementLineIds)
+                ->read(['status', 'accounting_entry_id']);
+            $postedStatementLineIds = [];
+
+            foreach($statementLines as $statementLineId => $statementLine) {
+                if($statementLine['accounting_entry_id']) {
+                    $accountingEntryIds[] = $statementLine['accounting_entry_id'];
+                }
+                if($statementLine['status'] === 'posted') {
+                    $postedStatementLineIds[] = $statementLineId;
+                }
+            }
+
+            if(count($postedStatementLineIds)) {
+                BankStatementLine::ids($postedStatementLineIds)->do('cancel');
+            }
+        }
+
+        $orm->delete(BankStatement::getType(), $statementIds, true);
+    }
+
+    if(count($documentProcessIds)) {
+        $orm->delete(DocumentProcess::getType(), array_unique($documentProcessIds), true);
+    }
+    if(count($documentIds)) {
+        $orm->delete(Document::getType(), array_unique($documentIds), true);
+    }
+
+    if(count($accountingEntryIds)) {
+        $accountingEntries = AccountingEntry::ids($accountingEntryIds)
+            ->read(['reversed_entry_id']);
+        foreach($accountingEntries as $accountingEntry) {
+            if($accountingEntry['reversed_entry_id']) {
+                $accountingEntryIds[] = $accountingEntry['reversed_entry_id'];
+            }
+        }
+        $orm->delete(AccountingEntry::getType(), array_unique($accountingEntryIds), true);
+    }
+
+    if(!empty($fixture['bank_statement_import_id'])) {
+        $orm->delete(BankStatementImport::getType(), $fixture['bank_statement_import_id'], true);
+    }
+
+    if(!empty($fixture['money_transfer_id'])) {
+        $fundings = Funding::search(['money_transfer_id', '=', $fixture['money_transfer_id']])
+            ->read(['sepa_document_id']);
+        $fundingIds = [];
+        $sepaDocumentIds = [];
+
+        foreach($fundings as $fundingId => $funding) {
+            $fundingIds[] = $fundingId;
+            if($funding['sepa_document_id']) {
+                $sepaDocumentIds[] = $funding['sepa_document_id'];
+            }
+        }
+
+        $orm->delete(Funding::getType(), $fundingIds, true);
+        $orm->delete(Document::getType(), $sepaDocumentIds, true);
+        $orm->delete(MoneyTransfer::getType(), $fixture['money_transfer_id'], true);
+    }
+
+    if(!empty($fixture['opening_entry_id'])) {
+        $openingEntry = AccountingEntry::id($fixture['opening_entry_id'])
+            ->read(['status', 'reversed_entry_id'])
+            ->first();
+        $openingEntryIds = [$fixture['opening_entry_id']];
+
+        if($openingEntry && $openingEntry['status'] === 'validated') {
+            AccountingEntry::id($fixture['opening_entry_id'])->do('cancel');
+            $openingEntry = AccountingEntry::id($fixture['opening_entry_id'])
+                ->read(['reversed_entry_id'])
+                ->first();
+        }
+        if($openingEntry && $openingEntry['reversed_entry_id']) {
+            $openingEntryIds[] = $openingEntry['reversed_entry_id'];
+        }
+
+        $orm->delete(AccountingEntry::getType(), array_unique($openingEntryIds), true);
+    }
 };
 
 $tests = [
-
     '1101' => [
-            'description'       => "Create Misc Operation.",
-            'help'              => "Create an accounting entry, with 2 balanced lines. Entry balance test is expected to return true.",
-            'return'            => ['boolean'],
-            'arrange'           => function() use($getTestCondominium) {
+        'description' => 'Create and validate a balanced opening accounting entry.',
+        'help'        => 'Validate a balanced accounting entry and verify its impact relative to the initial bank balance.',
+        'return'      => ['array'],
+        'arrange'     => function() use(&$testFixtures, $createOpeningBalanceFixture) {
+            $testFixtures['1101'] = $createOpeningBalanceFixture('TEST 1101 opening balance');
+            return $testFixtures['1101'];
+        },
+        'act'         => function($fixture) {
+            AccountingEntry::id($fixture['opening_entry_id'])->transition('validate');
+            return $fixture;
+        },
+        'assert'      => function($fixture) {
+            $bankAccount = CondominiumBankAccount::id($fixture['savings_account_id'])
+                ->read(['current_balance'])
+                ->first();
 
-                    $condominium = $getTestCondominium();
-
-                    $bankAccount = CondominiumBankAccount::search([
-                            ['condo_id', '=', $condominium['id']],
-                            ['bank_account_type', '=', 'bank_savings']
-                        ])
-                        ->read(['accounting_account_id'])
-                        ->first();
-
-                    $journal = Journal::search([
-                            ['condo_id', '=', $condominium['id']],
-                            ['journal_type', '=', 'MISC']
-                        ])
-                        ->first();
-                    $transferAccount = Account::search([
-                            ['condo_id', '=', $condominium['id']],
-                            ['operation_assignment', '=', 'bank_transfer']
-                        ])
-                        ->first();
-
-                    if(!$bankAccount || !$journal || !$transferAccount) {
-                        throw new Exception('incomplete_test_accounting_context');
-                    }
-
-                    $accountingEntry = AccountingEntry::create([
-                            'condo_id'          => $condominium['id'],
-                            'description'       => 'reprise de compte épargne',
-                            'entry_date'        => strtotime('2024-01-01T00:00:00Z'),
-                            'journal_id'        => $journal['id']
-                        ])
-                        ->first();
-
-                    AccountingEntryLine::create([
-                            'condo_id'              => $condominium['id'],
-                            'accounting_entry_id'   => $accountingEntry['id'],
-                            'account_id'            => $transferAccount['id'],
-                            'credit'                => 5000
-                        ]);
-
-                    AccountingEntryLine::create([
-                            'condo_id'              => $condominium['id'],
-                            'accounting_entry_id'   => $accountingEntry['id'],
-                            'account_id'            => $bankAccount['accounting_account_id'],
-                            'debit'                 => 5000
-                        ]);
-
-                    return $accountingEntry;
-                },
-            'act'               => function($accountingEntry) {
-                    AccountingEntry::id($accountingEntry['id'])
-                        ->transition('validate');
-                },
-            'assert'            => function() use($getTestCondominium) {
-                    $condominium = $getTestCondominium();
-                    $bankAccount = CondominiumBankAccount::search([
-                            ['condo_id', '=', $condominium['id']],
-                            ['bank_account_type', '=', 'bank_savings']
-                        ])
-                        ->read(['current_balance'])
-                        ->first();
-
-                    return $bankAccount && $bankAccount['current_balance'] == 5000;
-                },
-            'rollback'          => function() {
-                }
-        ],
+            return $bankAccount
+                && abs($bankAccount['current_balance'] - $fixture['initial_savings_balance'] - $fixture['amount']) < 0.01;
+        },
+        'rollback'    => function() use(&$testFixtures, $cleanupTestFixture) {
+            $cleanupTestFixture($testFixtures['1101'] ?? null);
+            unset($testFixtures['1101']);
+        }
+    ],
 
     '1102' => [
-            'description'       => "Create Money transfer.",
-            'help'              => "Create an accounting entry, with 2 balanced lines. Entry balance test is expected to return true.",
-            'return'            => ['boolean'],
-            'arrange'           => function() use($getTestCondominium) {
-                    $condominium = $getTestCondominium();
-                    $currentAccount = CondominiumBankAccount::search([
-                            ['condo_id', '=', $condominium['id']],
-                            ['bank_account_type', '=', 'bank_current']
-                        ])
-                        ->first();
+        'description' => 'Create and post a money transfer.',
+        'help'        => 'Create an isolated opening balance, post a money transfer and verify the resulting available balance.',
+        'return'      => ['array'],
+        'arrange'     => function() use(&$testFixtures, $createMoneyTransferFixture) {
+            $testFixtures['1102'] = $createMoneyTransferFixture('TEST 1102 money transfer');
+            return $testFixtures['1102'];
+        },
+        'act'         => function($fixture) {
+            MoneyTransfer::id($fixture['money_transfer_id'])->transition('post');
+            return $fixture;
+        },
+        'assert'      => function($fixture) {
+            $bankAccount = CondominiumBankAccount::id($fixture['savings_account_id'])
+                ->read(['available_balance'])
+                ->first();
 
-                    $savingsAccount = CondominiumBankAccount::search([
-                            ['condo_id', '=', $condominium['id']],
-                            ['bank_account_type', '=', 'bank_savings']
-                        ])
-                        ->first();
+            return $bankAccount
+                && abs($bankAccount['available_balance'] - $fixture['initial_available_balance']) < 0.01;
+        },
+        'rollback'    => function() use(&$testFixtures, $cleanupTestFixture) {
+            $cleanupTestFixture($testFixtures['1102'] ?? null);
+            unset($testFixtures['1102']);
+        }
+    ],
 
-                    if(!$currentAccount || !$savingsAccount) {
-                        throw new Exception('incomplete_test_bank_context');
-                    }
-
-                    $moneyTransfer = MoneyTransfer::create([
-                            'condo_id'                      => $condominium['id'],
-                            'description'                   => 'Money Transfer',
-                            'posting_date'                  => time(),
-                            'amount'                        => 5000,
-                            'bank_account_id'               => $savingsAccount['id'],
-                            'counterpart_bank_account_id'   => $currentAccount['id']
-                        ])
-                        ->read(['id'])
-                        ->first();
-
-                    return $moneyTransfer;
-                },
-            'act'               => function($moneyTransfer) {
-                    MoneyTransfer::id($moneyTransfer['id'])
-                        ->transition('post');
-                },
-            'assert'            => function() use($getTestCondominium) {
-                    $condominium = $getTestCondominium();
-                    $bankAccount = CondominiumBankAccount::search([
-                            ['condo_id', '=', $condominium['id']],
-                            ['bank_account_type', '=', 'bank_savings']
-                        ])
-                        ->read(['available_balance'])
-                        ->first();
-
-                    return $bankAccount && abs($bankAccount['available_balance']) < 0.01;
-                },
-            'rollback'          => function() {
-                }
-        ],
     '1103' => [
-            'description'       => "Import Bank statement with Money transfer.",
-            'help'              => "Load a bank statement, validate it, and account for the validation of the Money Transfer.",
-            'return'            => ['boolean'],
-            'arrange'           => function() use($getTestCondominium) {
-                    $condominium = $getTestCondominium();
-                    $moneyTransfer = MoneyTransfer::search(
-                            [
-                                ['condo_id', '=', $condominium['id']],
-                                ['status', '=', 'posted']
-                            ],
-                            ['sort' => ['id' => 'desc'], 'limit' => 1]
-                        )
-                        ->read(['id'])
-                        ->first();
+        'description' => 'Import bank statements and reconcile an isolated money transfer.',
+        'help'        => 'Create and post a transfer, import its bank statements, then verify that reconciliation balances the transfer.',
+        'return'      => ['array'],
+        'arrange'     => function() use(&$testFixtures, $createMoneyTransferFixture) {
+            $testFixtures['1103'] = $createMoneyTransferFixture('TEST 1103 reconciled money transfer');
+            return $testFixtures['1103'];
+        },
+        'act'         => function() use(&$testFixtures, $prepareBankStatementFixture) {
+            $fixture = &$testFixtures['1103'];
 
-                    if(!$moneyTransfer) {
-                        throw new Exception('missing_test_money_transfer');
-                    }
+            MoneyTransfer::id($fixture['money_transfer_id'])->transition('post');
+            $prepareBankStatementFixture($fixture);
+            BankStatement::ids($fixture['bank_statement_ids'])
+                ->do('attempt_reconcile')
+                ->transition('post');
 
-                    $funding = Funding::search(['money_transfer_id', '=', $moneyTransfer['id']])
-                        ->read(['payment_reference'])
-                        ->first();
+            return $fixture;
+        },
+        'assert'      => function($fixture) {
+            $moneyTransfer = MoneyTransfer::id($fixture['money_transfer_id'])
+                ->read(['payment_status'])
+                ->first();
 
-                    if(!$funding || !$funding['payment_reference']) {
-                        throw new Exception('missing_test_money_transfer_reference');
-                    }
-
-                    $fiscalYear = FiscalYear::search([
-                            ['condo_id', '=', $condominium['id']],
-                            ['status', '=', 'open']
-                        ])
-                        ->read(['date_from'])
-                        ->first();
-
-                    if(!$fiscalYear) {
-                        throw new Exception('missing_test_open_fiscal_year');
-                    }
-
-                    $spreadsheet = IOFactory::load(EQ_BASEDIR . '/packages/fmt/tests/bank_isabel_demo.xlsx');
-                    $worksheet = $spreadsheet->getActiveSheet();
-                    $paymentReference = DataFormatter::format($funding['payment_reference'], 'scor');
-                    $worksheet->setCellValue('T2', $paymentReference);
-                    $worksheet->setCellValue('T3', $paymentReference);
-
-                    $statementDate = XlsDate::PHPToExcel($fiscalYear['date_from']);
-                    foreach(['I2', 'K2', 'N2', 'O2', 'I3', 'K3', 'N3', 'O3'] as $cell) {
-                        $worksheet->setCellValue($cell, $statementDate);
-                    }
-
-                    $tmpFile = tempnam(sys_get_temp_dir(), 'bank_statement_import_test_');
-                    if($tmpFile === false) {
-                        throw new Exception('unable_to_create_temporary_import_file', EQ_ERROR_UNKNOWN);
-                    }
-
-                    try {
-                        IOFactory::createWriter($spreadsheet, 'Xlsx')->save($tmpFile);
-                        $data = file_get_contents($tmpFile);
-                    }
-                    finally {
-                        $spreadsheet->disconnectWorksheets();
-                        unlink($tmpFile);
-                    }
-
-                    BankStatementImport::create()
-                        ->update(['name' => 'bank_statement_import.xlsx'])
-                        ->update(['data' => $data]);
-
-                    return $moneyTransfer['id'];
-                },
-            'act'               => function($money_transfer_id) use($getTestCondominium) {
-                    $condominium = $getTestCondominium();
-                    BankStatement::search(['condo_id', '=', $condominium['id']], ['sort' => ['date' => 'desc'], 'limit' => 2])
-                        ->do('attempt_reconcile')
-                        ->transition('post');
-
-                    return $money_transfer_id;
-                },
-            'assert'            => function($money_transfer_id) {
-                    $moneyTransfer = MoneyTransfer::id($money_transfer_id)
-                        ->read(['payment_status'])
-                        ->first();
-
-                    return $moneyTransfer && $moneyTransfer['payment_status'] === 'balanced';
-                },
-            'rollback'          => function() {
-                }
-        ]
-
+            return $moneyTransfer && $moneyTransfer['payment_status'] === 'balanced';
+        },
+        'rollback'    => function() use(&$testFixtures, $cleanupTestFixture) {
+            $cleanupTestFixture($testFixtures['1103'] ?? null);
+            unset($testFixtures['1103']);
+        }
+    ]
 ];
