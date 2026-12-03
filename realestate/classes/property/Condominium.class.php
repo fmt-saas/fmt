@@ -658,7 +658,7 @@ class Condominium extends Identity {
     /**
      * @param \equal\orm\Collection             $self
      * @param \equal\auth\AuthenticationManager $auth
-     * @param \equal\access\AccessController    $access
+     * @param \fmt\access\AccessController      $access
      * @return array
      */
     protected static function policyCanOpenFiscalYear($self, $auth, $access) {
