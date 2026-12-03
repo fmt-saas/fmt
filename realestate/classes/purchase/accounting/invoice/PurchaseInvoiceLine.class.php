@@ -171,7 +171,8 @@ class PurchaseInvoiceLine extends \purchase\accounting\invoice\PurchaseInvoiceLi
                 'usage'             => 'amount/rate',
                 'description'       => 'VAT rate to be applied.',
                 'default'           => 0.0,
-                'dependents'        => ['vat'] // #memo - price should not be reset here, because field not computed
+                // #memo - price should not be reset here, because field not computed
+                'dependents'        => ['vat', 'total']
             ],
 
             'price' => [
