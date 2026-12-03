@@ -197,7 +197,7 @@ Account::search([
     ])
     ->update(['apportionment_id' => $common_apportionment['id']]);
 
-$current_bank_account = CondominiumBankAccount::create([
+CondominiumBankAccount::create([
         'condo_id'          => $condominium['id'],
         'owner_identity_id' => $condominium_identity['id'],
         'description'       => 'Test current account',
@@ -206,11 +206,9 @@ $current_bank_account = CondominiumBankAccount::create([
         'bank_account_bic'  => 'GKCCBEBB',
         'is_primary'        => true,
         'is_active'         => true
-    ])
-    ->read(['id'])
-    ->first();
+    ]);
 
-$savings_bank_account = CondominiumBankAccount::create([
+CondominiumBankAccount::create([
         'condo_id'          => $condominium['id'],
         'owner_identity_id' => $condominium_identity['id'],
         'description'       => 'Test savings account',
@@ -219,15 +217,7 @@ $savings_bank_account = CondominiumBankAccount::create([
         'bank_account_bic'  => 'GKCCBEBB',
         'is_primary_reserve' => true,
         'is_active'         => true
-    ])
-    ->read(['id'])
-    ->first();
-
-CondominiumBankAccount::ids([
-        $current_bank_account['id'],
-        $savings_bank_account['id']
-    ])
-    ->transition('validate');
+    ]);
 
 Condominium::id($condominium['id'])->do('create_draft_fiscal_year');
 
