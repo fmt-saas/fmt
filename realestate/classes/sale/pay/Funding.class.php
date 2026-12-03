@@ -346,6 +346,11 @@ class Funding extends \sale\pay\Funding {
                 'policies'      => [],
                 'function'      => 'doRefreshStatus'
             ],
+            'sync_employee_assignment' => [
+                'description'   => 'Update assigned_employee_id according to roles defined in Condo.',
+                'policies'      => [],
+                'function'      => 'doSyncEmployeeAssignment'
+            ]
         ]);
     }
 
@@ -515,21 +520,34 @@ class Funding extends \sale\pay\Funding {
         return $result;
     }
 
-    /**
-     * When condo_id is changed, attempt to auto-assign the assigned_employee_id
-     */
+    protected static function onafterinstantiate($self) {
+        $self->do('sync_employee_assignment');
+    }
+
     protected static function onupdateCondoId($self) {
-        $self->read(['condo_id', 'state']);
+        $self->do('sync_employee_assignment');
+    }
+
+    protected static function onupdateDocumentProcessId($self) {
+        $self->do('sync_employee_assignment');
+    }
+
+    protected static function doSyncEmployeeAssignment($self) {
+        $self->read(['condo_id']);
+
         foreach($self as $id => $funding) {
-            // !! no document type for Funding: search for an assignment of the 'accountant' role for the current condo
-            $roleAssignment = RoleAssignment::search([['role_code', '=','accountant'], ['condo_id', '=', $funding['condo_id']]])
+            $roleAssignment = RoleAssignment::search([
+                    ['role_code', '=', 'accountant'],
+                    ['condo_id', '=', $funding['condo_id']]
+                ])
                 ->read(['employee_id'])
                 ->first();
 
-            if($roleAssignment) {
+            $assigned_employee_id = $roleAssignment['employee_id'] ?? null;
+
+            if($assigned_employee_id) {
                 self::id($id)->update([
-                    'state'                 => $funding['state'],
-                    'assigned_employee_id'  => $roleAssignment['employee_id']
+                    'assigned_employee_id' => $assigned_employee_id
                 ]);
             }
         }
