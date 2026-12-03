@@ -8,13 +8,13 @@
             "icon": "play_arrow",
             "description": "Generate mandatory configuration.",
             "controller": "core_model_transition",
-            "visible": ["status", "=", "pending"],
             "params": {
                 "entity": "purchase\\supplier\\Suppliership",
                 "transition": "validate",
                 "ids": []
             },
-            "confirm": false
+            "confirm": false,
+            "visible": ["status", "=", "pending"]
         },
         {
             "id": "action.sync_bank_accounts",
@@ -26,7 +26,8 @@
                 "action": "sync_bank_accounts",
                 "ids": []
             },
-            "confirm": false
+            "confirm": false,
+            "visible": ["admins", "in", "user.groups"]
         }
     ],
     "layout": {

@@ -7,6 +7,8 @@
         "accounting_account_id": {"label": "Accounting account", "description": "Accounting account used for the consumption statement.", "help": "Select the consumption-statement account belonging to the selected condominium."},
         "suppliership_id": {"label": "Suppliership", "description": "Supplier contract associated with the consumption file.", "help": "The contract must belong to the selected condominium."},
         "code": {"label": "Code", "description": "Code identifying the consumption file.", "help": "Enter the identifier used for this supplier configuration."},
+        "date_contract_from": {"label": "Contract start date", "description": "Date on which the consumption contract starts.", "help": "Enter the first day covered by the consumption contract."},
+        "date_first_statement": {"label": "First statement date", "description": "Date of the first consumption statement.", "help": "Enter the end date of the first statement period, which may be shorter than one year."},
         "name": {"label": "Name", "description": "Display name composed of the supplier name and file code.", "help": "This value is calculated automatically."},
         "status": {"label": "Status", "description": "Current configuration status.", "help": "Validation locks the condominium, suppliership and code.", "selection": {"pending": "Pending", "ready": "Ready"}},
         "consumption_file_sections_ids": {"label": "Sections", "description": "Accounting sections configured for the file.", "help": "At least one complete section is required for validation."},

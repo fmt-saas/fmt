@@ -376,6 +376,8 @@
             "missing_accounting_entry": "Aucune écriture comptable n'est liée à cette ligne.",
             "missing_mandatory_journal": "Aucun journal bancaire configuré pour cette copropriété.",
             "missing_bank_account_condominium": "Aucune copropriété trouvée pour l'IBAN du relevé.",
+            "bank_account_not_validated": "Le compte bancaire de la copropriété lié au relevé doit être validé avant de comptabiliser la ligne.",
+            "bank_account_missing_accounting_account": "Le compte bancaire validé de la copropriété doit être associé à un compte comptable avant de comptabiliser la ligne.",
             "mismatch_bank_account_with_condominium": "L'IBAN du relevé ne correspond à aucun compte bancaire de la copropriété.",
             "not_owner_line": "Seules les lignes liées à un ownership peuvent ajouter un compte bancaire.",
             "missing_ownership": "Aucun ownership cible n'est défini sur la ligne de relevé.",

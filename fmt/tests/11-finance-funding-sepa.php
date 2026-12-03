@@ -7,15 +7,16 @@
 
 use finance\accounting\Account;
 use finance\bank\CondominiumBankAccount;
+use realestate\property\Condominium;
 use realestate\sale\pay\Funding;
 
 /*
 TEST SET POSTULATE (SEPA / XML / FUNDING)
 
-This test set assumes that a demo or test environment is already initialized
-with a coherent accounting and real-estate context, including:
+This test set assumes that the autonomous test environment is initialized
+with the accounting and real-estate context from `init/test`, including:
 
-- at least one validated Condominium (expected id = 1),
+- the validated test condominium identified by registration number 0554791203,
 - an active chart of accounts imported and activated for this condominium,
 - at least two active CondominiumBankAccounts attached to this condominium:
     - one current bank account (bank_account_type = 'bank_current'),
@@ -162,8 +163,8 @@ $tests = [
 
     '1103' => [
             'description'       => "Test SEPA validity from a Funding.",
-            'help'              => "This test assumes that the demo environment is already initialized with:
-                - at least one validated Condominium (id = 1),
+            'help'              => "This test assumes that the autonomous test environment is initialized with:
+                - the validated condominium identified by registration number 0554791203,
                 - two active CondominiumBankAccounts for this condominium:
                     - one current bank account (bank_current),
                     - one savings bank account (bank_savings),
@@ -171,12 +172,37 @@ $tests = [
             ",
             'return'            => ['boolean'],
             'arrange'           => function() {
-                    $originBankAccount = CondominiumBankAccount::search([ ['condo_id', '=', 1], ['bank_account_type', '=', 'bank_current'] ])->first();
-                    $targetBankAccount = CondominiumBankAccount::search([ ['condo_id', '=', 1], ['bank_account_type', '=', 'bank_savings'] ])->first();
+                    $condominium = Condominium::search(['registration_number', '=', '0554791203'])
+                        ->read(['id'])
+                        ->first();
 
-                    $accountingAccount = Account::search([ ['condo_id', '=', 1], ['operation_assignment', '=', 'bank_transfer'] ])->first();
+                    if(!$condominium) {
+                        throw new Exception('missing_test_condominium');
+                    }
+
+                    $originBankAccount = CondominiumBankAccount::search([
+                            ['condo_id', '=', $condominium['id']],
+                            ['bank_account_type', '=', 'bank_current']
+                        ])
+                        ->first();
+                    $targetBankAccount = CondominiumBankAccount::search([
+                            ['condo_id', '=', $condominium['id']],
+                            ['bank_account_type', '=', 'bank_savings']
+                        ])
+                        ->first();
+
+                    $accountingAccount = Account::search([
+                            ['condo_id', '=', $condominium['id']],
+                            ['operation_assignment', '=', 'bank_transfer']
+                        ])
+                        ->first();
+
+                    if(!$originBankAccount || !$targetBankAccount || !$accountingAccount) {
+                        throw new Exception('incomplete_test_accounting_context');
+                    }
 
                     $funding = Funding::create([
+                            'condo_id'                      => $condominium['id'],
                             'description'                   => 'Test Funding',
                             'funding_type'                  => 'misc_operation',
                             'due_amount'                    => -100.00,

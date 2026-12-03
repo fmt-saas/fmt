@@ -1,6 +1,14 @@
 {
     "name": "Bank Account",
     "description": "Default form for bank account.",
+    "header": {
+        "actions": {
+            "ACTION.SAVE": [
+                { "id": "SAVE_AND_VIEW" },
+                { "id": "SAVE_AND_CLOSE" }
+            ]
+        }
+    },
     "actions": [
         {
             "id": "action.validate",
@@ -62,6 +70,11 @@
                                                 "type": "field",
                                                 "value": "bank_country",
                                                 "width": "25%"
+                                            },
+                                            {
+                                                "type": "field",
+                                                "value": "bank_account_suffix",
+                                                "width": "25%"
                                             }
                                         ]
                                     },
@@ -96,6 +109,7 @@
                                                 "type": "field",
                                                 "label" : "Identity",
                                                 "value": "owner_identity_id",
+                                                "visible": false,
                                                 "width": "100%"
                                             },
                                             {

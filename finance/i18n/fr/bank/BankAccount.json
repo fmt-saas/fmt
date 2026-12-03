@@ -32,6 +32,11 @@
             "description": "Numéro d'identification de la banque.",
             "help": ""
         },
+        "bank_account_suffix": {
+            "label": "Suffixe de compte",
+            "description": "Identifiant complémentaire utilisé pour distinguer le compte bancaire.",
+            "help": "Utilisé par certaines banques pour identifier un sous-compte, notamment pour les comptes d'épargne ING."
+        },
         "is_primary": {
             "label": "Principal",
             "description": "Indique si ce compte est le compte principal.",

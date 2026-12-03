@@ -7,6 +7,7 @@
 namespace finance\bank;
 
 use core\Lang;
+use core\Task;
 use finance\accounting\Account;
 use finance\accounting\AccountBalanceChange;
 use finance\accounting\FiscalYear;
@@ -23,10 +24,11 @@ class CondominiumBankAccount extends BankAccount {
                 'type'              => 'many2one',
                 'description'       => "The condominium the accounting entry refers to.",
                 'foreign_object'    => 'realestate\property\Condominium',
-                //'readonly'          => true
                 'visible'           => ['organisation_id', '=', null],
                 'dependents'        => ['condominium_identity_id'],
-                'onupdate'          => 'onupdateCondoId'
+                'onupdate'          => 'onupdateCondoId',
+                // 'readonly'          => true,
+                'required'          => true
             ],
 
             'object_class' => [
@@ -66,7 +68,8 @@ class CondominiumBankAccount extends BankAccount {
                 'foreign_object'    => 'identity\Identity',
                 'description'       => "The condominium identity this bank account belongs to.",
                 'relation'          => ['condo_id' => 'identity_id'],
-                'store'             => true
+                'store'             => true,
+                'readonly'          => true
             ],
 
             'ownership_id' => [
@@ -195,7 +198,7 @@ class CondominiumBankAccount extends BankAccount {
     }
 
     public static function getActions() {
-        return [
+        return array_merge(parent::getActions(), [
             'generate_accounts' => [
                 'description'   => 'Generate mandatory accounting Accounts for Ownership.',
                 'policies'      => [],
@@ -206,11 +209,27 @@ class CondominiumBankAccount extends BankAccount {
                 'policies'      => [],
                 'function'      => 'doRefreshAccountNames'
             ]
-        ];
+        ]);
     }
 
     protected static function onupdateDescription($self) {
         $self->do('refresh_account_names');
+    }
+
+
+    protected static function onafterinstantiate($self) {
+        $self->read(['status']);
+        parent::onafterinstantiate($self);
+        try {
+            foreach($self as $id => $condominiumBankAccount) {
+                if($condominiumBankAccount['status'] != 'validated') {
+                    self::id($id)->transition('validate');
+                }
+            }
+        }
+        catch(\Exception $e) {
+            trigger_error('APP::unable to validate CondominiumBankAccount after instantiation', EQ_REPORT_WARNING);
+        }
     }
 
     protected static function doRefreshAccountNames($self) {
@@ -232,7 +251,7 @@ class CondominiumBankAccount extends BankAccount {
             ->read(['condo_id'])
             ->do('generate_accounts');
 
-        // update sequences for existing fiscal years
+        // Ensure existing fiscal years have accounting-entry sequences for the bank sub-journal generated above.
         foreach($self as $id => $condominiumBankAccount) {
             FiscalYear::search(['condo_id', '=', $condominiumBankAccount['condo_id']])
                 ->do('generate_sequences');
@@ -267,6 +286,8 @@ class CondominiumBankAccount extends BankAccount {
             }
 
         }
+
+        return $result;
     }
 
     protected static function onupdateCondoId($self) {

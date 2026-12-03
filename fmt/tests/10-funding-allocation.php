@@ -9,6 +9,7 @@ use finance\accounting\Account;
 use realestate\sale\pay\Funding;
 use realestate\sale\pay\FundingAllocation;
 use realestate\sale\pay\Payment;
+use realestate\property\Condominium;
 
 $fundingTestDescription = 'TEST Funding allocation refresh';
 
@@ -44,8 +45,16 @@ $tests = [
         'arrange'     => function() use($cleanupFundingTest, $fundingTestDescription) {
             $cleanupFundingTest();
 
+            $condominium = Condominium::search(['registration_number', '=', '0554791203'])
+                ->read(['id'])
+                ->first();
+
+            if(!$condominium) {
+                throw new Exception('missing_test_condominium');
+            }
+
             $account = Account::search([
-                    ['condo_id', '<>', null],
+                    ['condo_id', '=', $condominium['id']],
                     ['is_control_account', '=', false]
                 ])
                 ->read(['id', 'condo_id'])

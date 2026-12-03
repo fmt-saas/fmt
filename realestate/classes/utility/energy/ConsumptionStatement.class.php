@@ -6,8 +6,6 @@
 */
 namespace realestate\utility\energy;
 
-use DateTimeImmutable;
-use DateTimeZone;
 use finance\accounting\Account;
 use finance\accounting\FiscalYear;
 use finance\accounting\Journal;
@@ -175,7 +173,10 @@ class ConsumptionStatement extends \equal\orm\Model {
                 'transitions' => [
                     'mark_proforma' => [
                         'description' => 'Mark the statement as proforma.',
-                        'policies'    => ['submission_lines_have_apportionment'],
+                        'policies'    => [
+                            'has_consistent_dates',
+                            'submission_lines_have_apportionment'
+                        ],
                         'status'      => 'proforma'
                     ]
                 ]
@@ -237,7 +238,11 @@ class ConsumptionStatement extends \equal\orm\Model {
                     ],
                     'integrate' => [
                         'description' => 'Integrate the consumption statement into accounting.',
-                        'policies'    => ['can_integrate'],
+                        'policies'    => [
+                            'allocations_are_balanced',
+                            'lines_are_balanced',
+                            'can_integrate'
+                        ],
                         'onbefore'    => 'onbeforeIntegrate',
                         'status'      => 'integrated'
                     ]
@@ -287,7 +292,11 @@ class ConsumptionStatement extends \equal\orm\Model {
             ],
             'integrate' => [
                 'description' => 'Integrate the consumption statement into accounting.',
-                'policies'    => ['can_integrate'],
+                'policies'    => [
+                    'allocations_are_balanced',
+                    'lines_are_balanced',
+                    'can_integrate'
+                ],
                 'function'    => 'doIntegrate'
             ],
             'unlock' => [
@@ -312,6 +321,10 @@ class ConsumptionStatement extends \equal\orm\Model {
                 'description' => 'Checks that every submission line has an apportionment.',
                 'function'    => 'policySubmissionLinesHaveApportionment'
             ],
+            'has_consistent_dates' => [
+                'description' => 'Checks that the statement dates follow the consumption file statement sequence.',
+                'function'    => 'policyHasConsistentDates'
+            ],
             'can_generate_statement_lines' => [
                 'description' => 'Checks that statement lines can be generated.',
                 'function'    => 'policyCanGenerateStatementLines'
@@ -333,7 +346,7 @@ class ConsumptionStatement extends \equal\orm\Model {
                 'function'    => 'policyCalculationLinePageRangesAreValid'
             ],
             'can_integrate' => [
-                'description' => 'Checks all accounting integration prerequisites.',
+                'description' => 'Checks the prerequisites specific to accounting integration.',
                 'function'    => 'policyCanIntegrate'
             ],
             'can_unlock' => [
@@ -348,6 +361,8 @@ class ConsumptionStatement extends \equal\orm\Model {
             EQ_R_UPDATE => [
                 '*'                               => true,
                 'consumption_file_id'             => ['is_draft'],
+                'date_from'                       => ['is_draft'],
+                'date_to'                         => ['is_draft'],
                 'allocation_provider_information' => ['is_editable']
             ]
         ];
@@ -365,7 +380,7 @@ class ConsumptionStatement extends \equal\orm\Model {
         $self->read(['status']);
         foreach($self as $id => $consumptionStatement) {
             if($consumptionStatement['status'] !== 'draft') {
-                $result[$id]['statement_not_draft'] = 'The consumption file can only be changed while the statement is in draft.';
+                $result[$id]['statement_not_draft'] = 'The consumption file and statement dates can only be changed while the statement is in draft.';
             }
         }
         return $result;
@@ -394,6 +409,51 @@ class ConsumptionStatement extends \equal\orm\Model {
                     $result[$id]['missing_submission_line_apportionment'] = 'Every submission line must have an apportionment before the statement can be marked as proforma.';
                     break;
                 }
+            }
+        }
+
+        return $result;
+    }
+
+    protected static function policyHasConsistentDates($self): array {
+        $result = [];
+        $self->read([
+            'consumption_file_id',
+            'date_from',
+            'date_to'
+        ]);
+
+        foreach($self as $id => $consumptionStatement) {
+            if(!$consumptionStatement['consumption_file_id']) {
+                $result[$id]['missing_consumption_file'] = 'A consumption file is required before the statement can be marked as proforma.';
+                continue;
+            }
+
+            $expected_dates = self::computeExpectedDates(
+                $consumptionStatement['consumption_file_id'],
+                $id
+            );
+
+            if(!$expected_dates['date_from']) {
+                $result[$id]['missing_consumption_file_contract_date'] = 'The consumption file contract start date is required before the first statement can be marked as proforma.';
+            }
+            elseif($consumptionStatement['date_from'] !== $expected_dates['date_from']) {
+                $result[$id]['invalid_statement_date_from'] = 'The statement start date must follow the previous statement or match the consumption file contract start date.';
+            }
+
+            if(!$expected_dates['date_to']) {
+                $result[$id]['missing_consumption_file_first_statement_date'] = 'The consumption file first statement date is required before the first statement can be marked as proforma.';
+            }
+            elseif($consumptionStatement['date_to'] !== $expected_dates['date_to']) {
+                $result[$id]['invalid_statement_date_to'] = 'The statement end date must follow the annual sequence or match the consumption file first statement date.';
+            }
+
+            if(
+                $consumptionStatement['date_from']
+                && $consumptionStatement['date_to']
+                && $consumptionStatement['date_from'] > $consumptionStatement['date_to']
+            ) {
+                $result[$id]['invalid_statement_date_range'] = 'The statement end date cannot be before its start date.';
             }
         }
 
@@ -550,11 +610,7 @@ class ConsumptionStatement extends \equal\orm\Model {
     }
 
     protected static function policyCanIntegrate($self): array {
-        $result = self::mergePolicyResults(
-            self::policyAllocationsAreBalanced($self),
-            self::policyLinesAreBalanced($self)
-        );
-
+        $result = [];
         $self->read([
             'status',
             'condo_id',
@@ -1133,37 +1189,13 @@ class ConsumptionStatement extends \equal\orm\Model {
             $consumption_file_id = $values['consumption_file_id'];
         }
 
-        $should_propose_date_from = array_key_exists('consumption_file_id', $event)
-            || array_key_exists('fiscal_year_id', $event)
-            || array_key_exists('condo_id', $event);
-
-        if($should_propose_date_from && $consumption_file_id) {
-            $previousStatement = self::search(
-                    [
-                        ['consumption_file_id', '=', $consumption_file_id],
-                        ['status', 'in', ['to_encode', 'encoded', 'integrated']]
-                    ],
-                    ['sort' => ['date_to' => 'desc']]
-                )
-                ->read(['date_to'])
-                ->first();
-            if($previousStatement && $previousStatement['date_to']) {
-                $result['date_from'] = self::nextCalendarDay($previousStatement['date_to']);
+        if($consumption_file_id) {
+            $expected_dates = self::computeExpectedDates($consumption_file_id);
+            if($expected_dates['date_from']) {
+                $result['date_from'] = $expected_dates['date_from'];
             }
-        }
-
-        $fiscal_year_id = null;
-        if(array_key_exists('fiscal_year_id', $event)) {
-            $fiscal_year_id = $event['fiscal_year_id'];
-        }
-        elseif(!empty($values['fiscal_year_id'])) {
-            $fiscal_year_id = $values['fiscal_year_id'];
-        }
-
-        if($should_propose_date_from && !isset($result['date_from']) && $fiscal_year_id) {
-            $fiscalYear = FiscalYear::id($fiscal_year_id)->read(['date_from'])->first();
-            if($fiscalYear && $fiscalYear['date_from']) {
-                $result['date_from'] = $fiscalYear['date_from'];
+            if($expected_dates['date_to']) {
+                $result['date_to'] = $expected_dates['date_to'];
             }
         }
 
@@ -1175,35 +1207,46 @@ class ConsumptionStatement extends \equal\orm\Model {
             $date_from = $result['date_from'];
         }
 
-        if($date_from) {
-            $result['date_to'] = self::calendarYearEnd($date_from);
+        if($date_from && !isset($result['date_to'])) {
+            $result['date_to'] = strtotime('+1 year -1 day', $date_from);
         }
 
         return $result;
     }
 
-    private static function nextCalendarDay(int $timestamp): int {
-        return (new DateTimeImmutable('@' . $timestamp))
-            ->setTimezone(new DateTimeZone('UTC'))
-            ->modify('+1 day')
-            ->getTimestamp();
-    }
-
-    private static function calendarYearEnd(int $timestamp): int {
-        return (new DateTimeImmutable('@' . $timestamp))
-            ->setTimezone(new DateTimeZone('UTC'))
-            ->modify('+1 year')
-            ->modify('-1 day')
-            ->getTimestamp();
-    }
-
-    private static function mergePolicyResults(array ...$results): array {
-        $merged = [];
-        foreach($results as $result) {
-            foreach($result as $id => $errors) {
-                $merged[$id] = array_merge($merged[$id] ?? [], $errors);
-            }
+    private static function computeExpectedDates(int $consumption_file_id, ?int $excluded_statement_id = null): array {
+        $domain = [
+            ['consumption_file_id', '=', $consumption_file_id],
+            ['status', '<>', 'draft'],
+            ['date_to', '<>', null]
+        ];
+        if($excluded_statement_id) {
+            $domain[] = ['id', '<>', $excluded_statement_id];
         }
-        return $merged;
+
+        $previousStatement = self::search(
+                $domain,
+                ['sort' => ['date_to' => 'desc'], 'limit' => 1]
+            )
+            ->read(['date_to'])
+            ->first();
+
+        if($previousStatement && $previousStatement['date_to']) {
+            $date_from = strtotime('+1 day', $previousStatement['date_to']);
+            return [
+                'date_from' => $date_from,
+                'date_to'   => strtotime('+1 year -1 day', $date_from)
+            ];
+        }
+
+        $consumptionFile = ConsumptionFile::id($consumption_file_id)
+            ->read(['date_contract_from', 'date_first_statement'])
+            ->first();
+
+        return [
+            'date_from' => $consumptionFile['date_contract_from'] ?? null,
+            'date_to'   => $consumptionFile['date_first_statement'] ?? null
+        ];
     }
+
 }

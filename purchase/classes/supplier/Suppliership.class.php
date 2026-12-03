@@ -114,6 +114,19 @@ class Suppliership extends \equal\orm\Model {
         ];
     }
 
+    protected static function onafterinstantiate($self) {
+        $self->read(['status']);
+        try {
+            foreach($self as $id => $suppliership) {
+                if($suppliership['status'] != 'validated') {
+                    self::id($id)->transition('validate');
+                }
+            }
+        }
+        catch(\Exception $e) {
+            trigger_error('APP::unable to validate Suppliership after instantiation', EQ_REPORT_WARNING);
+        }
+    }
 
     public static function getWorkflow() {
         return [

@@ -96,7 +96,7 @@ $tests = [
             - Test Funding creation
         ",
         'arrange'     => function () {
-            $condo = Condominium::search(['name', '=', 'ACP Résidence Theo 4'])
+            $condo = Condominium::search(['registration_number', '=', '0554791203'])
                 ->read(['suppliers_ids'])
                 ->first(true);
 
