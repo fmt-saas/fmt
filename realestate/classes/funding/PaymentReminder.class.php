@@ -75,7 +75,7 @@ class PaymentReminder extends \sale\pay\PaymentReminder {
                 'type'              => 'many2many',
                 'foreign_object'    => 'realestate\sale\pay\Funding',
                 'foreign_field'     => 'payment_reminders_ids',
-                'rel_table'         => 'realestate_ownership_transfer_rel_documents',
+                'rel_table'         => 'realestate_funding_rel_reminder',
                 'rel_foreign_key'   => 'funding_id',
                 'rel_local_key'     => 'payment_reminder_id'
             ],
