@@ -1,0 +1,10 @@
+{
+  "name": "Émission des convocations d'assemblée",
+  "plural": "Émissions des convocations d'assemblée",
+  "description": "Enregistrement représentant l'émission des convocations d'assemblée.",
+  "model": {},
+  "view": {
+    "form.default": { "name": "Émission des convocations", "description": "Consulter les métadonnées d'une émission de convocations." },
+    "list.default": { "name": "Émissions des convocations", "description": "Liste des émissions de convocations d'assemblée." }
+  }
+}

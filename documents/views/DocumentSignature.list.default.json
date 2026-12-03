@@ -6,67 +6,47 @@
             {
                 "type": "field",
                 "value": "condo_id",
-                "width": "7%"
+                "width": "15%"
             },
             {
                 "type": "field",
-                "value": "original_document_id",
-                "width": "7%"
+                "value": "document_id",
+                "width": "20%"
             },
             {
                 "type": "field",
-                "value": "signed_document_id",
-                "width": "7%"
+                "value": "data_digest",
+                "width": "20%"
             },
             {
                 "type": "field",
-                "value": "hash_sha256",
-                "width": "7%"
-            },
-            {
-                "type": "field",
-                "value": "signature_method",
-                "width": "7%"
+                "value": "sig_method",
+                "width": "10%",
+                "sortable": true
             },
             {
                 "type": "field",
                 "value": "has_certificate",
-                "width": "7%"
-            },
-            {
-                "type": "field",
-                "value": "sig_drawn",
-                "width": "7%"
-            },
-            {
-                "type": "field",
-                "value": "sig_cert",
-                "width": "7%"
-            },
-            {
-                "type": "field",
-                "value": "sig_hash",
-                "width": "7%"
-            },
-            {
-                "type": "field",
-                "value": "sig_algo",
-                "width": "7%"
+                "width": "10%",
+                "readonly": true
             },
             {
                 "type": "field",
                 "value": "sig_timestamp",
-                "width": "7%"
+                "width": "15%",
+                "sortable": true,
+                "readonly": true
             },
             {
                 "type": "field",
                 "value": "signer_identity_id",
-                "width": "7%"
+                "width": "20%"
             },
             {
                 "type": "field",
-                "value": "name",
-                "width": "7%"
+                "value": "is_valid",
+                "width": "10%",
+                "readonly": true
             }
         ]
     }

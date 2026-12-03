@@ -1,0 +1,10 @@
+{
+  "name": "Lieu d'assemblée",
+  "plural": "Lieux d'assemblée",
+  "description": "Enregistrement représentant un lieu utilisé pour une assemblée.",
+  "model": {},
+  "view": {
+    "form.default": { "name": "Lieu d'assemblée", "description": "Consulter les métadonnées d'un lieu d'assemblée." },
+    "list.default": { "name": "Lieux d'assemblée", "description": "Liste des lieux d'assemblée." }
+  }
+}

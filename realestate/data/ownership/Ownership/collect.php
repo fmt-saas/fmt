@@ -34,7 +34,7 @@ use realestate\property\PropertyLotOwnership;
             'type'              => 'many2one',
             'foreign_object'    => 'realestate\property\Condominium',
             'description'       => "The property lot the ownership file relates to.",
-            'default'           => function($domain) {
+            'default'           => function($domain = []) {
                 $domain = new Domain($domain);
 
                 $condo_id = null;

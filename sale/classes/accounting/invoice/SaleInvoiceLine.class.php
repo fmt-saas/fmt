@@ -147,7 +147,7 @@ class SaleInvoiceLine extends \finance\accounting\invoice\InvoiceLine {
         return $result;
     }
 
-    public static function calcName($self): array {
+    protected static function calcName($self): array {
         $result = [];
         $self->read(['product_id' => ['name']]);
         foreach($self as $id => $line) {
@@ -159,7 +159,7 @@ class SaleInvoiceLine extends \finance\accounting\invoice\InvoiceLine {
         return $result;
     }
 
-    public static function calcUnitPrice($self): array {
+    protected static function calcUnitPrice($self): array {
         $result = [];
         $self->read(['price_id' => ['price']]);
         foreach($self as $id => $line) {
@@ -169,7 +169,7 @@ class SaleInvoiceLine extends \finance\accounting\invoice\InvoiceLine {
         return $result;
     }
 
-    public static function calcVatRate($self): array {
+    protected static function calcVatRate($self): array {
         $result = [];
         $self->read(['price_id' => ['vat_rate']]);
         foreach($self as $id => $line) {
@@ -182,7 +182,7 @@ class SaleInvoiceLine extends \finance\accounting\invoice\InvoiceLine {
         return $result;
     }
 
-    public static function onupdatePriceId($self) {
+    protected static function onupdatePriceId($self) {
         $self->update([
             'vat_rate'   => null,
             'unit_price' => null,

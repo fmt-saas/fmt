@@ -1,0 +1,26 @@
+{
+    "name": "Validation rule lines",
+    "description": "List of checks performed by document validation rules.",
+    "sort": "asc",
+    "order": "name",
+    "layout": {
+        "items": [
+            {
+                "type": "field",
+                "value": "name",
+                "width": "35%",
+                "sortable": true
+            },
+            {
+                "type": "field",
+                "value": "validation_rule_id",
+                "width": "35%"
+            },
+            {
+                "type": "field",
+                "value": "controller",
+                "width": "30%"
+            }
+        ]
+    }
+}

@@ -20,10 +20,8 @@ use realestate\governance\AssemblyAttendee;
         // choice of attendee (must be owner) as president
         'president_attendee_id' => [
             'type'           => 'many2one',
-            'label'          => 'President Attendee',
             'description'    => "Attendee who presided the assembly.",
             'foreign_object' => 'realestate\governance\AssemblyAttendee',
-            'foreign_field'  => 'assembly_id',
             'domain'         => [
                 ['assembly_id', '=', 'object.id'],
                 ['attendee_role', 'in', ['attendee', 'president', 'president_secretary']],
@@ -41,10 +39,8 @@ use realestate\governance\AssemblyAttendee;
         ],
         'secretary_attendee_id' => [
             'type'           => 'many2one',
-            'label'          => 'Secretary Attendee',
             'description'    => "Attendee who acted as secretary for the assembly.",
             'foreign_object' => 'realestate\governance\AssemblyAttendee',
-            'foreign_field'  => 'assembly_id',
             'domain'         => [
                 ['assembly_id', '=', 'object.id'],
                 ['attendee_role', 'in', ['attendee', 'secretary', 'president_secretary']],

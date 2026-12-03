@@ -73,7 +73,7 @@ class Tenancy extends \equal\orm\Model {
         ];
     }
 
-    public static function calcName($self) {
+    protected static function calcName($self) {
         $result = [];
         $self->read(['tenants_ids' => ['name']]);
         foreach($self as $id => $tenancy) {

@@ -8,12 +8,7 @@
             "description": "Adresse complète.",
             "help": ""
         },
-        "display_name": {
-            "label": "Adresse",
-            "description": "Adresse complète.",
-            "help": ""
-        },
-        "identity_id": {
+        "owner_identity_id": {
             "label": "Identité",
             "description": "L'identité à laquelle l'adresse se rapporte.",
             "help": ""

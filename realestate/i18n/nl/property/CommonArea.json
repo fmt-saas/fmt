@@ -1,0 +1,15 @@
+{
+  "name": "Gemeenschappelijke ruimte",
+  "plural": "Gemeenschappelijke ruimten",
+  "description": "Ruimte die door de bewoners van een mede-eigendom wordt gedeeld.",
+  "model": {
+    "condo_id": { "label": "Mede-eigendom", "description": "Mede-eigendom met de gemeenschappelijke ruimte.", "help": "Selecteer de mede-eigendom waartoe deze ruimte behoort." },
+    "name": { "label": "Naam", "description": "Naam van de gemeenschappelijke ruimte.", "help": "Voer een duidelijke naam voor de ruimte in." },
+    "area_type_id": { "label": "Type ruimte", "description": "Categorie van de gemeenschappelijke ruimte.", "help": "Selecteer de categorie die deze ruimte het beste beschrijft." },
+    "total_shares": { "label": "Totaal aandelen", "description": "Totaal aantal aandelen van de ruimte.", "help": "Voer het totaal voor de verdeling van deze ruimte in." }
+  },
+  "view": {
+    "form.default": { "name": "Gemeenschappelijke ruimte", "description": "Configureer een gemeenschappelijke ruimte en haar aandelen." },
+    "list.default": { "name": "Gemeenschappelijke ruimten", "description": "Lijst van gemeenschappelijke ruimten." }
+  }
+}

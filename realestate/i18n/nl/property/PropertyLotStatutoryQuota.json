@@ -1,0 +1,14 @@
+{
+  "name": "Statutair quotum van een kavel",
+  "plural": "Statutaire quota van kavels",
+  "description": "Statutaire aandelen die aan een privatieve kavel zijn toegekend.",
+  "model": {
+    "condo_id": { "label": "Mede-eigendom", "description": "Mede-eigendom waartoe de kavel behoort.", "help": "Selecteer de mede-eigendom waarop het quotum betrekking heeft." },
+    "property_lot_id": { "label": "Kavel", "description": "Kavel die aan het quotum is gekoppeld.", "help": "Selecteer de kavel die in de akte is vastgelegd." },
+    "property_lot_shares": { "label": "Statutaire aandelen", "description": "Aantal statutaire aandelen van de kavel.", "help": "Voer de aandelen uit de notariële akte in." }
+  },
+  "view": {
+    "form.default": { "name": "Statutair quotum van een kavel", "description": "Configureer de statutaire aandelen van een kavel." },
+    "list.default": { "name": "Statutaire quota van kavels", "description": "Lijst van statutaire aandelen per kavel." }
+  }
+}

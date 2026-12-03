@@ -1,0 +1,53 @@
+{
+    "name": "Wijziging van rekeningsaldo",
+    "plural": "Wijzigingen van rekeningsaldo",
+    "description": "Cumulatief rekeningsaldo na een transactiedatum.",
+    "model": {
+        "locked": {
+            "label": "Vergrendeld op",
+            "description": "Datum en tijd van de exclusieve vergrendeling.",
+            "help": "Deze waarde wordt ingesteld zolang het record is vergrendeld."
+        },
+        "lock": {
+            "label": "Vergrendelingstoken",
+            "description": "Token van de exclusieve vergrendeling.",
+            "help": "Deze waarde identificeert de huidige exclusieve vergrendeling."
+        },
+        "condo_id": {
+            "label": "Mede-eigendom",
+            "description": "Mede-eigendom gekoppeld aan het cumulatieve saldo.",
+            "help": "Deze waarde wordt afgeleid van de boekhoudtransacties."
+        },
+        "account_id": {
+            "label": "Rekening",
+            "description": "Rekening waarvan het cumulatieve saldo wijzigde.",
+            "help": "De saldoprojectie wordt afzonderlijk per rekening bijgehouden."
+        },
+        "date": {
+            "label": "Ingangsdatum",
+            "description": "Datum waarop het cumulatieve saldo geldig werd.",
+            "help": "Het saldo omvat alle transacties die op deze datum zijn geboekt."
+        },
+        "debit_balance": {
+            "label": "Debetsaldo",
+            "description": "Cumulatief debetsaldo tot en met de ingangsdatum.",
+            "help": "Dit bedrag wordt automatisch uit gevalideerde boekingen berekend."
+        },
+        "credit_balance": {
+            "label": "Creditsaldo",
+            "description": "Cumulatief creditsaldo tot en met de ingangsdatum.",
+            "help": "Dit bedrag wordt automatisch uit gevalideerde boekingen berekend."
+        }
+    },
+    "view": {
+        "form.default": {
+            "name": "Wijziging van rekeningsaldo",
+            "description": "Bekijk het cumulatieve saldo op een specifieke datum."
+        },
+        "list.default": {
+            "name": "Wijzigingen van rekeningsaldo",
+            "description": "Lijst van cumulatieve rekeningsaldi per ingangsdatum."
+        }
+    },
+    "error": {}
+}

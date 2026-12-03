@@ -9,9 +9,6 @@ use automation\agent\Conversation;
 use automation\agent\Message;
 
 [$params, $providers] = eQual::announce([
-    'type'          => 'do',
-    'name'          => 'automation_agent_start',
-    'package_name'  => 'automation',
     'description'   => 'Start an agent round by creating the user and pending agent messages.',
     'params'        => [
         'conversation_id' => [

@@ -1087,14 +1087,14 @@ class Identity extends Model {
      * #memo - classes inheriting from Identity must implement this method in order to update the corresponding field in parent Identity.
      * Note: resulting callback is then ignored by the ORM.
      */
-    public static function onupdateIdentityId($self) {
+    protected static function onupdateIdentityId($self) {
     }
 
     /**
      * For organizations the name is the legal name.
      * For individuals, the name is the concatenation of first and last names.
      */
-    public static function calcName($self) {
+    protected static function calcName($self) {
         $result = [];
         $self->read(['state', 'type', 'firstname', 'lastname', 'legal_name', 'short_name']);
         foreach($self as $id => $identity) {
@@ -1161,7 +1161,7 @@ class Identity extends Model {
     }
 
     // il faut un format lisible et systématique, en majuscule et sans ponctuation
-    public static function calcAddress($self) {
+    protected static function calcAddress($self) {
         $result = [];
         $self->read(['address_street', 'address_dispatch', 'address_city', 'address_zip', 'address_country']);
         $organization = Organisation::id(1)->read(['address_country'])->first();
@@ -1181,7 +1181,7 @@ class Identity extends Model {
         return $result;
     }
 
-    public static function calcBankName($self, $lang) {
+    protected static function calcBankName($self, $lang) {
         $result = [];
         $self->read(['bank_account_iban']);
         foreach($self as $id => $bankAccount) {
@@ -1193,7 +1193,7 @@ class Identity extends Model {
         return $result;
     }
 
-    public static function calcBankCountry($self) {
+    protected static function calcBankCountry($self) {
         $result = [];
         $self->read(['bank_account_iban']);
         foreach($self as $id => $bankAccount) {
@@ -1202,7 +1202,7 @@ class Identity extends Model {
         return $result;
     }
 
-    public static function calcBankAccountBic($self, $lang) {
+    protected static function calcBankAccountBic($self, $lang) {
         $result = [];
         $self->read(['bank_account_iban']);
         foreach($self as $id => $bankAccount) {
@@ -1464,7 +1464,7 @@ class Identity extends Model {
         Handlers for updates of relational fields with symmetrical values
     */
 
-    public static function onupdateUserId($self) {
+    protected static function onupdateUserId($self) {
         $self->read(['user_id', 'identity_id']);
         foreach($self as $id => $identity) {
             if(!$identity['user_id']) {
@@ -1476,7 +1476,7 @@ class Identity extends Model {
         }
     }
 
-    public static function onupdateContactId($self) {
+    protected static function onupdateContactId($self) {
         $self->read(['contact_id', 'identity_id']);
         foreach($self as $id => $identity) {
             if(!$identity['contact_id']) {
@@ -1488,7 +1488,7 @@ class Identity extends Model {
         }
     }
 
-    public static function onupdateEmployeeId($self) {
+    protected static function onupdateEmployeeId($self) {
         $self->read(['employee_id', 'identity_id']);
         foreach($self as $id => $identity) {
             if(!$identity['employee_id']) {
@@ -1500,7 +1500,7 @@ class Identity extends Model {
         }
     }
 
-    public static function onupdateCondominiumId($self) {
+    protected static function onupdateCondominiumId($self) {
         $self->read(['condominium_id', 'identity_id']);
         foreach($self as $id => $identity) {
             if(!$identity['condominium_id']) {
@@ -1512,7 +1512,7 @@ class Identity extends Model {
         }
     }
 
-    public static function onupdateSupplierId($self) {
+    protected static function onupdateSupplierId($self) {
         $self->read(['supplier_id', 'identity_id']);
         foreach($self as $id => $identity) {
             if(!$identity['supplier_id']) {
@@ -1524,7 +1524,7 @@ class Identity extends Model {
         }
     }
 
-    public static function onupdateCustomerId($self) {
+    protected static function onupdateCustomerId($self) {
         $self->read(['customer_id', 'identity_id']);
         foreach($self as $id => $identity) {
             if(!$identity['customer_id']) {
@@ -1536,7 +1536,7 @@ class Identity extends Model {
         }
     }
 
-    public static function onupdateOrganisationId($self) {
+    protected static function onupdateOrganisationId($self) {
         $self->read(['organisation_id', 'identity_id']);
         foreach($self as $id => $identity) {
             if(!$identity['organisation_id']) {
@@ -1548,7 +1548,7 @@ class Identity extends Model {
         }
     }
 
-    public static function onupdateManagingAgentId($self) {
+    protected static function onupdateManagingAgentId($self) {
         $self->read(['managing_agent_id', 'identity_id']);
         foreach($self as $id => $identity) {
             if(!$identity['managing_agent_id']) {
@@ -1569,7 +1569,7 @@ class Identity extends Model {
     }
     */
 
-    public static function onupdateTenantId($self) {
+    protected static function onupdateTenantId($self) {
         $self->read(['tenant_id', 'identity_id']);
         foreach($self as $id => $identity) {
             if(!$identity['tenant_id']) {

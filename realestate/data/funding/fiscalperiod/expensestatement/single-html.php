@@ -41,7 +41,6 @@ use realestate\ownership\Ownership;
         'fiscal_period_id' => [
             'type'              => 'many2one',
             'foreign_object'    => 'finance\accounting\FiscalPeriod',
-            'label'             => 'Fiscal Period',
             'description'       => 'Identifier of the targeted Fiscal Period.'
         ],
 

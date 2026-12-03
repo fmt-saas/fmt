@@ -64,7 +64,6 @@ class FundRequestLineEntryLot extends \equal\orm\Model {
                 'type'              => 'many2one',
                 'foreign_object'    => 'realestate\funding\FundRequestLineEntry',
                 'description'       => "The fund request line the lot relates to.",
-                'dependents'        => ['fund_request_id', 'request_line_id'],
                 'ondelete'          => 'cascade',
                 'required'          => true
             ],
@@ -83,7 +82,7 @@ class FundRequestLineEntryLot extends \equal\orm\Model {
     /**
      * Reset parent objects allocated_amount
      */
-    public static function onupdateAllocatedAmount($self) {
+    protected static function onupdateAllocatedAmount($self) {
         $result = [];
         $self->read(['line_entry_id', 'request_line_id', 'fund_request_id']);
         foreach($self as $id => $entryLot) {

@@ -158,7 +158,7 @@ class Server extends Model {
         }
     }
 
-    public static function onupdateUp($self) {
+    protected static function onupdateUp($self) {
         $self->read(['up', 'instances_ids']);
         foreach($self as $server) {
             if(!$server['up']) {

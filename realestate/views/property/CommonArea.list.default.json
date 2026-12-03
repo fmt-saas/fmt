@@ -1,0 +1,14 @@
+{
+    "name": "Common areas",
+    "description": "List of condominium common areas.",
+    "order": "name",
+    "sort": "asc",
+    "layout": {
+        "items": [
+            { "type": "field", "value": "name", "width": "35%", "sortable": true },
+            { "type": "field", "value": "condo_id", "width": "30%" },
+            { "type": "field", "value": "area_type_id", "width": "20%" },
+            { "type": "field", "value": "total_shares", "width": "15%", "sortable": true }
+        ]
+    }
+}

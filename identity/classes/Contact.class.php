@@ -61,7 +61,7 @@ class Contact extends Identity {
         ];
     }
 
-    public static function onupdateIdentityId($self) {
+    protected static function onupdateIdentityId($self) {
         $self->read(['identity_id']);
         foreach($self as $id => $contact) {
             if($contact['identity_id']) {

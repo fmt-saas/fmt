@@ -73,7 +73,7 @@ class ProductAttribute extends Model {
         return $result;
     }
 
-    public static function calcProductModelId($self): array {
+    protected static function calcProductModelId($self): array {
         $result = [];
         $self->read(['product_id' => ['product_model_id']]);
         foreach($self as $id => $product_attribute) {

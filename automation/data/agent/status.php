@@ -10,9 +10,6 @@ use automation\agent\Message;
 use automation\agent\MessageStep;
 
 [$params, $providers] = eQual::announce([
-    'type'          => 'get',
-    'name'          => 'automation_agent_status',
-    'package_name'  => 'automation',
     'description'   => 'Return a read-only UI projection of a complete agent conversation.',
     'params'        => [
         'conversation_id' => [

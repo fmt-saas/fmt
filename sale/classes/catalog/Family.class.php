@@ -65,7 +65,7 @@ class Family extends Model {
         ];
     }
 
-    public static function calcPath($self): array {
+    protected static function calcPath($self): array {
         $result = [];
         $self->read(['name', 'parent_id']);
         foreach($self as $id => $family) {

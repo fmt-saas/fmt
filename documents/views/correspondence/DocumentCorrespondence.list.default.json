@@ -1,0 +1,56 @@
+{
+    "name": "Document correspondences",
+    "description": "List of generated document correspondences and their delivery status.",
+    "sort": "desc",
+    "order": "created",
+    "layout": {
+        "items": [
+            {
+                "type": "field",
+                "value": "created",
+                "width": "15%",
+                "sortable": true,
+                "readonly": true
+            },
+            {
+                "type": "field",
+                "value": "condo_id",
+                "width": "15%"
+            },
+            {
+                "type": "field",
+                "value": "ownership_id",
+                "width": "20%"
+            },
+            {
+                "type": "field",
+                "value": "owner_id",
+                "width": "20%"
+            },
+            {
+                "type": "field",
+                "value": "communication_method",
+                "width": "15%",
+                "sortable": true
+            },
+            {
+                "type": "field",
+                "value": "sent_date",
+                "width": "15%",
+                "sortable": true
+            },
+            {
+                "type": "field",
+                "value": "is_sent",
+                "width": "10%",
+                "sortable": true
+            },
+            {
+                "type": "field",
+                "value": "is_acknowledged",
+                "width": "10%",
+                "sortable": true
+            }
+        ]
+    }
+}

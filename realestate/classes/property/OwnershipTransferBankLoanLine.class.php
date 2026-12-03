@@ -57,7 +57,7 @@ class OwnershipTransferBankLoanLine extends \equal\orm\Model {
                 'foreign_object'    => 'realestate\property\Apportionment',
                 'description'       => "Default apportionment to use when creating accounting entries on this account.",
                 'domain'            => [['condo_id', '=', 'object.condo_id'], ['condo_id', '<>', null], ['status', '=', 'validated']],
-                'dependents'        => ['property_lot_shares', 'total_shares', 'property_lot_amount'],
+                'dependents'        => ['property_lot_shares', 'total_shares'],
                 'onupdate'          => 'onupdateApportionmentId'
             ],
 
@@ -68,7 +68,7 @@ class OwnershipTransferBankLoanLine extends \equal\orm\Model {
                 'ondelete'          => 'cascade',
                 'required'          => true,
                 'domain'            => ['condo_id', '=', 'object.condo_id'],
-                'dependents'        => ['property_lot_shares', 'property_lot_amount'],
+                'dependents'        => ['property_lot_shares'],
                 'onupdate'          => 'onupdatePropertyLotId'
             ],
 
@@ -92,7 +92,6 @@ class OwnershipTransferBankLoanLine extends \equal\orm\Model {
                 'type'              => 'float',
                 'usage'             => 'amount/money:2',
                 'description'       => "Total shares of the apportionment.",
-                'dependents'        => ['property_lot_amount'],
                 'onupdate'          => 'onupdateTotalAmount'
             ],
 

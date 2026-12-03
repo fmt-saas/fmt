@@ -75,7 +75,16 @@
             "help": "Récupérée automatiquement depuis les coordonnées du propriétaire."
         }
     },
-    "view": {},
+    "view": {
+        "form.default": {
+            "name": "Correspondance documentaire",
+            "description": "Consulter une correspondance générée, son destinataire et son statut d'envoi."
+        },
+        "list.default": {
+            "name": "Correspondances documentaires",
+            "description": "Liste des correspondances documentaires générées et de leur statut d'envoi."
+        }
+    },
     "error": {
         "is_sent": {
             "non_editable": "La correspondance ne peut plus être modifiée une fois envoyée."

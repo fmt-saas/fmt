@@ -9,6 +9,15 @@
             "help": ""
         }
     },
-    "view": {},
+    "view": {
+        "form.default": {
+            "name": "Message de conversation",
+            "description": "Consulter un message dans sa conversation."
+        },
+        "list.default": {
+            "name": "Messages de conversation",
+            "description": "Liste des messages échangés dans les conversations."
+        }
+    },
     "error": {}
 }

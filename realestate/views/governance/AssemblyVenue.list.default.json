@@ -1,0 +1,18 @@
+{
+    "name": "Assembly venues",
+    "description": "List of assembly venue records.",
+    "order": "created",
+    "sort": "desc",
+    "header": {
+        "selection": { "default": false },
+        "actions": { "ACTION.CREATE": false, "ACTION.EDIT": false }
+    },
+    "layout": {
+        "items": [
+            { "type": "field", "value": "id", "width": "20%", "sortable": true, "readonly": true },
+            { "type": "field", "value": "created", "width": "30%", "sortable": true, "readonly": true },
+            { "type": "field", "value": "creator", "width": "30%", "readonly": true },
+            { "type": "field", "value": "state", "width": "20%", "readonly": true }
+        ]
+    }
+}

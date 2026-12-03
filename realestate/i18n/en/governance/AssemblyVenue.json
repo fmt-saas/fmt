@@ -1,0 +1,10 @@
+{
+  "name": "Assembly venue",
+  "plural": "Assembly venues",
+  "description": "Record representing a venue used for an assembly.",
+  "model": {},
+  "view": {
+    "form.default": { "name": "Assembly venue", "description": "Review the metadata of an assembly venue." },
+    "list.default": { "name": "Assembly venues", "description": "List of assembly venue records." }
+  }
+}

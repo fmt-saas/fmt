@@ -236,7 +236,7 @@ class Quota extends Model {
         }
     }
 
-    public static function calcDisplayValue($self): array {
+    protected static function calcDisplayValue($self): array {
         $formatBytes = function($bytes, $decimals = 2) {
             $gb = 1024 ** 3;
             $mb = 1024 ** 2;

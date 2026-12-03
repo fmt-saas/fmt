@@ -286,7 +286,7 @@ class Node extends Model {
         return $result;
     }
 
-    public static function onupdateParentId($self) {
+    protected static function onupdateParentId($self) {
         $result = [];
 
         $self->read(['parent_id']);
@@ -306,7 +306,7 @@ class Node extends Model {
         return $result;
     }
 
-    public static function calcLink($self) {
+    protected static function calcLink($self) {
         $result = [];
         $self->read(['document_id' => ['hash']]);
         foreach($self as $id => $node) {
@@ -347,7 +347,7 @@ class Node extends Model {
         return $result;
     }
 
-    public static function onupdateDocumentId($self) {
+    protected static function onupdateDocumentId($self) {
         // #todo -  use translations for this mapping
         static $map_document_types_labels = [
             'invoice'               => 'Facture',

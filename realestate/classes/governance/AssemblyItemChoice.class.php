@@ -27,8 +27,7 @@ class AssemblyItemChoice extends \equal\orm\Model {
                 'type'              => 'many2one',
                 'description'       => "The assembly the invitation refers to.",
                 'foreign_object'    => 'realestate\governance\Assembly',
-                'required'          => true,
-                'onupdate'          => 'onupdateAssemblyId'
+                'required'          => true
             ],
 
             'assembly_item_id' => [

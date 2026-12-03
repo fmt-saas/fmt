@@ -1,0 +1,55 @@
+{
+    "name": "Rappel de paiement",
+    "plural": "Rappels de paiement",
+    "description": "Rappel envoyé lorsqu'une échéance de financement reste impayée.",
+    "model": {
+        "condo_id": {
+            "label": "Copropriété",
+            "description": "Copropriété concernée par le rappel.",
+            "help": ""
+        },
+        "name": {
+            "label": "Nom",
+            "description": "Nom d'affichage du rappel de paiement.",
+            "help": ""
+        },
+        "funding_id": {
+            "label": "Financement",
+            "description": "Financement concerné par le rappel.",
+            "help": ""
+        },
+        "due_amount": {
+            "label": "Montant dû",
+            "description": "Montant restant dû pour le financement.",
+            "help": ""
+        },
+        "due_date": {
+            "label": "Date d'échéance",
+            "description": "Date avant laquelle le financement devait être payé.",
+            "help": ""
+        },
+        "status": {
+            "label": "Statut",
+            "description": "Statut actuel du rappel.",
+            "selection": {
+                "pending": "En attente",
+                "sent": "Envoyé",
+                "cancelled": "Annulé"
+            },
+            "help": ""
+        }
+    },
+    "view": {
+        "form.default": {
+            "name": "Rappel de paiement",
+            "description": "Formulaire de consultation d'un rappel de paiement.",
+            "layout": {}
+        },
+        "list.default": {
+            "name": "Rappels de paiement",
+            "description": "Liste des rappels de paiement.",
+            "layout": {}
+        }
+    },
+    "error": {}
+}

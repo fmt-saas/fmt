@@ -2,6 +2,12 @@
 
 use core\alert\MessageModel;
 
+eQual::announce([
+    'description'   => 'Add the insufficient-funds alert message.',
+    'params'        => [],
+    'access'        => ['visibility' => 'private']
+]);
+
 /**
  * FUNDINGS
  */

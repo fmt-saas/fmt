@@ -63,8 +63,7 @@ class OwnershipTransferArrearLine extends \equal\orm\Model {
                 'type'              => 'float',
                 'usage'             => 'amount/money:2',
                 'description'       => 'Amount expected for the funding.',
-                'required'          => true,
-                'dependents'        => ['name']
+                'required'          => true
             ]
 
         ];

@@ -85,7 +85,7 @@ class ManagingAgent extends \purchase\supplier\Supplier {
         ];
     }
 
-    public static function onupdateIdentityId($self) {
+    protected static function onupdateIdentityId($self) {
         $self->read(['identity_id']);
         foreach($self as $id => $managingAgent) {
             if($managingAgent['identity_id']) {

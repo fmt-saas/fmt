@@ -73,13 +73,13 @@ class DiscountList extends Model {
         ];
     }
 
-    public static function onupdateDiscountClassId($om, $oids, $values, $lang) {
+    protected static function onupdateDiscountClassId($om, $oids, $values, $lang) {
         $om->update(__CLASS__, $oids, ['rate_class_id' => null]);
         // force immediate re-computing
         $om->read(__CLASS__, $oids, ['rate_class_id']);
     }
 
-    public static function calcRateClassId($om, $oids, $lang) {
+    protected static function calcRateClassId($om, $oids, $lang) {
         $result = [];
         $lists = $om->read(__CLASS__, $oids, ['discount_class_id.rate_class_id']);
         foreach($lists as $oid => $list) {

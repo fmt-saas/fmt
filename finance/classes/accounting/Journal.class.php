@@ -134,7 +134,7 @@ class Journal extends Model {
         ];
     }
 
-    public static function calcName($self) {
+    protected static function calcName($self) {
         $result = [];
         $self->read(['mnemo', 'code', 'journal_type', 'description']);
         foreach($self as $id => $journal) {

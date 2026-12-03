@@ -236,7 +236,7 @@ class Subscription extends Model  {
         return $price;
     }
 
-    public static function calcPriceId($self): array {
+    protected static function calcPriceId($self): array {
         $result = [];
         $self->read(['product_id', 'date_from', 'date_to']);
         foreach($self as $id => $subscription) {
@@ -254,7 +254,7 @@ class Subscription extends Model  {
         return $result;
     }
 
-    public static function calcPrice($self): array {
+    protected static function calcPrice($self): array {
         $result = [];
         $self->read(['price_id' => ['price']]);
         foreach($self as $id => $subscription) {
@@ -266,7 +266,7 @@ class Subscription extends Model  {
         return $result;
     }
 
-    public static function calcIsExpired($self): array {
+    protected static function calcIsExpired($self): array {
         $result = [];
         $self->read(['date_to']);
         foreach($self as $id => $subscription) {
@@ -278,7 +278,7 @@ class Subscription extends Model  {
         return $result;
     }
 
-    public static function calcUpcomingExpiry($self): array {
+    protected static function calcUpcomingExpiry($self): array {
         $result = [];
         $self->read(['date_to']);
         foreach($self as $id => $subscription) {
@@ -298,7 +298,7 @@ class Subscription extends Model  {
      * @param  array                        $ids
      * @return void
      */
-    public static function onupdateIsAutoRenew($om, $ids, $values, $lang) {
+    protected static function onupdateIsAutoRenew($om, $ids, $values, $lang) {
         $subscriptions = $om->read(self::getType(), $ids, ['date_to','is_auto_renew']);
         $cron = $om->getContainer()->get('cron');
 

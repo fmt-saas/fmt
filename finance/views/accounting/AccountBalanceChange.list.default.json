@@ -1,0 +1,52 @@
+{
+    "name": "Account balance changes",
+    "description": "List of cumulative account balances by effective date.",
+    "order": "date",
+    "sort": "desc",
+    "header": {
+        "selection": {
+            "default": false
+        },
+        "actions": {
+            "ACTION.CREATE": false,
+            "ACTION.EDIT": false
+        }
+    },
+    "layout": {
+        "items": [
+            {
+                "type": "field",
+                "value": "date",
+                "width": "15%",
+                "sortable": true,
+                "readonly": true
+            },
+            {
+                "type": "field",
+                "value": "condo_id",
+                "width": "20%",
+                "readonly": true
+            },
+            {
+                "type": "field",
+                "value": "account_id",
+                "width": "35%",
+                "readonly": true
+            },
+            {
+                "type": "field",
+                "value": "debit_balance",
+                "width": "15%",
+                "sortable": true,
+                "readonly": true
+            },
+            {
+                "type": "field",
+                "value": "credit_balance",
+                "width": "15%",
+                "sortable": true,
+                "readonly": true
+            }
+        ]
+    }
+}

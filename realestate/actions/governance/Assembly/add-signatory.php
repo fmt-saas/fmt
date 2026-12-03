@@ -25,7 +25,6 @@ use realestate\governance\AssemblyAttendee;
             'type'              => 'many2one',
             'description'       => "The assembly attendee that is signatory.",
             'foreign_object'    => 'realestate\governance\AssemblyAttendee',
-            'foreign_field'     => 'assembly_id',
             'domain'            => [
                 ['assembly_id', '=', 'object.id'],
                 ['is_valid', '=', true],

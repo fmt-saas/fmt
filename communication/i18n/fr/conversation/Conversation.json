@@ -24,6 +24,15 @@
             "help": ""
         }
     },
-    "view": {},
+    "view": {
+        "form.default": {
+            "name": "Conversation",
+            "description": "Configurer une conversation et ses participants."
+        },
+        "list.default": {
+            "name": "Conversations",
+            "description": "Liste des conversations et de leurs participants."
+        }
+    },
     "error": {}
 }

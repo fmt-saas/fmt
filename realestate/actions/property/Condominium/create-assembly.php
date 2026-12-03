@@ -18,7 +18,6 @@ use realestate\governance\AssemblyTemplate;
         ],
         'assembly_template_id' => [
             'type'             => 'many2one',
-            'label'            => 'Assembly Template',
             'foreign_object'   => 'realestate\governance\AssemblyTemplate',
             'description'      => 'Identifier of the Assembly Template.',
             'required'         => true

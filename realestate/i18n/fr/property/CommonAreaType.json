@@ -9,5 +9,14 @@
             "help": ""
         }
     },
-    "view": {}
+    "view": {
+        "form.default": {
+            "name": "Type de partie commune",
+            "description": "Configurer une catégorie de partie commune."
+        },
+        "list.default": {
+            "name": "Types de parties communes",
+            "description": "Liste des catégories de parties communes."
+        }
+    }
 }

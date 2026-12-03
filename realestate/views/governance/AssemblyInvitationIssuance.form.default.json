@@ -1,0 +1,30 @@
+{
+    "name": "Assembly invitation issuance",
+    "description": "Review the metadata of an assembly invitation issuance.",
+    "header": { "actions": false },
+    "layout": {
+        "groups": [
+            {
+                "sections": [
+                    {
+                        "rows": [
+                            {
+                                "columns": [
+                                    {
+                                        "width": "100%",
+                                        "items": [
+                                            { "type": "field", "value": "id", "width": "25%", "readonly": true },
+                                            { "type": "field", "value": "created", "width": "25%", "readonly": true },
+                                            { "type": "field", "value": "creator", "width": "25%", "readonly": true },
+                                            { "type": "field", "value": "state", "width": "25%", "readonly": true }
+                                        ]
+                                    }
+                                ]
+                            }
+                        ]
+                    }
+                ]
+            }
+        ]
+    }
+}

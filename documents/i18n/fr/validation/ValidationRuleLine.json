@@ -18,5 +18,15 @@
             "description": "Action (controller) exécutée pour vérifier le document.",
             "help": "Doit être une action existante (ex. documents_validation_check_*)."
         }
+    },
+    "view": {
+        "form.default": {
+            "name": "Ligne de validation",
+            "description": "Configurer un contrôle exécuté par une règle de validation documentaire."
+        },
+        "list.default": {
+            "name": "Lignes de validation",
+            "description": "Liste des contrôles exécutés par les règles de validation documentaire."
+        }
     }
 }

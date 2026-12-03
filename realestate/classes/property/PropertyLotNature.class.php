@@ -67,7 +67,7 @@ class PropertyLotNature extends \equal\orm\Model {
 
     }
 
-    public static function calcCountPropertyLots($self) {
+    protected static function calcCountPropertyLots($self) {
         $result = [];
         $self->read(['property_lots_ids']);
         foreach($self as $id => $nature) {

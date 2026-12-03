@@ -1,0 +1,36 @@
+{
+    "name": "Importing tasks",
+    "description": "List of document importing tasks.",
+    "sort": "desc",
+    "order": "created",
+    "layout": {
+        "items": [
+            {
+                "type": "field",
+                "value": "id",
+                "width": "20%",
+                "sortable": true,
+                "readonly": true
+            },
+            {
+                "type": "field",
+                "value": "created",
+                "width": "30%",
+                "sortable": true,
+                "readonly": true
+            },
+            {
+                "type": "field",
+                "value": "creator",
+                "width": "30%",
+                "readonly": true
+            },
+            {
+                "type": "field",
+                "value": "state",
+                "width": "20%",
+                "sortable": true
+            }
+        ]
+    }
+}

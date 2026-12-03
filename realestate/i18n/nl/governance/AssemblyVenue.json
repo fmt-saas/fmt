@@ -1,0 +1,10 @@
+{
+  "name": "Vergaderlocatie",
+  "plural": "Vergaderlocaties",
+  "description": "Registratie van een locatie die voor een vergadering wordt gebruikt.",
+  "model": {},
+  "view": {
+    "form.default": { "name": "Vergaderlocatie", "description": "Bekijk de metadata van een vergaderlocatie." },
+    "list.default": { "name": "Vergaderlocaties", "description": "Lijst van vergaderlocaties." }
+  }
+}

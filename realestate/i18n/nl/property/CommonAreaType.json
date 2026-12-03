@@ -1,0 +1,12 @@
+{
+  "name": "Type gemeenschappelijke ruimte",
+  "plural": "Types gemeenschappelijke ruimten",
+  "description": "Categorie voor het indelen van gemeenschappelijke ruimten.",
+  "model": {
+    "name": { "label": "Naam", "description": "Naam van het type gemeenschappelijke ruimte.", "help": "Voer een duidelijke naam voor de categorie in." }
+  },
+  "view": {
+    "form.default": { "name": "Type gemeenschappelijke ruimte", "description": "Configureer een categorie voor gemeenschappelijke ruimten." },
+    "list.default": { "name": "Types gemeenschappelijke ruimten", "description": "Lijst van categorieën voor gemeenschappelijke ruimten." }
+  }
+}

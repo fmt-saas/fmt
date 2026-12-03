@@ -491,7 +491,7 @@ class Invoice extends Model {
         return $result;
     }
 
-    public static function calcTotal($self): array {
+    protected static function calcTotal($self): array {
         $result = [];
         $self->read(['invoice_lines_ids' => ['total']]);
         foreach($self as $id => $invoice) {
@@ -524,7 +524,7 @@ class Invoice extends Model {
         return $result;
     }
 
-    public static function calcPrice($self): array {
+    protected static function calcPrice($self): array {
         $result = [];
         $self->read(['invoice_lines_ids' => ['price']]);
         foreach($self as $id => $invoice) {

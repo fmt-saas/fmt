@@ -143,28 +143,28 @@ class ProductModel extends Model {
         ];
     }
 
-    public static function onupdateCanSell($self): void {
+    protected static function onupdateCanSell($self): void {
         $self->read(['products_ids', 'can_sell']);
         foreach($self as $model) {
             Product::ids($model['products_ids'])->update(['can_sell' => $model['can_sell']]);
         }
     }
 
-    public static function onupdateCanBuy($self): void {
+    protected static function onupdateCanBuy($self): void {
         $self->read(['products_ids', 'can_buy']);
         foreach($self as $model) {
             Product::ids($model['products_ids'])->update(['can_buy' => $model['can_buy']]);
         }
     }
 
-    public static function onupdateFamilyId($self): void {
+    protected static function onupdateFamilyId($self): void {
         $self->read(['products_ids', 'family_id']);
         foreach($self as $model) {
             Product::ids($model['products_ids'])->update(['family_id' => $model['family_id']]);
         }
     }
 
-    public static function onupdateGroupsIds($self): void {
+    protected static function onupdateGroupsIds($self): void {
         $self->read(['products_ids', 'groups_ids']);
         foreach($self as $model) {
             $products = Product::ids($model['products_ids'])

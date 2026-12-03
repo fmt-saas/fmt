@@ -1,5 +1,6 @@
 {
     "name": "Document Signature",
+    "description": "Review a document signature and its cryptographic metadata.",
     "layout": {
         "groups": [
             {
@@ -19,7 +20,7 @@
                                             },
                                             {
                                                 "type": "field",
-                                                "value": "hash_sha256",
+                                                "value": "data_digest",
                                                 "width": "100%",
                                                 "visible": false
                                             },

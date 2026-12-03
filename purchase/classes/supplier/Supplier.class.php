@@ -239,7 +239,7 @@ class Supplier extends Identity {
         }
     }
 
-    public static function onupdateIdentityId($self) {
+    protected static function onupdateIdentityId($self) {
         $self->read(['identity_id']);
         foreach($self as $id => $supplier) {
             if($supplier['identity_id']) {

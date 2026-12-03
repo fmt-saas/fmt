@@ -1,0 +1,35 @@
+{
+    "name": "Catégorie de contrat",
+    "plural": "Catégories de contrat",
+    "description": "Catégorie utilisée pour classer les contrats.",
+    "model": {
+        "name": {
+            "label": "Nom",
+            "description": "Nom de la catégorie de contrat.",
+            "help": ""
+        },
+        "description": {
+            "label": "Description",
+            "description": "Description de la catégorie de contrat.",
+            "help": ""
+        },
+        "is_active": {
+            "label": "Actif",
+            "description": "Indique si la catégorie de contrat est active.",
+            "help": ""
+        }
+    },
+    "view": {
+        "form.default": {
+            "name": "Catégorie de contrat",
+            "description": "Formulaire de modification d'une catégorie de contrat.",
+            "layout": {}
+        },
+        "list.default": {
+            "name": "Catégories de contrat",
+            "description": "Liste des catégories de contrat.",
+            "layout": {}
+        }
+    },
+    "error": {}
+}

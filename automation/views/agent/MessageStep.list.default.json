@@ -1,0 +1,40 @@
+{
+    "name": "Message steps",
+    "description": "List of agent message processing steps.",
+    "sort": "desc",
+    "order": "created",
+    "layout": {
+        "items": [
+            {
+                "type": "field",
+                "value": "created",
+                "width": "20%",
+                "sortable": true,
+                "readonly": true
+            },
+            {
+                "type": "field",
+                "value": "message_id",
+                "width": "35%"
+            },
+            {
+                "type": "field",
+                "value": "sequence",
+                "width": "15%",
+                "sortable": true
+            },
+            {
+                "type": "field",
+                "value": "type",
+                "width": "15%",
+                "sortable": true
+            },
+            {
+                "type": "field",
+                "value": "status",
+                "width": "15%",
+                "sortable": true
+            }
+        ]
+    }
+}

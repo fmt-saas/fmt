@@ -1,0 +1,53 @@
+{
+    "name": "Variation de solde de compte",
+    "plural": "Variations de solde de compte",
+    "description": "Solde cumulé d'un compte enregistré après une date d'opération.",
+    "model": {
+        "locked": {
+            "label": "Verrouillé le",
+            "description": "Date et heure du verrouillage exclusif de l'objet.",
+            "help": "Cette valeur est définie lors du verrouillage de l'objet."
+        },
+        "lock": {
+            "label": "Jeton de verrouillage",
+            "description": "Jeton du verrouillage exclusif de l'objet.",
+            "help": "Cette valeur identifie le verrouillage exclusif actuel."
+        },
+        "condo_id": {
+            "label": "Copropriété",
+            "description": "Copropriété associée au solde cumulé.",
+            "help": "Cette valeur provient des opérations comptables."
+        },
+        "account_id": {
+            "label": "Compte",
+            "description": "Compte dont le solde cumulé a changé.",
+            "help": "La projection du solde est maintenue séparément par compte."
+        },
+        "date": {
+            "label": "Date d'effet",
+            "description": "Date à laquelle le solde cumulé devient valable.",
+            "help": "Le solde inclut toutes les opérations enregistrées à cette date."
+        },
+        "debit_balance": {
+            "label": "Solde débiteur",
+            "description": "Solde débiteur cumulé à la date d'effet.",
+            "help": "Ce montant est calculé automatiquement depuis les écritures validées."
+        },
+        "credit_balance": {
+            "label": "Solde créditeur",
+            "description": "Solde créditeur cumulé à la date d'effet.",
+            "help": "Ce montant est calculé automatiquement depuis les écritures validées."
+        }
+    },
+    "view": {
+        "form.default": {
+            "name": "Variation de solde de compte",
+            "description": "Consulter le solde cumulé d'un compte à une date donnée."
+        },
+        "list.default": {
+            "name": "Variations de solde de compte",
+            "description": "Liste des soldes cumulés des comptes par date d'effet."
+        }
+    },
+    "error": {}
+}

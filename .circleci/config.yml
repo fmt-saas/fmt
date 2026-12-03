@@ -21,7 +21,7 @@ jobs:
           name: Clone equal (#todo - use dockerhub image)
           command: |
             git clone https://github.com/equalframework/equal.git ~/repo
-            git checkout 2.0.2
+            git checkout 2.0.3
             mv ~/repo/packages ~/repo/packages.core
       - checkout:
           path: ~/repo/packages
@@ -54,6 +54,20 @@ jobs:
       - run: php run.php --do=init_package --package=fmt --force=true --import=false --test=true
       # Run static analysis
       - run: ~/repo/vendor/bin/phpstan analyse --no-progress --level=1 --memory-limit=-1 --configuration=packages/phpstan.neon
+      # Run package consistency check
+      # - run: php run.php --do=test_package-consistency --level=error --package=automation
+      - run: php run.php --do=test_package-consistency --level=error --package=communication
+      - run: php run.php --do=test_package-consistency --level=error --package=documents
+      - run: php run.php --do=test_package-consistency --level=error --package=finance
+      - run: php run.php --do=test_package-consistency --level=error --package=fmt
+      - run: php run.php --do=test_package-consistency --level=error --package=hr
+      - run: php run.php --do=test_package-consistency --level=error --package=identity
+      - run: php run.php --do=test_package-consistency --level=error --package=infra
+      - run: php run.php --do=test_package-consistency --level=error --package=purchase
+      - run: php run.php --do=test_package-consistency --level=error --package=realestate
+      - run: php run.php --do=test_package-consistency --level=error --package=sale
+      - run: php run.php --do=test_package-consistency --level=error --package=stats
+      - run: php run.php --do=test_package-consistency --level=error --package=tracking
       # Run tests
       - run: php run.php --do=test_package --package=fmt
       # export logs on failure
@@ -82,7 +96,7 @@ jobs:
           name: Clone equal (#todo - use dockerhub image)
           command: |
             git clone https://github.com/equalframework/equal.git ~/repo
-            git checkout 2.0.2
+            git checkout 2.0.3
             mv ~/repo/packages ~/repo/packages.core
       - checkout:
           path: ~/repo/packages
@@ -115,6 +129,20 @@ jobs:
       - run: php run.php --do=init_package --package=fmt --force=true --import=false --test=true
       # Run static analysis
       - run: ~/repo/vendor/bin/phpstan analyse --no-progress --level=1 --memory-limit=-1 --configuration=packages/phpstan.neon
+      # Run package consistency check
+      # - run: php run.php --do=test_package-consistency --level=error --package=automation
+      - run: php run.php --do=test_package-consistency --level=error --package=communication
+      - run: php run.php --do=test_package-consistency --level=error --package=documents
+      - run: php run.php --do=test_package-consistency --level=error --package=finance
+      - run: php run.php --do=test_package-consistency --level=error --package=fmt
+      - run: php run.php --do=test_package-consistency --level=error --package=hr
+      - run: php run.php --do=test_package-consistency --level=error --package=identity
+      - run: php run.php --do=test_package-consistency --level=error --package=infra
+      - run: php run.php --do=test_package-consistency --level=error --package=purchase
+      - run: php run.php --do=test_package-consistency --level=error --package=realestate
+      - run: php run.php --do=test_package-consistency --level=error --package=sale
+      - run: php run.php --do=test_package-consistency --level=error --package=stats
+      - run: php run.php --do=test_package-consistency --level=error --package=tracking
       # Run tests
       - run: php run.php --do=test_package --package=fmt
       # export logs on failure

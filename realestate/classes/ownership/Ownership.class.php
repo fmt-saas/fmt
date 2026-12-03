@@ -239,7 +239,7 @@ class Ownership extends \equal\orm\Model {
 
             'fundings_ids' => [
                 'type'              => 'one2many',
-                'foreign_object'    => 'sale\pay\Funding',
+                'foreign_object'    => 'realestate\sale\pay\Funding',
                 'foreign_field'     => 'ownership_id',
                 'description'       => 'The fundings that relate to the ownership.'
             ],
@@ -691,7 +691,7 @@ class Ownership extends \equal\orm\Model {
         return $result;
     }
 
-    public static function calcOwnershipCode($self) {
+    protected static function calcOwnershipCode($self) {
         $result = [];
         $self->read(['state', 'condo_id']);
         foreach($self as $id => $ownership) {
@@ -731,7 +731,7 @@ class Ownership extends \equal\orm\Model {
      * - 4101xxxxx:        co_owners_owner_working_fund
      *
      */
-    public static function doGenerateAccounts($self) {
+    protected static function doGenerateAccounts($self) {
         $self->read(['condo_id', 'name', 'code']);
 
         foreach($self as $id => $ownership) {
@@ -1044,7 +1044,7 @@ class Ownership extends \equal\orm\Model {
         }
     }
 
-    public static function doGenerateFolders($self) {
+    protected static function doGenerateFolders($self) {
         /*
         // #todo - unsure if necessary, not implemented for now
         $self->read(['condo_id']);
@@ -1100,7 +1100,7 @@ class Ownership extends \equal\orm\Model {
         }
     }
 
-    public static function onupdateCreationIdentityId($self) {
+    protected static function onupdateCreationIdentityId($self) {
         $self->read(['owners_ids', 'creation_identity_id', 'condo_id']);
         foreach($self as $id => $ownership) {
             if(count($ownership['owners_ids'])) {

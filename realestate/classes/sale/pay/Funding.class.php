@@ -183,7 +183,6 @@ class Funding extends \sale\pay\Funding {
                 'description'       => 'The purchase invoice targeted by the funding, if any.',
                 'help'              => 'As a convention, this field is set when a funding relates to an invoice: either because the funding has been invoiced (downpayment or balance invoice), or because it is an installment (deduced from the due amount).',
                 'readonly'          => true,
-                'dependents'        => ['has_mandate'],
                 'visible'           => ['funding_type', '=', 'purchase_invoice'],
             ],
 
@@ -244,7 +243,7 @@ class Funding extends \sale\pay\Funding {
                 'result_type'       => 'many2one',
                 'foreign_object'    => 'purchase\supplier\Supplier',
                 'description'       => 'The supplier the funding relates to.',
-                'domain'            => ['condo_id', '=', 'object.condo_id'],
+                'domain'            => ['condominium_id', '=', 'object.condo_id'],
                 'relation'          => ['suppliership_id' => 'supplier_id'],
                 'readonly'          => true,
                 'instant'           => true,
@@ -256,7 +255,7 @@ class Funding extends \sale\pay\Funding {
                 'result_type'       => 'many2one',
                 'foreign_object'    => 'purchase\supplier\Supplier',
                 'description'       => 'The supplier identity the funding relates to.',
-                'domain'            => ['condo_id', '=', 'object.condo_id'],
+                'domain'            => ['condominium_id', '=', 'object.condo_id'],
                 'relation'          => ['suppliership_id' => ['supplier_id' => 'identity_id']],
                 'readonly'          => true,
                 'instant'           => true,
@@ -285,14 +284,11 @@ class Funding extends \sale\pay\Funding {
             ],
 
             'assigned_employee_id' => [
-                'type'              => 'computed',
-                'result_type'       => 'many2one',
-                'foreign_object'    => 'hr\employee\Employee',
-                'description'       => 'Employee currently in charge of the processing.',
-                'help'              => 'Assigned employee can evolve over time, and might depend on Role.',
-                'relation'          => ['document_process_id' => 'assigned_employee_id'],
-                'store'             => true,
-                'readonly'          => true
+                'type'           => 'many2one',
+                'foreign_object' => 'hr\employee\Employee',
+                'description'    => 'Employee currently in charge of the processing.',
+                'help'           => 'Assigned employee can evolve over time, and might depend on Role.',
+                'readonly'       => true
             ],
 
             'alert' => [
@@ -321,7 +317,16 @@ class Funding extends \sale\pay\Funding {
                 'store'             => false,
                 'readonly'          => true,
                 'visible'           => ['ownership_id', '<>', null]
-            ]
+            ],
+
+            'payment_reminders_ids' => [
+                'type'              => 'many2many',
+                'foreign_object'    => 'realestate\funding\PaymentReminder',
+                'foreign_field'     => 'fundings_ids',
+                'rel_table'         => 'realestate_ownership_transfer_rel_documents',
+                'rel_foreign_key'   => 'payment_reminder_id',
+                'rel_local_key'     => 'funding_id'
+            ],
 
         ];
     }

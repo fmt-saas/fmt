@@ -140,7 +140,7 @@ class Product extends Model {
         ];
     }
 
-    public static function calcName($self): array {
+    protected static function calcName($self): array {
         $result = [];
         $self->read(['label', 'sku']);
         foreach($self as $id => $product) {

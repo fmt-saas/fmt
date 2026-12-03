@@ -3,22 +3,41 @@
     "plural": "Messages",
     "description": "",
     "model": {
+        "locked": {
+            "label": "Verrouillé le",
+            "description": "Date et heure du verrouillage exclusif de l'objet.",
+            "help": "Cette valeur est définie lors du verrouillage de l'objet."
+        },
+        "lock": {
+            "label": "Jeton de verrouillage",
+            "description": "Jeton du verrouillage exclusif de l'objet.",
+            "help": "Cette valeur identifie le verrouillage exclusif actuel."
+        },
         "moment": {
             "label": "Moment d'émission",
             "description": "Moment d'émission du message.",
-            "help": ""
+            "help": "Indique la date et l'heure d'émission du message."
         },
         "user_id": {
             "label": "Utilisateur",
             "description": "Auteur du message.",
-            "help": ""
+            "help": "Sélectionnez l'utilisateur qui a rédigé le message."
         },
         "content": {
             "label": "Contenu",
             "description": "Contenu du message.",
-            "help": ""
+            "help": "Saisissez le contenu textuel du message."
         }
     },
-    "view": {},
+    "view": {
+        "form.default": {
+            "name": "Message",
+            "description": "Consulter un message et son auteur."
+        },
+        "list.default": {
+            "name": "Messages",
+            "description": "Liste des messages."
+        }
+    },
     "error": {}
 }

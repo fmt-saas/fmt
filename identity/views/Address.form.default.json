@@ -18,7 +18,7 @@
                                             {
                                                 "type": "field",
                                                 "label": "Identity",
-                                                "value": "identity_id",
+                                                "value": "owner_identity_id",
                                                 "width": "50%",
                                                 "widget": {
                                                     "heading": true

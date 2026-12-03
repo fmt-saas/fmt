@@ -153,8 +153,7 @@ class Partner extends Model {
                 'type'              => 'many2one',
                 'foreign_object'    => 'core\Lang',
                 'description'       => "Preferred language of the identity.",
-                'default'           => 2,
-                'onupdate'          => 'onupdateLangId'
+                'default'           => 2
             ],
 
             'address_street' => [
@@ -192,21 +191,18 @@ class Partner extends Model {
             'email' => [
                 'type'              => 'string',
                 'usage'             => 'email',
-                'onupdate'          => 'onupdateEmail',
                 'description'       => "Identity main email address."
             ],
 
             'phone' => [
                 'type'              => 'string',
                 'usage'             => 'phone',
-                'onupdate'          => 'onupdatePhone',
                 'description'       => "Identity secondary phone number (mobile or landline)."
             ],
 
             'mobile' => [
                 'type'              => 'string',
                 'usage'             => 'phone',
-                'onupdate'          => 'onupdateMobile',
                 'description'       => "Identity mobile phone number."
             ],
 

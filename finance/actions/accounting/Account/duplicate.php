@@ -25,7 +25,6 @@ use finance\accounting\Account;
         ],
         'apportionment_id' => [
             'type'           => 'many2one',
-            'label'          => 'Apportionment',
             'foreign_object' => 'realestate\property\Apportionment',
             'description'    => 'Apportionment assigned to every duplicated account.',
             'domain'         => [

@@ -101,7 +101,7 @@ class Organisation extends Identity {
         ];
     }
 
-    public static function onupdateIdentityId($self) {
+    protected static function onupdateIdentityId($self) {
         $self->read(['identity_id']);
         foreach($self as $id => $organisation) {
             if($organisation['identity_id']) {
@@ -110,7 +110,7 @@ class Organisation extends Identity {
         }
     }
 
-    public static function calcName($self) {
+    protected static function calcName($self) {
         $result = [];
         $self->read(['identity_id' => ['type', 'firstname', 'lastname', 'legal_name', 'short_name']]);
         foreach($self as $id => $organisation) {

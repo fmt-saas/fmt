@@ -119,7 +119,7 @@ class FundRequestLineEntry extends \equal\orm\Model {
         return $result;
     }
 
-    public static function calcAllocatedAmount($self) {
+    protected static function calcAllocatedAmount($self) {
         $result = [];
         $self->read(['entry_lots_ids' => ['allocated_amount']]);
         foreach($self as $id => $lineEntry) {

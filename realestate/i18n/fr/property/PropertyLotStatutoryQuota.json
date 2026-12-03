@@ -19,5 +19,14 @@
             "help": ""
         }
     },
-    "view": {}
+    "view": {
+        "form.default": {
+            "name": "Quote-part statutaire",
+            "description": "Configurer les parts statutaires attribuées à un lot."
+        },
+        "list.default": {
+            "name": "Quotes-parts statutaires",
+            "description": "Liste des parts statutaires attribuées aux lots."
+        }
+    }
 }

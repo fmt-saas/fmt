@@ -1,0 +1,53 @@
+{
+    "name": "Account balance change",
+    "plural": "Account balance changes",
+    "description": "Cumulative account balance recorded after a transaction date.",
+    "model": {
+        "locked": {
+            "label": "Locked at",
+            "description": "Date and time when the record was exclusively locked.",
+            "help": "This value is set while the record is locked."
+        },
+        "lock": {
+            "label": "Lock token",
+            "description": "Token identifying the exclusive record lock.",
+            "help": "This value identifies the current exclusive lock."
+        },
+        "condo_id": {
+            "label": "Condominium",
+            "description": "Condominium associated with the cumulative balance.",
+            "help": "This value is derived from the accounting transactions."
+        },
+        "account_id": {
+            "label": "Account",
+            "description": "Account whose cumulative balance changed.",
+            "help": "The balance projection is maintained independently per account."
+        },
+        "date": {
+            "label": "Effective date",
+            "description": "Date on which the cumulative balance became valid.",
+            "help": "The balance includes all transactions recorded on this date."
+        },
+        "debit_balance": {
+            "label": "Debit balance",
+            "description": "Cumulative debit balance through the effective date.",
+            "help": "This amount is maintained automatically from validated entries."
+        },
+        "credit_balance": {
+            "label": "Credit balance",
+            "description": "Cumulative credit balance through the effective date.",
+            "help": "This amount is maintained automatically from validated entries."
+        }
+    },
+    "view": {
+        "form.default": {
+            "name": "Account balance change",
+            "description": "Review a cumulative account balance for a specific date."
+        },
+        "list.default": {
+            "name": "Account balance changes",
+            "description": "List of cumulative account balances by effective date."
+        }
+    },
+    "error": {}
+}

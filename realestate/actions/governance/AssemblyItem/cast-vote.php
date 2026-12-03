@@ -20,7 +20,6 @@ use realestate\property\PropertyLotOwnership;
         ],
         'attendee_id' => [
             'type'             => 'many2one',
-            'label'            => 'Attendee',
             'foreign_object'   => 'realestate\governance\AssemblyAttendee',
             'description'      => 'Attendee casting the vote.',
             'required'         => true,
@@ -31,7 +30,6 @@ use realestate\property\PropertyLotOwnership;
         ],
         'ownership_id' => [
             'type'             => 'many2one',
-            'label'            => 'Ownership',
             'foreign_object'   => 'realestate\ownership\Ownership',
             'description'      => 'Identifier of the property lots holder.',
             'required'         => true,
