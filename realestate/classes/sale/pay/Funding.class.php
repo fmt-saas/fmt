@@ -253,7 +253,7 @@ class Funding extends \sale\pay\Funding {
             'supplier_identity_id' => [
                 'type'              => 'computed',
                 'result_type'       => 'many2one',
-                'foreign_object'    => 'purchase\supplier\Supplier',
+                'foreign_object'    => 'identity\Identity',
                 'description'       => 'The supplier identity the funding relates to.',
                 'domain'            => ['condominium_id', '=', 'object.condo_id'],
                 'relation'          => ['suppliership_id' => ['supplier_id' => 'identity_id']],
@@ -323,7 +323,7 @@ class Funding extends \sale\pay\Funding {
                 'type'              => 'many2many',
                 'foreign_object'    => 'realestate\funding\PaymentReminder',
                 'foreign_field'     => 'fundings_ids',
-                'rel_table'         => 'realestate_ownership_transfer_rel_documents',
+                'rel_table'         => 'realestate_funding_rel_reminder',
                 'rel_foreign_key'   => 'payment_reminder_id',
                 'rel_local_key'     => 'funding_id'
             ],
