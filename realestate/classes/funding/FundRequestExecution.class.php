@@ -265,6 +265,11 @@ class FundRequestExecution extends \realestate\sale\accounting\invoice\SaleInvoi
                 'policies'      => ['is_proforma'],
                 'function'      => 'doAssignInvoiceNumber'
             ],
+            'reassign_invoice_number' => [
+                'description'   => 'Reassign the invoice number without enforcing assignment policies.',
+                'policies'      => [],
+                'function'      => 'doAssignInvoiceNumber'
+            ],
             'generate_fund_request_execution_correspondences' => [
                 'description'   => 'Generate individual correspondences for requesting the fundings.',
                 'policies'      => [],
@@ -453,14 +458,6 @@ class FundRequestExecution extends \realestate\sale\accounting\invoice\SaleInvoi
             trigger_error("APP::Error while scheduling fund request execution documents generation: {$e->getMessage()}", EQ_REPORT_ERROR);
             // #memo - do not relay exception here (non critical)
         }
-    }
-
-    /**
-     * Do action `assign_invoice_number` but bypass policies
-     * @deprecated
-     */
-    public static function triggerDoAssignInvoiceNumber($self) {
-        self::doAssignInvoiceNumber($self);
     }
 
     protected static function doAssignInvoiceNumber($self) {

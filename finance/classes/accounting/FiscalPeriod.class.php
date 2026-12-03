@@ -429,9 +429,7 @@ class FiscalPeriod extends Model {
             }
 
             foreach($requestExecutions as $requestExecution) {
-                FundRequestExecution::triggerDoAssignInvoiceNumber(
-                    FundRequestExecution::id($requestExecution['id'])
-                );
+                FundRequestExecution::id($requestExecution['id'])->do('reassign_invoice_number');
             }
 
             if(count($requestExecutions) > 0) {
