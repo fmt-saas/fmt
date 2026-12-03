@@ -1214,7 +1214,7 @@ class Identity extends Model {
         return $result;
     }
 
-    protected static function updateField($self, $field) {
+    final protected static function updateField($self, $field) {
         $self->read([$field, 'identity_id', 'user_id', 'contact_id', 'employee_id', 'customer_id', 'condominium_id', 'supplier_id', 'organisation_id', 'managing_agent_id', 'tenant_id', 'owners_ids']);
         $orm = Container::getInstance()->get(['orm']);
         // prevent loop update propagation
