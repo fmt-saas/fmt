@@ -954,8 +954,8 @@ class FundRequestExecution extends \realestate\sale\accounting\invoice\SaleInvoi
                     'accounting_entry_id'   => $accountingEntry['id'],
                     'description'           => $requestExecution['description'],
                     'account_id'            => $requestExecution['fund_request_id']['request_account_id'],
-                    'debit'                 => 0.0,
-                    'credit'                => $requestExecution['called_amount']
+                    'debit'                 => $requestExecution['called_amount'] < 0.0 ? abs($requestExecution['called_amount']) : 0.0,
+                    'credit'                => $requestExecution['called_amount'] > 0.0 ? abs($requestExecution['called_amount']) : 0.0
                 ]);
 
             //create the debit lines
@@ -987,8 +987,8 @@ class FundRequestExecution extends \realestate\sale\accounting\invoice\SaleInvoi
                         'sale_invoice_line_id'  => $execution_line_id,
                         'description'           => $requestExecution['description'],
                         'account_id'            => $ownershipAccount['id'],
-                        'debit'                 => $executionLine['called_amount'],
-                        'credit'                => 0.0
+                        'debit'                 => $executionLine['called_amount'] > 0.0 ? abs($executionLine['called_amount']) : 0.0,
+                        'credit'                => $executionLine['called_amount'] < 0.0 ? abs($executionLine['called_amount']) : 0.0
                     ]);
             }
             self::id($id)->update([
