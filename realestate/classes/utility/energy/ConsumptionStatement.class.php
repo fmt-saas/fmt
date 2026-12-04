@@ -7,6 +7,7 @@
 namespace realestate\utility\energy;
 
 use finance\accounting\Account;
+use finance\accounting\FiscalPeriod;
 use finance\accounting\FiscalYear;
 use finance\accounting\Journal;
 use finance\accounting\MiscOperation;
@@ -59,7 +60,8 @@ class ConsumptionStatement extends \equal\orm\Model {
 
             'posting_date' => [
                 'type'           => 'date',
-                'description'    => 'Date on which the statement must be posted in accounting.'
+                'description'    => 'Date on which the statement must be posted in accounting.',
+                'onupdate'       => 'onupdatePostingDate'
             ],
 
             'document_id' => [
@@ -279,6 +281,11 @@ class ConsumptionStatement extends \equal\orm\Model {
                 'policies'    => ['is_editable'],
                 'function'    => 'doSyncAllocationProviderInformation'
             ],
+            'sync_fiscal_assignment' => [
+                'description' => 'Synchronize the fiscal year and fiscal period with the posting date.',
+                'policies'    => ['fiscal_assignment_syncable'],
+                'function'    => 'doSyncFiscalAssignment'
+            ],
             'apply_rounding_allocation' => [
                 'description' => 'Balance a statement allocation difference below two euros with the rounding account.',
                 'policies'    => ['allocations_can_be_balanced'],
@@ -315,6 +322,10 @@ class ConsumptionStatement extends \equal\orm\Model {
             'is_editable' => [
                 'description' => 'Checks that the consumption statement is still editable.',
                 'function'    => 'policyIsEditable'
+            ],
+            'fiscal_assignment_syncable' => [
+                'description' => 'Checks that the fiscal assignment can be synchronized.',
+                'function'    => 'policyFiscalAssignmentSyncable'
             ],
             'submission_lines_have_apportionment' => [
                 'description' => 'Checks that every submission line has an apportionment.',
@@ -371,6 +382,53 @@ class ConsumptionStatement extends \equal\orm\Model {
         $self->read(['date_to']);
         foreach($self as $id => $consumptionStatement) {
             self::id($id)->update(['posting_date' => $consumptionStatement['date_to']]);
+        }
+    }
+
+    protected static function onupdatePostingDate($self) {
+        $self->do('sync_fiscal_assignment');
+    }
+
+    protected static function policyFiscalAssignmentSyncable($self): array {
+        return [];
+    }
+
+    protected static function doSyncFiscalAssignment($self) {
+        $self->read(['condo_id', 'posting_date']);
+
+        foreach($self as $id => $consumptionStatement) {
+            $fiscal_year_id = null;
+            $fiscal_period_id = null;
+
+            if($consumptionStatement['condo_id'] && $consumptionStatement['posting_date']) {
+                $fiscalYear = FiscalYear::search([
+                        ['condo_id', '=', $consumptionStatement['condo_id']],
+                        ['date_from', '<=', $consumptionStatement['posting_date']],
+                        ['date_to', '>=', $consumptionStatement['posting_date']]
+                    ])
+                    ->read(['id'])
+                    ->first();
+
+                if($fiscalYear) {
+                    $fiscal_year_id = $fiscalYear['id'];
+                    $fiscalPeriod = FiscalPeriod::search([
+                            ['fiscal_year_id', '=', $fiscal_year_id],
+                            ['date_from', '<=', $consumptionStatement['posting_date']],
+                            ['date_to', '>=', $consumptionStatement['posting_date']]
+                        ])
+                        ->read(['id'])
+                        ->first();
+
+                    if($fiscalPeriod) {
+                        $fiscal_period_id = $fiscalPeriod['id'];
+                    }
+                }
+            }
+
+            self::if($id)->write([
+                'fiscal_year_id'   => $fiscal_year_id,
+                'fiscal_period_id' => $fiscal_period_id
+            ]);
         }
     }
 
@@ -1221,23 +1279,6 @@ class ConsumptionStatement extends \equal\orm\Model {
 
     public static function onchange($self, $event, $values): array {
         $result = [];
-
-        if(isset($event['condo_id']) && $event['condo_id']) {
-            $condo_id = $event['condo_id'];
-            $fiscalYear = FiscalYear::search([
-                    ['condo_id', '=', $condo_id],
-                    ['status', '=', 'open']
-                ])
-                ->read(['id', 'name'])
-                ->first();
-            if($fiscalYear) {
-                $result['fiscal_year_id'] = [
-                    'id'   => $fiscalYear['id'],
-                    'name' => $fiscalYear['name']
-                ];
-                $values['fiscal_year_id'] = $fiscalYear['id'];
-            }
-        }
 
         $consumption_file_id = null;
         if(array_key_exists('consumption_file_id', $event)) {

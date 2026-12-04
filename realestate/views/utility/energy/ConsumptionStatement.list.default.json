@@ -10,19 +10,6 @@
             },
             {
                 "type": "field",
-                "value": "fiscal_year_id",
-                "width": "10%",
-                "widget": {
-                    "interactions": false
-                }
-            },
-            {
-                "type": "field",
-                "value": "fiscal_period_id",
-                "width": "10%"
-            },
-            {
-                "type": "field",
                 "value": "date_from",
                 "width": "10%",
                 "widget": {
@@ -32,6 +19,11 @@
             {
                 "type": "field",
                 "value": "date_to",
+                "width": "10%"
+            },
+            {
+                "type": "field",
+                "value": "posting_date",
                 "width": "10%"
             },
             {
