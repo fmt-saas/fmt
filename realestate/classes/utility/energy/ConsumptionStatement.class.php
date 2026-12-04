@@ -428,6 +428,25 @@ class ConsumptionStatement extends \equal\orm\Model {
                 continue;
             }
 
+            if($consumptionStatement['date_from']) {
+                $earlierDraftStatement = self::search(
+                        [
+                            ['consumption_file_id', '=', $consumptionStatement['consumption_file_id']],
+                            ['status', '=', 'draft'],
+                            ['id', '<>', $id],
+                            ['date_from', '<', $consumptionStatement['date_from']]
+                        ],
+                        ['limit' => 1]
+                    )
+                    ->read(['id'])
+                    ->first();
+
+                if($earlierDraftStatement) {
+                    $result[$id]['earlier_draft_statement_pending'] = 'An earlier draft statement must be marked as proforma first.';
+                    continue;
+                }
+            }
+
             $expected_dates = self::computeExpectedDates(
                 $consumptionStatement['consumption_file_id'],
                 $id
@@ -1146,7 +1165,7 @@ class ConsumptionStatement extends \equal\orm\Model {
             if($consumptionStatement['state'] <> 'draft') {
                 continue;
             }
-            $expected_dates = self::computeExpectedDates(
+            $expected_dates = self::computeProposedDates(
                 $consumptionStatement['consumption_file_id'],
                 $id
             );
@@ -1218,7 +1237,7 @@ class ConsumptionStatement extends \equal\orm\Model {
 
         if($consumption_file_id) {
             $statement_ids = $self->ids();
-            $expected_dates = self::computeExpectedDates(
+            $expected_dates = self::computeProposedDates(
                 $consumption_file_id,
                 $statement_ids[0] ?? null
             );
@@ -1249,14 +1268,39 @@ class ConsumptionStatement extends \equal\orm\Model {
         return $result;
     }
 
+    private static function computeProposedDates(
+        int $consumption_file_id,
+        ?int $excluded_statement_id = null
+    ): array {
+        return self::computeSequenceDates(
+            $consumption_file_id,
+            $excluded_statement_id
+        );
+    }
+
     private static function computeExpectedDates(
         int $consumption_file_id,
         ?int $excluded_statement_id = null
     ): array {
-        $domain = [
-            ['consumption_file_id', '=', $consumption_file_id],
-            ['date_to', '<>', null]
-        ];
+        return self::computeSequenceDates(
+            $consumption_file_id,
+            $excluded_statement_id,
+            [['status', '<>', 'draft']]
+        );
+    }
+
+    private static function computeSequenceDates(
+        int $consumption_file_id,
+        ?int $excluded_statement_id = null,
+        array $additional_domain = []
+    ): array {
+        $domain = array_merge(
+            [
+                ['consumption_file_id', '=', $consumption_file_id],
+                ['date_to', '<>', null]
+            ],
+            $additional_domain
+        );
         if($excluded_statement_id) {
             $domain[] = ['id', '<>', $excluded_statement_id];
         }

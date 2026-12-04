@@ -57,6 +57,7 @@
             "missing_consumption_file": "Een verbruiksdossier is vereist voordat de afrekening als pro forma kan worden gemarkeerd.",
             "missing_consumption_file_contract_date": "De startdatum van het contract moet in het verbruiksdossier zijn ingevuld voordat de eerste afrekening als pro forma kan worden gemarkeerd.",
             "missing_consumption_file_first_statement_date": "De datum van de eerste afrekening moet in het verbruiksdossier zijn ingevuld voordat de eerste afrekening als pro forma kan worden gemarkeerd.",
+            "earlier_draft_statement_pending": "Een eerdere conceptafrekening moet eerst als pro forma worden gemarkeerd.",
             "invalid_statement_date_from": "De begindatum moet de dag na het einde van de vorige afrekening zijn, of de startdatum van het contract voor de eerste afrekening.",
             "invalid_statement_date_to": "De einddatum moet één jaar na het einde van de vorige afrekening liggen, of de ingestelde datum van de eerste afrekening voor de eerste afrekening.",
             "invalid_statement_date_range": "De einddatum van de afrekening mag niet vóór de begindatum liggen.",

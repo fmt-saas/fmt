@@ -57,6 +57,7 @@
             "missing_consumption_file": "A consumption file is required before the statement can be marked as proforma.",
             "missing_consumption_file_contract_date": "The consumption file contract start date is required before the first statement can be marked as proforma.",
             "missing_consumption_file_first_statement_date": "The consumption file first statement date is required before the first statement can be marked as proforma.",
+            "earlier_draft_statement_pending": "An earlier draft statement must be marked as proforma first.",
             "invalid_statement_date_from": "The start date must be the day after the previous statement ends, or the contract start date for the first statement.",
             "invalid_statement_date_to": "The end date must be one year after the previous statement ends, or the configured first statement date for the first statement.",
             "invalid_statement_date_range": "The statement end date cannot be before its start date.",

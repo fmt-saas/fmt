@@ -58,6 +58,7 @@
             "missing_consumption_file": "Un dossier de consommation est requis avant de pouvoir passer le relevé en pro forma.",
             "missing_consumption_file_contract_date": "La date de début du contrat doit être renseignée dans le dossier avant de pouvoir passer le premier relevé en pro forma.",
             "missing_consumption_file_first_statement_date": "La date du premier relevé doit être renseignée dans le dossier avant de pouvoir passer le premier relevé en pro forma.",
+            "earlier_draft_statement_pending": "Un relevé antérieur encore en brouillon doit d'abord être passé en pro forma.",
             "invalid_statement_date_from": "La date de début doit être le lendemain de la fin du relevé précédent, ou la date de début du contrat pour le premier relevé.",
             "invalid_statement_date_to": "La date de fin doit être un an après la fin du relevé précédent, ou la date configurée du premier relevé pour le premier relevé.",
             "invalid_statement_date_range": "La date de fin du relevé ne peut pas précéder sa date de début.",
