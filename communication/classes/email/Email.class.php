@@ -248,7 +248,7 @@ class Email extends Model {
                 continue;
             }
 
-            if($email['attachment_import_status'] !== 'unsupported') {
+            if(!in_array($email['attachment_import_status'], ['unsupported', 'missing', true])) {
                 $result[$id] = [
                     'invalid_attachment_import_status' => 'Only an unsupported attachment import can be manually completed.'
                 ];
