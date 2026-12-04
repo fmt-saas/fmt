@@ -1136,6 +1136,34 @@ class ConsumptionStatement extends \equal\orm\Model {
         $self->do('unlock');
     }
 
+    /**
+     * Initialize the expected dates when the statement is created as an ORM draft.
+     *
+     */
+    protected static function onaftercreate($self, $values) {
+        $self->read(['state', 'consumption_file_id']);
+
+        foreach($self as $id => $consumptionStatement) {
+            if($consumptionStatement['state'] <> 'draft') {
+                continue;
+            }
+            $expected_dates = self::computeExpectedDates(
+                $consumptionStatement['consumption_file_id'],
+                $id
+            );
+
+            $dates = array_filter(
+                $expected_dates,
+                fn($date) => $date !== null
+            );
+
+            if(count($dates)) {
+                // prevent changing state
+                self::id($id)->write($dates);
+            }
+        }
+    }
+
     protected static function oninstantiate($self) {
         $self->do('sync_submission_lines');
     }
@@ -1161,7 +1189,7 @@ class ConsumptionStatement extends \equal\orm\Model {
         $self->do('sync_submission_lines');
     }
 
-    public static function onchange($event, $values): array {
+    public static function onchange($self, $event, $values): array {
         $result = [];
 
         if(isset($event['condo_id']) && $event['condo_id']) {
@@ -1190,7 +1218,11 @@ class ConsumptionStatement extends \equal\orm\Model {
         }
 
         if($consumption_file_id) {
-            $expected_dates = self::computeExpectedDates($consumption_file_id);
+            $statement_ids = $self->ids();
+            $expected_dates = self::computeExpectedDates(
+                $consumption_file_id,
+                $statement_ids[0] ?? null
+            );
             if($expected_dates['date_from']) {
                 $result['date_from'] = $expected_dates['date_from'];
             }
@@ -1214,10 +1246,12 @@ class ConsumptionStatement extends \equal\orm\Model {
         return $result;
     }
 
-    private static function computeExpectedDates(int $consumption_file_id, ?int $excluded_statement_id = null): array {
+    private static function computeExpectedDates(
+        int $consumption_file_id,
+        ?int $excluded_statement_id = null
+    ): array {
         $domain = [
             ['consumption_file_id', '=', $consumption_file_id],
-            ['status', '<>', 'draft'],
             ['date_to', '<>', null]
         ];
         if($excluded_statement_id) {
