@@ -425,7 +425,7 @@ class ConsumptionStatement extends \equal\orm\Model {
                 }
             }
 
-            self::if($id)->write([
+            self::id($id)->write([
                 'fiscal_year_id'   => $fiscal_year_id,
                 'fiscal_period_id' => $fiscal_period_id
             ]);
