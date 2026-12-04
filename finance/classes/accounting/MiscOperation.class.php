@@ -59,6 +59,7 @@ class MiscOperation extends Model {
             'description' => [
                 'type'              => 'string',
                 'description'       => 'Explanation or internal notes about the operation.',
+                'multilang'         => true,
                 'required'          => true,
                 'onupdate'          => 'onupdateDescription'
             ],

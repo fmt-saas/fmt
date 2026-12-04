@@ -6,6 +6,7 @@
 */
 namespace realestate\utility\energy;
 
+use core\Lang;
 use finance\accounting\Account;
 use finance\accounting\AccountingEntry;
 use finance\accounting\FiscalPeriod;
@@ -927,8 +928,11 @@ class ConsumptionStatement extends \equal\orm\Model {
             }
             $miscOperations = MiscOperation::search(['consumption_statement_id', '=', $id]);
             foreach($miscOperations as $misc_operation_id => $miscOperation) {
+                /*
+                // #todo - suffix with date
                 AccountingEntry::search([['misc_operation_id', '=', $misc_operation_id]])
                     ->update(['description' => $consumptionStatement['description']], $lang);
+                */
             }
         }
     }
@@ -1150,15 +1154,21 @@ class ConsumptionStatement extends \equal\orm\Model {
                 ->read(['tenant_share', 'owner_share'])
                 ->first();
 
-            $description = 'Consumption statement';
             $miscOperation = MiscOperation::create([
                     'condo_id'                  => $consumptionStatement['condo_id'],
-                    'description'               => $description,
                     'journal_id'                => $journal['id'],
                     'posting_date'              => $consumptionStatement['posting_date'],
                     'consumption_statement_id'  => $id
                 ])
                 ->first();
+
+            $languages = Lang::search()->read(['code']);
+
+            foreach($languages as $language) {
+                $item = self::id($id)->read(['description'], $language['code'])->first();
+                $description = $item['description'] . ' - ' . date('Y-m-d', $consumptionStatement['date_to']);
+                MiscOperation::id($miscOperation['id'])->update(['description' => $description], $language['code']);
+            }
 
             foreach($consumptionStatement['consumption_statement_calculation_lines_ids'] as $calculationLine) {
                 $amount = round((float) $calculationLine['amount'], 2);
@@ -1169,7 +1179,6 @@ class ConsumptionStatement extends \equal\orm\Model {
                     'is_private_consumption'    => true,
                     'ownership_id'              => $calculationLine['ownership_id'],
                     'property_lot_id'           => $calculationLine['property_lot_id'],
-                    'description'               => $description,
                     'owner_share'               => $account['owner_share'],
                     'tenant_share'              => $account['tenant_share'],
                     'debit'                     => $amount > 0.0 ? abs($amount) : 0.0,
@@ -1191,7 +1200,6 @@ class ConsumptionStatement extends \equal\orm\Model {
                     'apportionment_id'  => $allocationLine['apportionment_id'],
                     'owner_share'       => $allocationAccount['owner_share'],
                     'tenant_share'      => $allocationAccount['tenant_share'],
-                    'description'       => $description,
                     'debit'             => $amount < 0.0 ? abs($amount) : 0.0,
                     'credit'            => $amount > 0.0 ? abs($amount) : 0.0
                 ]);
