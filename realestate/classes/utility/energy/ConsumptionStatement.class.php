@@ -33,7 +33,6 @@ class ConsumptionStatement extends \equal\orm\Model {
                 'type'           => 'many2one',
                 'foreign_object' => 'finance\accounting\FiscalYear',
                 'description'    => 'Fiscal year the consumption statement relates to.',
-                'required'       => true,
                 'domain'         => [['condo_id', '=', 'object.condo_id'], ['condo_id', '<>', null]]
             ],
 
