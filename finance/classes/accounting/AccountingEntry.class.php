@@ -826,15 +826,23 @@ class AccountingEntry extends Model {
 
     protected static function policyIsValid($self): array {
         $result = [];
-        $self->read(['is_balanced', 'entry_lines_ids']);
+        $self->read(['is_balanced', 'entry_lines_ids' => ['debit', 'credit']]);
         foreach($self as $id => $accountingEntry) {
+            foreach($accountingEntry['entry_lines_ids'] as $accountingEntryLine) {
+                if($accountingEntryLine['debit'] < 0.0 || $accountingEntryLine['credit'] < 0.0) {
+                    $result[$id] = [
+                            'invalid_entry_line_amount' => 'Accounting entry line debit and credit amounts cannot be negative.'
+                        ];
+                    continue 2;
+                }
+            }
             if(!$accountingEntry['is_balanced']) {
                 $result[$id] = [
                         'invalid_entry' => 'Accounting entry must be balanced.'
                     ];
                 continue;
             }
-            if(empty($accountingEntry['entry_lines_ids'])) {
+            if($accountingEntry['entry_lines_ids']->count() === 0) {
                 $result[$id] = [
                         'invalid_entry' => 'Accounting entry cannot be empty.'
                     ];

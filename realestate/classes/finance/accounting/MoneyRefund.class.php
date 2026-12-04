@@ -440,15 +440,15 @@ class MoneyRefund extends \finance\accounting\MiscOperation {
 
                 AccountingEntryLine::create([
                         'account_id'            => $moneyRefund['bank_account_id']['accounting_account_id'],
-                        'debit'                 => 0.0,
-                        'credit'                => $moneyRefund['amount'],
+                        'debit'                 => $moneyRefund['amount'] < 0.0 ? abs($moneyRefund['amount']) : 0.0,
+                        'credit'                => $moneyRefund['amount'] > 0.0 ? abs($moneyRefund['amount']) : 0.0,
                         'accounting_entry_id'   => $accountingEntry['id']
                     ]);
 
                 AccountingEntryLine::create([
                         'account_id'            => $ownershipAccount['id'],
-                        'debit'                 => $moneyRefund['amount'],
-                        'credit'                => 0.0,
+                        'debit'                 => $moneyRefund['amount'] > 0.0 ? abs($moneyRefund['amount']) : 0.0,
+                        'credit'                => $moneyRefund['amount'] < 0.0 ? abs($moneyRefund['amount']) : 0.0,
                         'accounting_entry_id'   => $accountingEntry['id']
                     ]);
 

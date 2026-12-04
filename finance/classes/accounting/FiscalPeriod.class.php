@@ -884,6 +884,7 @@ class FiscalPeriod extends Model {
 
             // #memo - execution can still be 'proforma' or can have been cancelled at some point in the period
             $requestExecutions = FundRequestExecution::search([
+                    ['condo_id', '=', $fiscalPeriod['condo_id']],
                     ['posting_date', '>=', $fiscalPeriod['date_from']],
                     ['posting_date', '<=', $fiscalPeriod['date_to']],
                     ['status', '=', 'posted']
@@ -900,7 +901,7 @@ class FiscalPeriod extends Model {
                 }
                 foreach($requestExecution['execution_lines_ids'] as $requestExecutionLine) {
                     $ownership_id = $requestExecutionLine['ownership_id'];
-                    $map_ownership_amounts[$ownership_id] = ($map_ownership_amounts[$ownership_id] ?? 0) + $requestExecutionLine['line'];
+                    $map_ownership_amounts[$ownership_id] = ($map_ownership_amounts[$ownership_id] ?? 0) + $requestExecutionLine['price'];
                 }
             }
 
@@ -932,8 +933,8 @@ class FiscalPeriod extends Model {
                             'condo_id'              => $fiscalPeriod['condo_id'],
                             'accounting_entry_id'   => $accountingEntry['id'],
                             'account_id'            => $expenseProvisionAccount['id'],
-                            'debit'                 => $amount,
-                            'credit'                => 0.0
+                            'debit'                 => $amount > 0.0 ? abs($amount) : 0.0,
+                            'credit'                => $amount < 0.0 ? abs($amount) : 0.0
                         ]);
 
                     // credit owner account
@@ -941,8 +942,8 @@ class FiscalPeriod extends Model {
                             'condo_id'              => $fiscalPeriod['condo_id'],
                             'accounting_entry_id'   => $accountingEntry['id'],
                             'account_id'            => $ownershipAccount['id'],
-                            'debit'                 => 0.0,
-                            'credit'                => $amount
+                            'debit'                 => $amount < 0.0 ? abs($amount) : 0.0,
+                            'credit'                => $amount > 0.0 ? abs($amount) : 0.0
                         ]);
 
                 }
