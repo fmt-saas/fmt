@@ -10,6 +10,7 @@
         "date_from": {"label": "Begindatum", "description": "Eerste dag van de afrekeningsperiode.", "help": "Deze volgt op de vorige afrekening of gebruikt de startdatum van het contract voor de eerste afrekening."},
         "date_to": {"label": "Einddatum", "description": "Laatste dag van de afrekeningsperiode.", "help": "Deze moet na de begindatum liggen en kan worden aangepast aan de periode van de verdeler, zonder een andere afrekening in hetzelfde dossier te overlappen."},
         "posting_date": {"label": "Boekingsdatum", "description": "Datum waarop de afrekening wordt geboekt.", "help": "Selecteer de boekhoudkundige boekingsdatum."},
+        "misc_operation_id": {"label": "Diverse verrichting", "description": "Diverse verrichting die door de boekhoudkundige integratie wordt aangemaakt.", "help": "Deze koppeling wordt automatisch toegewezen wanneer de verbruiksafrekening wordt geïntegreerd."},
         "document_id": {"label": "Document", "description": "Origineel document van de verbruiksafrekening.", "help": "Selecteer het brondocument van de leverancier."},
         "has_shared_document": {"label": "Gedeeld document", "description": "Geeft aan of het document van de verbruiksafrekening is gedeeld.", "help": "Schakel deze optie in wanneer het document is gedeeld."},
         "consumption_meter_id": {"label": "Oude meter", "description": "Voormalige hoofdmeter van de afrekening.", "help": "Dit optionele verborgen veld blijft behouden voor bestaande gegevens."},

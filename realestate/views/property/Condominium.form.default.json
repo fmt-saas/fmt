@@ -71,15 +71,14 @@
             }
         },
         {
-            "id": "consumption_meters",
+            "id": "consumption_files",
             "type": "entry",
-            "label": "Consumption Meters",
-            "icon": "gas_meter",
-            "description": "",
+            "label": "Consumption Files",
+            "icon": "file_present",
+            "description": "Consumption files by supplier.",
             "context": {
-                "entity": "realestate\\utility\\energy\\ConsumptionMeter",
-                "view": "list.default",
-                "domain": [["condo_id", "=", "object.id"], ["meter_scope", "=", "master"]]
+                "entity": "realestate\\utility\\energy\\ConsumptionFile",
+                "view": "list.default"
             }
         },
         {

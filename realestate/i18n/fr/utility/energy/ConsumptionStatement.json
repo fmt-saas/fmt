@@ -10,6 +10,7 @@
         "date_from": {"label": "Date de début", "description": "Premier jour inclus dans le relevé.", "help": "Elle suit le relevé précédent ou reprend la date de début du contrat pour le premier relevé."},
         "date_to": {"label": "Date de fin", "description": "Dernier jour inclus dans le relevé.", "help": "Elle doit être postérieure à la date de début et peut être adaptée à la période du répartiteur, sans chevaucher un autre relevé du même dossier."},
         "posting_date": {"label": "Date de comptabilisation", "description": "Date de comptabilisation du relevé.", "help": "Sélectionnez la date de comptabilisation."},
+        "misc_operation_id": {"label": "Opération diverse", "description": "Opération diverse générée pendant la comptabilisation.", "help": "Ce lien est assigné automatiquement pendant la comptabilisation du relevé de consommation."},
         "document_id": {"label": "Document", "description": "Document original du relevé.", "help": "Sélectionnez le document source reçu du fournisseur."},
         "has_shared_document": {"label": "Document partagé", "description": "Indique si le document du relevé de consommation est partagé.", "help": "Activez cette option lorsque le document a été partagé."},
         "consumption_meter_id": {"label": "Ancien compteur", "description": "Ancien compteur principal lié au relevé.", "help": "Ce champ facultatif et masqué est conservé pour les données existantes."},

@@ -365,9 +365,9 @@
                     "label": "Documents",
                     "description": ""
                 },
-                "consumption_meters": {
-                    "label": "Compteurs de conso",
-                    "description": ""
+                "consumption_files": {
+                    "label": "Fichiers de consommation",
+                    "description": "Fichiers de consommation par fournisseur."
                 },
                 "suppliers": {
                     "label": "Fournisseurs",
