@@ -441,7 +441,7 @@
         },
         "list.default": {
             "name": "Liste des copropriétés",
-            "description": "Vue synthétique des copropriétés suivies."
+            "description": "Vue synthétique des copropriétés."
         }
     }
 }
