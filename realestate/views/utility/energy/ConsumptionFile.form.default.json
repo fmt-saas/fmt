@@ -81,6 +81,7 @@
                         "label": "Sections",
                         "rows": [
                             {
+                                "visible": ["state", "<>", "instance"],
                                 "columns": [
                                     {
                                         "width": "100%",
@@ -89,7 +90,17 @@
                                                 "type": "field",
                                                 "value": "consumption_file_sections_ids",
                                                 "width": "100%",
-                                                "widget": {"view": "list.default"}
+                                                "widget": {
+                                                    "view_id": "list.default",
+                                                    "header": {
+                                                        "layout": "inline",
+                                                        "actions": {
+                                                            "ACTION.CREATE": false,
+                                                            "ACTION.CREATE_INLINE": [{"view": true}]
+                                                        }
+                                                    },
+                                                    "limit": 100
+                                                }
                                             }
                                         ]
                                     }
@@ -131,7 +142,18 @@
                                                 "type": "field",
                                                 "value": "consumption_statements_ids",
                                                 "width": "100%",
-                                                "widget": {"view": "list.default"}
+                                                "widget": {
+                                                    "view_id": "list.default",
+                                                    "oder": "created",
+                                                    "sort": "desc",
+                                                    "header": {
+                                                        "layout": "inline",
+                                                        "actions": {
+                                                            "ACTION.CREATE": false,
+                                                            "ACTION.CREATE_INLINE": [{"view": true}]
+                                                        }
+                                                    }
+                                                }
                                             }
                                         ]
                                     }
