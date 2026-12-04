@@ -27,12 +27,80 @@
             "label": "Nom",
             "description": "Nom calculé d'après l'identité sélectionnée.",
             "help": ""
+        },
+        "lang_id": {
+            "label": "Langue",
+            "description": "Langue privilégiée pour communiquer avec le locataire.",
+            "help": ""
+        },
+        "email": {
+            "label": "Email",
+            "description": "Adresse e-mail principale du locataire.",
+            "help": ""
+        },
+        "email_alt": {
+            "label": "Email secondaire",
+            "description": "Adresse e-mail secondaire du locataire.",
+            "help": ""
+        },
+        "phone": {
+            "label": "Téléphone",
+            "description": "Numéro de téléphone principal du locataire.",
+            "help": ""
+        },
+        "phone_alt": {
+            "label": "Téléphone secondaire",
+            "description": "Numéro de téléphone secondaire du locataire.",
+            "help": ""
+        },
+        "mobile": {
+            "label": "Mobile",
+            "description": "Numéro de téléphone mobile du locataire.",
+            "help": ""
+        },
+        "address_street": {
+            "label": "Rue",
+            "description": "Rue et numéro de l'adresse principale du locataire.",
+            "help": ""
+        },
+        "address_dispatch": {
+            "label": "Complément d'adresse",
+            "description": "Complément optionnel pour l'envoi du courrier.",
+            "help": ""
+        },
+        "address_zip": {
+            "label": "Code postal",
+            "description": "Code postal de l'adresse principale du locataire.",
+            "help": ""
+        },
+        "address_city": {
+            "label": "Ville",
+            "description": "Ville de l'adresse principale du locataire.",
+            "help": ""
+        },
+        "address_state": {
+            "label": "État ou région",
+            "description": "État, province ou région de l'adresse principale du locataire.",
+            "help": ""
+        },
+        "address_country": {
+            "label": "Pays",
+            "description": "Pays de l'adresse principale du locataire.",
+            "help": ""
         }
     },
     "view": {
         "form.default": {
             "name": "Locataire",
-            "description": "Formulaire locataire (identité, lot, contrat)."
+            "description": "Formulaire locataire (identité, coordonnées, adresse, lot et contrat).",
+            "layout": {
+                "section.identity_info": {
+                    "label": "Coordonnées"
+                },
+                "section.identity_main_address": {
+                    "label": "Adresse principale"
+                }
+            }
         },
         "list.default": {
             "name": "Locataires",

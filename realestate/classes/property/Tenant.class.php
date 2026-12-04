@@ -61,6 +61,7 @@ class Tenant extends Identity {
                 'type'              => 'many2one',
                 'foreign_object'    => 'realestate\property\Tenancy',
                 'description'       => "The Tenancy the tenant relates to.",
+                'domain'            => ['condo_id', '=', 'object.condo_id']
             ]
 
         ];

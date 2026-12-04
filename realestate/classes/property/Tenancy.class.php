@@ -38,7 +38,11 @@ class Tenancy extends \equal\orm\Model {
                 'type'              => 'one2many',
                 'description'       => "The identity of the person holding the tenant.",
                 'foreign_object'    => 'realestate\property\Tenant',
-                'foreign_field'     => 'tenancy_id'
+                'foreign_field'     => 'tenancy_id',
+                'domain'            => [
+                    ['condo_id', '=', 'object.condo_id'],
+                    ['property_lot_id', '=', 'object.property_lot_id']
+                ]
             ],
 
             'date_from' => [

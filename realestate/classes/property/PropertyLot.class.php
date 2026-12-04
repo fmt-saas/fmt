@@ -134,14 +134,16 @@ class PropertyLot extends \equal\orm\Model {
                 'type'              => 'many2one',
                 'description'       => "Current tenancy, if applicable.",
                 'foreign_object'    => 'realestate\property\Tenancy',
-                'visible'           => ['has_tenancy', '=', true]
+                'visible'           => ['has_tenancy', '=', true],
+                'domain'            => ['condo_id', '=', 'object.condo_id']
             ],
 
             'property_lot_tenancies_ids' => [
                 'type'              => 'one2many',
                 'foreign_object'    => 'realestate\property\Tenancy',
                 'foreign_field'     => 'property_lot_id',
-                'description'       => 'Tenancies associated with this property lot.'
+                'description'       => 'Tenancies associated with this property lot.',
+                'domain'            => ['condo_id', '=', 'object.condo_id']
             ],
 
             // #todo
