@@ -177,6 +177,7 @@
     "error": {
         "errors": {
             "not_an_owner": "Le participant n'est ni propriétaire ni porteur d'un mandat.",
+            "attendee_already_joined": "Le participant a déjà rejoint l'assemblée.",
             "presidency_already_assigned": "Un participant est déjà marqué comme président.",
             "secretary_already_assigned": "Un participant est déjà marqué comme secrétaire.",
             "multiple_secretary_candidates": "Un seul participant par assemblée peut être promu secrétaire à la fois.",

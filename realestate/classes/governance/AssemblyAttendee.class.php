@@ -6,6 +6,7 @@
 */
 namespace realestate\governance;
 
+use fmt\setting\Setting;
 use identity\User;
 use realestate\ownership\Owner;
 use realestate\ownership\Ownership;
@@ -13,6 +14,10 @@ use realestate\property\Apportionment;
 use realestate\property\PropertyLotApportionmentShare;
 
 class AssemblyAttendee extends \equal\orm\Model {
+
+    public static function constants() {
+        return ['L10N_TIMEZONE'];
+    }
 
     public static function getDescription() {
         return "Represents an attendee at a condominium assembly, which can be an owner or a proxy (not necessarily an owner), or an owner with proxy from other owners.";
@@ -267,6 +272,10 @@ class AssemblyAttendee extends \equal\orm\Model {
 
     public static function getPolicies(): array {
         return [
+            'can_join_assembly' => [
+                'description' => 'Verifies that the attendee has not already joined the Assembly.',
+                'function'    => 'policyCanJoinAssembly'
+            ],
             'is_attendee_valid' => [
                 'description' => 'Verifies that the encoded attendee is valid.',
                 'help'        => "In order to be valid, the assembly must meet the representation criteria depending on its type.",
@@ -290,6 +299,11 @@ class AssemblyAttendee extends \equal\orm\Model {
 
     public static function getActions() {
         return [
+            'join_assembly' => [
+                'description'   => 'Mark the attendee as having joined the Assembly.',
+                'policies'      => ['can_join_assembly'],
+                'function'      => 'doJoinAssembly'
+            ],
             'promote_president' => [
                 'description'   => 'Assign location based on Condominium address.',
                 'policies'      => ['can_promote_president'],
@@ -319,6 +333,18 @@ class AssemblyAttendee extends \equal\orm\Model {
     }
 
 
+    protected static function doJoinAssembly($self) {
+        $arrival_time = self::computeCurrentLocalTime();
+        $self->read(['assembly_id' => ['step']]);
+
+        foreach($self as $id => $assemblyAttendee) {
+            self::id($id)->update([
+                    'arrival_time'       => $arrival_time,
+                    'has_late_arrival'   => $assemblyAttendee['assembly_id']['step'] === 'agenda_processing'
+                ]);
+        }
+    }
+
     protected static function doPromotePresident($self) {
         $self->update(['attendee_role' => 'president']);
     }
@@ -338,8 +364,32 @@ class AssemblyAttendee extends \equal\orm\Model {
     protected static function doLeaveAssembly($self) {
         $self->update([
                 'has_early_departure'   => true,
-                'departure_time'        => (fn($now) => $now - strtotime('today', $now))(time())
+                'departure_time'        => self::computeCurrentLocalTime()
             ]);
+    }
+
+    private static function computeCurrentLocalTime(): int {
+        $timezone_name = Setting::get_value('core', 'locale', 'time.zone', constant('L10N_TIMEZONE'));
+        $local_now = new \DateTimeImmutable('now', new \DateTimeZone($timezone_name));
+
+        return ((int) $local_now->format('H') * 3600)
+            + ((int) $local_now->format('i') * 60)
+            + (int) $local_now->format('s');
+    }
+
+    protected static function policyCanJoinAssembly($self) {
+        $result = [];
+        $self->read(['arrival_time']);
+
+        foreach($self as $id => $assemblyAttendee) {
+            if($assemblyAttendee['arrival_time'] !== null) {
+                $result[$id] = [
+                    'attendee_already_joined' => 'The Attendee has already joined the Assembly.'
+                ];
+            }
+        }
+
+        return $result;
     }
 
     protected static function policyCanPromotePresident($self) {

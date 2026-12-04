@@ -317,10 +317,9 @@ $attendee = AssemblyAttendee::create([
         'is_owner'                       => $params['is_owner'],
         'has_mandate'                    => $params['has_mandate'],
         'register_document_signature_id' => $documentSignature['id'],
-        'has_signed_register'            => true,
-        'arrival_time'                   => (fn($now) => $now - strtotime('today', $now))(time()),
-        'has_late_arrival'               => $assembly['step'] === 'agenda_processing'
+        'has_signed_register'            => true
     ])
+    ->do('join_assembly')
     ->adapt('json')
     ->first(true);
 

@@ -67,12 +67,12 @@ $context = $providers['context'];
 
 $timezone_name = Setting::get_value('core', 'locale', 'time.zone', constant('L10N_TIMEZONE'));
 
-$getFormattedDate = function($timestamp) {
+$getFormattedDate = function($timestamp) use ($timezone_name) {
     if(empty($timestamp) || !is_numeric($timestamp)) {
         return '';
     }
     try {
-        $tz = new DateTimeZone(constant('L10N_TIMEZONE'));
+        $tz = new DateTimeZone($timezone_name);
         $tz_offset = $tz->getOffset(new DateTime('@' . $timestamp));
         $date_format = Setting::get_value('core', 'locale', 'date_format', 'm/d/Y');
         return date($date_format, $timestamp + $tz_offset);
