@@ -59,7 +59,7 @@
             "description": "Cancel misc operation.",
             "controller": "core_model_do",
             "confirm": true,
-            "visible": ["status", "=", "posted"],
+            "visible": [["status", "=", "posted"], ["purchase_invoice_id", "=", null], ["consumption_statement_id", "is", null]],
             "params": {
                 "entity": "finance\\accounting\\MiscOperation",
                 "action": "cancel",

@@ -193,7 +193,7 @@ class PurchaseInvoice extends \finance\accounting\invoice\Invoice {
                 }
             }
             AccountingEntry::search([['purchase_invoice_id', '=', $id]])
-                ->update(['description' => $purchaseInvoice['description']]);
+                ->update(['description' => $purchaseInvoice['description']], $lang);
         }
     }
 

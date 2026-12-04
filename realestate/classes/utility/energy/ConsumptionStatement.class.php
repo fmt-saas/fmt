@@ -7,6 +7,7 @@
 namespace realestate\utility\energy;
 
 use finance\accounting\Account;
+use finance\accounting\AccountingEntry;
 use finance\accounting\FiscalPeriod;
 use finance\accounting\FiscalYear;
 use finance\accounting\Journal;
@@ -28,6 +29,15 @@ class ConsumptionStatement extends \equal\orm\Model {
                 'foreign_object' => 'realestate\property\Condominium',
                 'required'       => true,
                 'readonly'       => true
+            ],
+
+            'description' => [
+                'type'              => 'string',
+                'description'       => 'Short description of the consumption statement.',
+                'help'              => 'For manual encoding, this can be set manually and must be synced with lines descriptions.',
+                'multilang'         => true,
+                'default'           => 'defaultDescription',
+                'onupdate'          => 'onupdateDescription'
             ],
 
             'fiscal_year_id' => [
@@ -73,10 +83,10 @@ class ConsumptionStatement extends \equal\orm\Model {
             ],
 
             'has_shared_document' => [
-                'type'        => 'boolean',
-                'description' => 'Indicates whether the consumption statement document is shared.',
-                'default'     => false,
-                'visible'     => ['document_id', '<>', null]
+                'type'           => 'boolean',
+                'description'    => 'Indicates whether the consumption statement document is shared.',
+                'default'        => false,
+                'visible'        => ['document_id', '<>', null]
             ],
 
             // #memo - kept optional for compatibility with statements with meter-based workflow.
@@ -909,6 +919,20 @@ class ConsumptionStatement extends \equal\orm\Model {
         }
     }
 
+    protected static function onupdateDescription($self, $lang) {
+        $self->read(['description']);
+        foreach($self as $id => $consumptionStatement) {
+            if(!$consumptionStatement['description'] || strlen($consumptionStatement['description']) <= 0) {
+                continue;
+            }
+            $miscOperations = MiscOperation::search(['consumption_statement_id', '=', $id]);
+            foreach($miscOperations as $misc_operation_id => $miscOperation) {
+                AccountingEntry::search([['misc_operation_id', '=', $misc_operation_id]])
+                    ->update(['description' => $consumptionStatement['description']], $lang);
+            }
+        }
+    }
+
     protected static function doSyncSubmissionLines($self) {
         $self->read([
             'status',
@@ -1273,8 +1297,39 @@ class ConsumptionStatement extends \equal\orm\Model {
         }
     }
 
-    protected static function onupdateConsumptionFileId($self) {
+    protected static function onupdateConsumptionFileId($self, $lang) {
+        $self->read([
+            'description',
+            'consumption_file_id' => ['description']
+        ], $lang);
+
+        foreach($self as $id => $consumptionStatement) {
+            if(trim((string) $consumptionStatement['description']) !== '') {
+                continue;
+            }
+
+            $consumptionFile = $consumptionStatement['consumption_file_id'];
+            if($consumptionFile && trim((string) $consumptionFile['description']) !== '') {
+                self::id($id)->update([
+                    'description' => $consumptionFile['description']
+                ], $lang);
+            }
+        }
+
         $self->do('sync_submission_lines');
+    }
+
+    protected static function defaultDescription($values) {
+        if(empty($values['consumption_file_id'])) {
+            return null;
+        }
+
+        $consumptionFile = ConsumptionFile::id($values['consumption_file_id'])
+            ->read(['description'])
+            ->first();
+
+        $description = $consumptionFile['description'] ?? null;
+        return trim((string) $description) !== '' ? $description : null;
     }
 
     public static function onchange($self, $event, $values): array {

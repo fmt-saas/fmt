@@ -46,6 +46,13 @@ class ConsumptionFile extends \equal\orm\Model {
                 'dependents'     => ['name']
             ],
 
+            'description' => [
+                'type'              => 'string',
+                'description'       => 'Default description for related consumption statements.',
+                'help'              => 'For manual encoding, this can be set manually and must be synced with lines descriptions.',
+                'multilang'         => true
+            ],
+
             'date_contract_from' => [
                 'type'           => 'date',
                 'description'    => 'Date on which the consumption contract starts.',
