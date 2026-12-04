@@ -321,7 +321,7 @@ class ConsumptionStatement extends \equal\orm\Model {
                 'function'    => 'policySubmissionLinesHaveApportionment'
             ],
             'has_consistent_dates' => [
-                'description' => 'Checks that the statement dates follow the consumption file statement sequence.',
+                'description' => 'Checks that the statement dates follow the consumption file sequence without overlapping another statement.',
                 'function'    => 'policyHasConsistentDates'
             ],
             'can_generate_statement_lines' => [
@@ -462,16 +462,28 @@ class ConsumptionStatement extends \equal\orm\Model {
             if(!$expected_dates['date_to']) {
                 $result[$id]['missing_consumption_file_first_statement_date'] = 'The consumption file first statement date is required before the first statement can be marked as proforma.';
             }
-            elseif($consumptionStatement['date_to'] !== $expected_dates['date_to']) {
-                $result[$id]['invalid_statement_date_to'] = 'The statement end date must follow the annual sequence or match the consumption file first statement date.';
-            }
 
-            if(
-                $consumptionStatement['date_from']
-                && $consumptionStatement['date_to']
-                && $consumptionStatement['date_from'] > $consumptionStatement['date_to']
-            ) {
-                $result[$id]['invalid_statement_date_range'] = 'The statement end date cannot be before its start date.';
+            if($consumptionStatement['date_from'] && $consumptionStatement['date_to']) {
+                if($consumptionStatement['date_from'] >= $consumptionStatement['date_to']) {
+                    $result[$id]['invalid_statement_date_range'] = 'The statement end date must be after its start date.';
+                }
+                else {
+                    $overlappingStatement = self::search(
+                            [
+                                ['consumption_file_id', '=', $consumptionStatement['consumption_file_id']],
+                                ['id', '<>', $id],
+                                ['date_from', '<=', $consumptionStatement['date_to']],
+                                ['date_to', '>=', $consumptionStatement['date_from']]
+                            ],
+                            ['limit' => 1]
+                        )
+                        ->read(['id'])
+                        ->first();
+
+                    if($overlappingStatement) {
+                        $result[$id]['invalid_statement_date_to'] = 'The statement period cannot overlap another statement for the same consumption file.';
+                    }
+                }
             }
         }
 
