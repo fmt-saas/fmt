@@ -1238,7 +1238,7 @@ class ConsumptionStatement extends \equal\orm\Model {
                 ->transition('publish')
                 ->transition('post');
 
-            self::id($id)->update([
+            self::id($id)->write([
                 'misc_operation_id' => $miscOperation['id']
             ]);
 
