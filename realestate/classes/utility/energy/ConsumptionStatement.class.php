@@ -1242,6 +1242,10 @@ class ConsumptionStatement extends \equal\orm\Model {
             $result['date_to'] = strtotime('+1 year -1 day', $date_from);
         }
 
+        if(array_key_exists('date_to', $event)) {
+            unset($result['date_to']);
+        }
+
         return $result;
     }
 
