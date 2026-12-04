@@ -1195,7 +1195,7 @@ class ConsumptionStatement extends \equal\orm\Model {
 
             foreach($languages as $language) {
                 $item = self::id($id)->read(['description'], $language['code'])->first();
-                $description = $item['description'] . date('Y-m-d', $consumptionStatement['date_to']);
+                $description = $item['description'] . ' ' . date('Y-m-d', $consumptionStatement['date_to']);
                 MiscOperation::id($miscOperation['id'])->update(['description' => $description], $language['code']);
             }
 
