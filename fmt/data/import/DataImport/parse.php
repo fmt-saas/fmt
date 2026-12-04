@@ -227,7 +227,7 @@ foreach($spreadsheet->getWorksheetIterator() as $worksheet) {
     foreach($rows as $row) {
         $record = [];
         foreach($headers as $index => $key_name) {
-            $col = chr(65 + $index);
+            $col = Coordinate::stringFromColumnIndex($index + 1);
             $value = $row[$col] ?? null;
             $record[$key_name] = $mapXlsToJson($dataImport['import_type'], $sheet_name, $key_name, $value);
         }

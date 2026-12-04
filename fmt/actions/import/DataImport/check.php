@@ -99,6 +99,12 @@ $is_valid_iban = static function(string $iban) use($iban_constraints): bool {
     return true;
 };
 
+$is_natural_integer = static function($value): bool {
+    return is_numeric($value)
+        && (float) $value >= 0
+        && floor((float) $value) === (float) $value;
+};
+
 
 if($dataImport['import_type'] == 'condominium_import') {
     /*
@@ -470,14 +476,19 @@ if($dataImport['import_type'] == 'condominium_import') {
 
         foreach(['shares_full_property', 'shares_bare_property', 'shares_usufruct'] as $field) {
             if(isset($ownership[$field]) && $ownership[$field] !== '') {
-                if(!is_numeric($ownership[$field])) {
+                if(!$is_natural_integer($ownership[$field])) {
                     ++$result['errors'];
-                    $result['logs'][] = "ERR - invalid numeric value for `$field` in Ownership sheet at row " . $row_index;
+                    $result['logs'][] = "ERR - invalid natural integer value for `$field` in Ownership sheet at row " . $row_index;
                 }
                 else {
                     $ownerships_shares[$code][$field] += (float) $ownership[$field];
                 }
             }
+        }
+
+        if(isset($ownership['shares_total']) && $ownership['shares_total'] !== '' && !$is_natural_integer($ownership['shares_total'])) {
+            ++$result['errors'];
+            $result['logs'][] = "ERR - invalid natural integer value for `shares_total` in Ownership sheet at row " . $row_index;
         }
     }
 
@@ -721,6 +732,7 @@ if($dataImport['import_type'] == 'condominium_import') {
 
 
     $map_apport_shares_totals = [];
+    $map_share_totals = [];
     foreach($data['Apport_shares'] as $index => $apportionment_share) {
         if(!isset($map_share_totals[$apportionment_share['apport_key_code']])) {
             $map_share_totals[$apportionment_share['apport_key_code']] = 0;
@@ -736,6 +748,7 @@ if($dataImport['import_type'] == 'condominium_import') {
         }
     }
 
+    /*
     foreach($map_apport_shares_totals as $apport_key_code => $total) {
         $apport_key = $map_apportionment_keys_codes[$apport_key_code];
         if($apport_key['total_shares'] != $total) {
@@ -743,6 +756,7 @@ if($dataImport['import_type'] == 'condominium_import') {
             $result['logs'][] = "ERR - `total_shares` for apportionment key '" . $apport_key_code . "' ({$apport_key['total_shares']}) does not match total of shares ({$total})";
         }
     }
+    */
 }
 elseif($dataImport['import_type'] == 'ownership_import') {
     $ownerships_data = current($data) ?: [];
@@ -754,8 +768,7 @@ elseif($dataImport['import_type'] == 'ownership_import') {
         'shares_full_property' => 0.0,
         'shares_bare_property' => 0.0,
         'shares_usufruct'      => 0.0,
-        'shares_total'         => null,
-        'has_share_values'     => false
+        'shares_total'         => null
     ];
 
     if(count($ownerships_data) <= 0) {
@@ -937,21 +950,20 @@ elseif($dataImport['import_type'] == 'ownership_import') {
 
         foreach(['shares_full_property', 'shares_bare_property', 'shares_usufruct'] as $field) {
             if(array_key_exists($field, $ownership_row) && $ownership_row[$field] !== null && $ownership_row[$field] !== '') {
-                if(!is_numeric($ownership_row[$field])) {
+                if(!$is_natural_integer($ownership_row[$field])) {
                     ++$result['errors'];
-                    $result['logs'][] = "ERR - invalid numeric value for `$field` in ownership import sheet at row " . $row_index;
+                    $result['logs'][] = "ERR - invalid natural integer value for `$field` in ownership import sheet at row " . $row_index;
                 }
                 else {
                     $shares[$field] += (float) $ownership_row[$field];
-                    $shares['has_share_values'] = true;
                 }
             }
         }
 
         if(array_key_exists('shares_total', $ownership_row) && $ownership_row['shares_total'] !== null && $ownership_row['shares_total'] !== '') {
-            if(!is_numeric($ownership_row['shares_total'])) {
+            if(!$is_natural_integer($ownership_row['shares_total'])) {
                 ++$result['errors'];
-                $result['logs'][] = "ERR - invalid numeric value for `shares_total` in ownership import sheet at row " . $row_index;
+                $result['logs'][] = "ERR - invalid natural integer value for `shares_total` in ownership import sheet at row " . $row_index;
             }
             elseif($shares['shares_total'] === null) {
                 $shares['shares_total'] = (float) $ownership_row['shares_total'];
@@ -963,7 +975,7 @@ elseif($dataImport['import_type'] == 'ownership_import') {
         }
     }
 
-    if($shares['has_share_values']) {
+    if(count($ownerships_data) > 0) {
         $rows = implode(', ', $shares['rows']);
         $shares_full_property = $shares['shares_full_property'] ?? 0;
         $shares_bare_property = $shares['shares_bare_property'] ?? 0;

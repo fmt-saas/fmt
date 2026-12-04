@@ -698,9 +698,10 @@ try {
                     }
 
                     $owner_values = [
-                        'condo_id'     => $condo_id,
-                        'ownership_id' => $ownership_id,
-                        'identity_id'  => $identity['id']
+                        'condo_id'             => $condo_id,
+                        'ownership_id'         => $ownership_id,
+                        'identity_id'          => $identity['id'],
+                        'shares_full_property' => 0
                     ];
 
                     foreach(['shares_full_property', 'shares_bare_property', 'shares_usufruct'] as $field) {
@@ -1257,7 +1258,7 @@ try {
             $ownerObject = Owner::create([
                     'condo_id'              => $condominium['id'],
                     'ownership_id'          => $ownership_id,
-                    'shares_full_property'  => $ownership['shares_full_property'],
+                    'shares_full_property'  => $ownership['shares_full_property'] ?? 0,
                     'shares_bare_property'  => $ownership['shares_bare_property'],
                     'shares_usufruct'       => $ownership['shares_usufruct'],
                     'identity_id'           => $identity_id
