@@ -7,6 +7,7 @@
         "accounting_account_id": {"label": "Accounting account", "description": "Accounting account used for the consumption statement.", "help": "Select the consumption-statement account belonging to the selected condominium."},
         "suppliership_id": {"label": "Suppliership", "description": "Supplier contract associated with the consumption file.", "help": "The contract must belong to the selected condominium."},
         "code": {"label": "Code", "description": "Code identifying the consumption file.", "help": "Enter the identifier used for this supplier configuration."},
+        "description": {"label": "Default description", "description": "Default description for statements linked to this file.", "help": "Enter the description proposed when a consumption statement uses this file."},
         "date_contract_from": {"label": "Contract start date", "description": "Date on which the consumption contract starts.", "help": "Enter the first day covered by the consumption contract."},
         "date_first_statement": {"label": "First statement date", "description": "Date of the first consumption statement.", "help": "Enter the end date of the first statement period, which may be shorter than one year."},
         "name": {"label": "Name", "description": "Display name composed of the supplier name and file code.", "help": "This value is calculated automatically."},
@@ -25,7 +26,8 @@
             "layout": {
                 "section.configuration": {"label": "Configuration"},
                 "section.sections": {"label": "Sections"},
-                "section.lots": {"label": "Property lot references"}
+                "section.lots": {"label": "Property lot references"},
+                "section.statements": {"label": "Consumption statements"}
             }
         },
         "list.default": {"name": "Consumption files", "description": "List consumption file configurations."}

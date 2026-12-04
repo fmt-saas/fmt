@@ -4,6 +4,7 @@
     "description": "Afrekening die verbruiksbedragen groepeert voor verdeling, invoer en boekhoudkundige integratie.",
     "model": {
         "condo_id": {"label": "Mede-eigendom", "description": "Mede-eigendom waarop de afrekening betrekking heeft.", "help": "Alle gekoppelde gegevens moeten tot deze mede-eigendom behoren."},
+        "description": {"label": "Beschrijving", "description": "Korte beschrijving van de verbruiksafrekening.", "help": "Deze wordt voorgesteld vanuit het verbruiksdossier en kan handmatig worden aangepast."},
         "fiscal_year_id": {"label": "Boekjaar", "description": "Boekjaar dat aan de afrekening is gekoppeld.", "help": "Selecteer het boekjaar dat aan de afrekening is gekoppeld."},
         "fiscal_period_id": {"label": "Boekhoudperiode", "description": "Boekhoudperiode die aan de afrekening is gekoppeld.", "help": "De periode moet tot het geselecteerde boekjaar en de mede-eigendom behoren."},
         "date_from": {"label": "Begindatum", "description": "Eerste dag van de afrekeningsperiode.", "help": "Deze volgt op de vorige afrekening of gebruikt de startdatum van het contract voor de eerste afrekening."},
@@ -43,6 +44,7 @@
             },
             "layout": {
                 "section.statement": {"label": "Afrekening"},
+                "section.submission_lines": {"label": "Indieningsregels"},
                 "section.allocation_provider": {"label": "Verdeler"},
                 "section.allocations": {"label": "Verdelingen"},
                 "section.calculation_lines": {"label": "Berekeningsregels"}

@@ -7,6 +7,7 @@
         "accounting_account_id": {"label": "Compte comptable", "description": "Compte comptable utilisé pour le décompte de consommation.", "help": "Sélectionnez le compte de décompte de consommation appartenant à la copropriété choisie."},
         "suppliership_id": {"label": "Contrat fournisseur", "description": "Contrat fournisseur associé au dossier.", "help": "Le contrat doit appartenir à la copropriété sélectionnée."},
         "code": {"label": "Code", "description": "Code identifiant le dossier de consommation.", "help": "Saisissez l'identifiant utilisé pour cette configuration fournisseur."},
+        "description": {"label": "Description par défaut", "description": "Description proposée aux relevés liés à ce dossier.", "help": "Saisissez la description proposée lors de la création d'un relevé."},
         "date_contract_from": {"label": "Date de début du contrat", "description": "Date à laquelle débute le contrat de consommation.", "help": "Saisissez le premier jour couvert par le contrat de consommation."},
         "date_first_statement": {"label": "Date du premier relevé", "description": "Date du premier relevé de consommation.", "help": "Saisissez la date de fin de la première période de relevé, qui peut être inférieure à un an."},
         "name": {"label": "Nom", "description": "Nom composé du fournisseur et du code du dossier.", "help": "Cette valeur est calculée automatiquement."},
@@ -25,7 +26,8 @@
             "layout": {
                 "section.configuration": {"label": "Configuration"},
                 "section.sections": {"label": "Sections"},
-                "section.lots": {"label": "Correspondances de lots"}
+                "section.lots": {"label": "Correspondances de lots"},
+                "section.statements": {"label": "Relevés de consommation"}
             }
         },
         "list.default": {"name": "Dossiers de consommation", "description": "Liste des configurations de consommation."}

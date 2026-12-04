@@ -4,6 +4,7 @@
     "description": "Relevé regroupant les montants de consommation pour ventilation, encodage et intégration comptable.",
     "model": {
         "condo_id": {"label": "Copropriété", "description": "Copropriété concernée par le relevé.", "help": "Tous les éléments liés doivent appartenir à cette copropriété."},
+        "description": {"label": "Description", "description": "Description courte du relevé de consommation.", "help": "Elle est proposée depuis le dossier de consommation et reste modifiable."},
         "fiscal_year_id": {"label": "Exercice comptable", "description": "Exercice associé au relevé.", "help": "Sélectionnez l'exercice comptable associé au relevé."},
         "fiscal_period_id": {"label": "Période comptable", "description": "Période comptable associée au relevé.", "help": "La période doit appartenir à l'exercice et à la copropriété sélectionnés."},
         "date_from": {"label": "Date de début", "description": "Premier jour inclus dans le relevé.", "help": "Elle suit le relevé précédent ou reprend la date de début du contrat pour le premier relevé."},

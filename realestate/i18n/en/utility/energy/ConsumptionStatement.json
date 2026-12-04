@@ -4,6 +4,7 @@
     "description": "Statement grouping consumption amounts for allocation, encoding and accounting integration.",
     "model": {
         "condo_id": {"label": "Condominium", "description": "Condominium concerned by the statement.", "help": "All related records must belong to this condominium."},
+        "description": {"label": "Description", "description": "Short description of the consumption statement.", "help": "Defaults from the consumption file and can be adjusted manually."},
         "fiscal_year_id": {"label": "Fiscal year", "description": "Fiscal year associated with the statement.", "help": "Select the fiscal year associated with the statement."},
         "fiscal_period_id": {"label": "Fiscal period", "description": "Fiscal period associated with the statement.", "help": "The period must belong to the selected fiscal year and condominium."},
         "date_from": {"label": "Start date", "description": "First day included in the statement period.", "help": "It follows the previous statement or uses the contract start date for the first statement."},
@@ -43,6 +44,7 @@
             },
             "layout": {
                 "section.statement": {"label": "Statement"},
+                "section.submission_lines": {"label": "Submission lines"},
                 "section.allocation_provider": {"label": "Allocation provider"},
                 "section.allocations": {"label": "Allocations"},
                 "section.calculation_lines": {"label": "Calculation lines"}
