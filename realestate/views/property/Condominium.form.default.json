@@ -15,6 +15,17 @@
             }
         },
         {
+            "id": "item.tenancies",
+            "label": "Tenancies",
+            "description": "",
+            "icon": "key",
+            "context": {
+                "entity": "realestate\\property\\Tenancy",
+                "view": "list.default",
+                "domain": ["condo_id", "=", "object.id"]
+            }
+        },
+        {
             "id": "item.council_members",
             "label": "Council Members",
             "description": "",

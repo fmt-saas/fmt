@@ -345,6 +345,10 @@
                     "label": "Copropriétaires",
                     "description": ""
                 },
+                "item.tenancies": {
+                    "label": "Locations",
+                    "description": ""
+                },
                 "item.council_members": {
                     "label": "Conseil de copropriété",
                     "description": ""
