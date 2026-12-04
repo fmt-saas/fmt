@@ -367,7 +367,7 @@
                 },
                 "consumption_files": {
                     "label": "Fichiers de consommation",
-                    "description": "Fichiers de consommation par fournisseur."
+                    "description": "Fichiers de consommation par répartiteur."
                 },
                 "suppliers": {
                     "label": "Fournisseurs",

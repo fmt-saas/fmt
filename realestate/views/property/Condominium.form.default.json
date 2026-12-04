@@ -75,10 +75,11 @@
             "type": "entry",
             "label": "Consumption Files",
             "icon": "file_present",
-            "description": "Consumption files by supplier.",
+            "description": "Consumption files.",
             "context": {
                 "entity": "realestate\\utility\\energy\\ConsumptionFile",
-                "view": "list.default"
+                "view": "list.default",
+                "domain": [["condo_id", "=", "object.id"]]
             }
         },
         {

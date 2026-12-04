@@ -8,7 +8,6 @@ namespace realestate\utility\energy;
 
 use core\Lang;
 use finance\accounting\Account;
-use finance\accounting\AccountingEntry;
 use finance\accounting\FiscalPeriod;
 use finance\accounting\FiscalYear;
 use finance\accounting\Journal;
@@ -306,6 +305,11 @@ class ConsumptionStatement extends \equal\orm\Model {
                 'policies'    => ['fiscal_assignment_syncable'],
                 'function'    => 'doSyncFiscalAssignment'
             ],
+            'sync_description_translation' => [
+                'description' => 'Synchronize the translated description with related miscellaneous operations.',
+                'policies'    => ['description_translation_syncable'],
+                'function'    => 'doSyncDescriptionTranslation'
+            ],
             'apply_rounding_allocation' => [
                 'description' => 'Balance a statement allocation difference below two euros with the rounding account.',
                 'policies'    => ['allocations_can_be_balanced'],
@@ -346,6 +350,10 @@ class ConsumptionStatement extends \equal\orm\Model {
             'fiscal_assignment_syncable' => [
                 'description' => 'Checks that the fiscal assignment can be synchronized.',
                 'function'    => 'policyFiscalAssignmentSyncable'
+            ],
+            'description_translation_syncable' => [
+                'description' => 'Checks that the translated description can be synchronized.',
+                'function'    => 'policyDescriptionTranslationSyncable'
             ],
             'submission_lines_have_apportionment' => [
                 'description' => 'Checks that every submission line has an apportionment.',
@@ -410,6 +418,10 @@ class ConsumptionStatement extends \equal\orm\Model {
     }
 
     protected static function policyFiscalAssignmentSyncable($self): array {
+        return [];
+    }
+
+    protected static function policyDescriptionTranslationSyncable($self): array {
         return [];
     }
 
@@ -930,19 +942,25 @@ class ConsumptionStatement extends \equal\orm\Model {
     }
 
     protected static function onupdateDescription($self, $lang) {
-        $self->read(['description']);
+        $self->do('sync_description_translation', ['lang' => $lang]);
+    }
+
+    protected static function doSyncDescriptionTranslation($self, $values) {
+        $lang = $values['lang'] ?? null;
+
+        $self->read(['description', 'date_to']);
         foreach($self as $id => $consumptionStatement) {
             if(!$consumptionStatement['description'] || strlen($consumptionStatement['description']) <= 0) {
                 continue;
             }
-            $miscOperations = MiscOperation::search(['consumption_statement_id', '=', $id]);
-            foreach($miscOperations as $misc_operation_id => $miscOperation) {
-                /*
-                // #todo - suffix with date
-                AccountingEntry::search([['misc_operation_id', '=', $misc_operation_id]])
-                    ->update(['description' => $consumptionStatement['description']], $lang);
-                */
+
+            $description = $consumptionStatement['description'];
+            if($consumptionStatement['date_to']) {
+                $description .= date('Y-m-d', $consumptionStatement['date_to']);
             }
+
+            MiscOperation::search(['consumption_statement_id', '=', $id])
+                ->update(['description' => $description], $lang);
         }
     }
 
