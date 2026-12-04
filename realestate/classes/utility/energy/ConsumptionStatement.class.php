@@ -1281,6 +1281,9 @@ class ConsumptionStatement extends \equal\orm\Model {
         $result = [];
 
         $consumption_file_id = null;
+
+        $statement = $self->read(['status'])->first();
+
         if(array_key_exists('consumption_file_id', $event)) {
             $consumption_file_id = $event['consumption_file_id'];
         }
@@ -1289,10 +1292,10 @@ class ConsumptionStatement extends \equal\orm\Model {
         }
 
         if($consumption_file_id) {
-            $statement_ids = $self->ids();
+
             $expected_dates = self::computeProposedDates(
                 $consumption_file_id,
-                $statement_ids[0] ?? null
+                $statement['id'] ?? null
             );
             if($expected_dates['date_from']) {
                 $result['date_from'] = $expected_dates['date_from'];
@@ -1315,6 +1318,11 @@ class ConsumptionStatement extends \equal\orm\Model {
         }
 
         if(array_key_exists('date_to', $event)) {
+            unset($result['date_to']);
+        }
+
+        if($statement['status'] != 'draft') {
+            unset($result['date_from']);
             unset($result['date_to']);
         }
 
