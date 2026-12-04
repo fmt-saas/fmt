@@ -181,6 +181,7 @@ if(!$email_id) {
 }
 
 Email::id($email_id)->update([
+    'condo_id'                  => $assemblyInvitationCorrespondence['condo_id']['id'],
     'mailbox_id'                => $managementProcess['mailbox_id'],
     'attachment_documents_ids'  => [ $assemblyInvitationCorrespondence['document_id'] ]
 ]);

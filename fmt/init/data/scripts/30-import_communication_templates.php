@@ -831,6 +831,52 @@ TemplatePart::create([
 ]);
 
 $template = Template::create([
+        'code'          => 'ownership_transfer_settlement_seller_correspondence',
+        'description'   => "Régularisation comptable d'une mutation - email au cédant",
+        'category_id'   => 5,
+        'type_id'       => 1
+    ])
+    ->read(['id'])
+    ->first();
+
+TemplatePart::create([
+    'name'          => 'subject',
+    'value'         => 'Régularisation comptable de votre mutation',
+    'template_id'   => $template['id'],
+    'variables'     => '["firstname", "lastname", "condo", "settlement", "date"]'
+]);
+
+TemplatePart::create([
+    'name'          => 'body',
+    'value'         => '<p>Veuillez trouver en annexe la régularisation comptable établie à la suite de votre mutation.</p>',
+    'template_id'   => $template['id'],
+    'variables'     => '["firstname", "lastname", "condo", "settlement", "date"]'
+]);
+
+$template = Template::create([
+        'code'          => 'ownership_transfer_settlement_buyer_correspondence',
+        'description'   => "Régularisation comptable d'une acquisition - email à l'acquéreur",
+        'category_id'   => 5,
+        'type_id'       => 1
+    ])
+    ->read(['id'])
+    ->first();
+
+TemplatePart::create([
+    'name'          => 'subject',
+    'value'         => 'Régularisation comptable de votre acquisition',
+    'template_id'   => $template['id'],
+    'variables'     => '["firstname", "lastname", "condo", "settlement", "date"]'
+]);
+
+TemplatePart::create([
+    'name'          => 'body',
+    'value'         => '<p>Veuillez trouver en annexe la régularisation comptable établie à la suite de votre acquisition.</p>',
+    'template_id'   => $template['id'],
+    'variables'     => '["firstname", "lastname", "condo", "settlement", "date"]'
+]);
+
+$template = Template::create([
         'code'          => 'ownership_transfer_paragraph_1',
         'description'   => "Dossier de mutation - paragraphe 1",
         'category_id'   => 5,

@@ -166,6 +166,7 @@ if($email_id === 0) {
 }
 
 Email::id($email_id)->update([
+        'condo_id'                  => $ownershipTransfer['condo_id']['id'],
         'mailbox_id'                => $managementProcess['mailbox_id'],
         'attachment_documents_ids'  => $attachment_documents_ids
     ]);

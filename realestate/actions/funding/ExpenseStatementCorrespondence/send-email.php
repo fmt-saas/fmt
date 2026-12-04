@@ -219,6 +219,7 @@ if(!$email_id) {
 }
 
 Email::id($email_id)->update([
+    'condo_id'                  => $expenseStatementCorrespondence['condo_id']['id'],
     'mailbox_id'                => $managementProcess['mailbox_id'],
     'attachment_documents_ids'  => [ $expenseStatementCorrespondence['document_id'] ]
 ]);

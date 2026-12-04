@@ -89,7 +89,7 @@ $subject = '';
 $body = '';
 
 $template = Template::search([
-        ['code', '=', 'general_meetings_minutes'],
+        ['code', '=', 'general_meetings_minutes_correspondence'],
         ['type', '=', 'email']
     ])
     ->read( ['id','parts_ids' => ['name', 'value']])
@@ -174,6 +174,7 @@ if(!$email_id) {
 }
 
 Email::id($email_id)->update([
+        'condo_id'                  => $assemblyMinutesCorrespondence['condo_id']['id'],
         'mailbox_id'                => $managementProcess['mailbox_id'],
         'attachment_documents_ids'  => [ $assemblyMinutesCorrespondence['document_id'] ]
     ]);

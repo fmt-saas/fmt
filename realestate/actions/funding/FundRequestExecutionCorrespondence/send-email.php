@@ -179,6 +179,7 @@ if(!$email_id) {
 }
 
 Email::id($email_id)->update([
+    'condo_id'                  => $fundRequestExecutionCorrespondence['condo_id']['id'],
     'mailbox_id'                => $managementProcess['mailbox_id'],
     'attachment_documents_ids'  => [ $fundRequestExecutionCorrespondence['document_id'] ]
 ]);

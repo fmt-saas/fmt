@@ -1,6 +1,11 @@
 {
     "name": "Email",
     "description": "Compose or review an email message with its metadata.",
+    "header": {
+        "actions": {
+            "ACTION.EDIT": false
+        }
+    },
     "actions": [
         {
             "id": "action.force_attachment_import_complete",
