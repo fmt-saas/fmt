@@ -945,7 +945,7 @@ class ConsumptionStatement extends \equal\orm\Model {
         $self->do('sync_description_translation', ['lang' => $lang]);
     }
 
-    protected static function doSyncDescriptionTranslation($self, $values) {
+    protected static function doSyncDescriptionTranslation($self, $values, $orm) {
         $lang = $values['lang'] ?? null;
 
         $self->read(['description', 'date_to']);
@@ -959,8 +959,10 @@ class ConsumptionStatement extends \equal\orm\Model {
                 $description .= date('Y-m-d', $consumptionStatement['date_to']);
             }
 
-            MiscOperation::search(['consumption_statement_id', '=', $id])
-                ->update(['description' => $description], $lang);
+            $misc_operations_ids = MiscOperation::search(['consumption_statement_id', '=', $id])->ids();
+            if(count($misc_operations_ids) > 0) {
+                $orm->write(MiscOperation::getType(), $misc_operations_ids, ['description' => $description], $lang);
+            }
         }
     }
 
