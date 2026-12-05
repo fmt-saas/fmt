@@ -155,7 +155,8 @@
                                                 "value": "body",
                                                 "width": "100%",
                                                 "widget": {
-                                                    "height": "650"
+                                                    "height": "650",
+                                                    "readonly": true
                                                 }
                                             }
                                         ]
