@@ -231,6 +231,20 @@ class Suppliership extends \equal\orm\Model {
                 }
                 */
             }
+
+            $assignmentAccount = Account::search([
+                    ['condo_id', '=', $suppliership['condo_id']],
+                    ['operation_assignment', '=', 'suppliers'],
+                    ['suppliership_id', '=', null]
+                ])
+                ->first();
+
+            if(!$assignmentAccount) {
+                trigger_error("APP::Could not find account candidate for condominium {$suppliership['condo_id']} for operation assignment `suppliers`", EQ_REPORT_ERROR);
+                $result[$id] = [
+                    'missing_accounting_account_id' => 'No matching accounting account template for suppliers.'
+                ];
+            }
         }
         return $result;
     }
