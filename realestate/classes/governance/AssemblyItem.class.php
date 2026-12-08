@@ -6,6 +6,8 @@
 */
 namespace realestate\governance;
 
+use documents\DocumentSubtype;
+use documents\DocumentType;
 use Exception;
 use realestate\ownership\Ownership;
 use realestate\property\Apportionment;
@@ -212,12 +214,33 @@ class AssemblyItem extends AssemblyItemTemplate {
                 'domain'            => [['condo_id', '=', 'object.condo_id'], ['condo_id', '<>', null]]
             ],
 
+            'attachment_document_subtype_id' => [
+                'type'              => 'computed',
+                'result_type'       => 'many2one',
+                'foreign_object'    => 'documents\DocumentSubtype',
+                'description'       => 'Document subtype assigned to attachments uploaded for the assembly item.',
+                'function'          => 'calcAttachmentDocumentSubtypeId',
+                'store'             => false
+            ],
+
+            'attachment_document_type_id' => [
+                'type'              => 'computed',
+                'result_type'       => 'many2one',
+                'foreign_object'    => 'documents\DocumentType',
+                'description'       => 'Document type assigned to attachments uploaded for the assembly item.',
+                'relation'          => ['attachment_document_subtype_id' => 'document_type_id'],
+                'store'             => false
+            ],
+
             'documents_ids' => [
                 'type'              => 'one2many',
                 'foreign_object'    => 'documents\Document',
                 'foreign_field'     => 'assembly_item_id',
                 'description'       => "One or more documents that relate to the point.",
-                'domain'            => [ ['condo_id', '=', 'object.condo_id'], ['assembly_id', '=', 'object.assembly_id'] ]
+                'domain'            => [
+                    ['condo_id', '=', 'object.condo_id'],
+                    ['assembly_id', '=', 'object.assembly_id']
+                ]
             ],
 
             'logs' => [
@@ -1173,6 +1196,27 @@ class AssemblyItem extends AssemblyItemTemplate {
         foreach($self as $id => $item) {
             $result[$id] = count($item['documents_ids']);
         }
+        return $result;
+    }
+
+    protected static function calcAttachmentDocumentSubtypeId($self) {
+        $result = [];
+        $document_subtype_id = null;
+
+        $documentType = DocumentType::search(['code', '=', 'general_assembly_document'])->first();
+        if($documentType) {
+            $documentSubtype = DocumentSubtype::search([
+                    ['document_type_id', '=', $documentType['id']],
+                    ['code', '=', 'appendix']
+                ])
+                ->first();
+            $document_subtype_id = $documentSubtype['id'] ?? null;
+        }
+
+        foreach($self as $id => $assemblyItem) {
+            $result[$id] = $document_subtype_id;
+        }
+
         return $result;
     }
 

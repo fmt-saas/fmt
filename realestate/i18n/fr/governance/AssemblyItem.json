@@ -168,6 +168,21 @@
             "description": "Documents liés au point.",
             "help": ""
         },
+        "attachment_document_type_id": {
+            "label": "Type des pièces jointes",
+            "description": "Type attribué aux pièces jointes importées pour le point d'assemblée.",
+            "help": ""
+        },
+        "attachment_document_subtype_id": {
+            "label": "Sous-type des pièces jointes",
+            "description": "Sous-type attribué aux pièces jointes importées pour le point d'assemblée.",
+            "help": ""
+        },
+        "attachment_document_visibility": {
+            "label": "Visibilité des pièces jointes",
+            "description": "Visibilité proposée pour les pièces jointes importées pour le point d'assemblée.",
+            "help": ""
+        },
         "logs": {
             "label": "Journal",
             "description": "Journal de calcul du résultat du vote.",

@@ -94,7 +94,10 @@
                     ["condo_id", "=", "object.condo_id"],
                     ["assembly_id", "=", "object.assembly_id"],
                     ["assembly_item_id", "=", "object.id"],
-                    ["parent_node_id", "=", "object.assembly_parent_node_id"]
+                    ["parent_node_id", "=", "object.assembly_parent_node_id"],
+                    ["document_type_id", "=", "object.attachment_document_type_id"],
+                    ["document_subtype_id", "=", "object.attachment_document_subtype_id"],
+                    ["document_visibility", "=", "object.attachment_document_visibility"]
                 ]
             }
         }
@@ -149,6 +152,24 @@
                                             {
                                                 "type": "field",
                                                 "value": "assembly_step",
+                                                "width": "50%",
+                                                "visible": false
+                                            },
+                                            {
+                                                "type": "field",
+                                                "value": "attachment_document_type_id",
+                                                "width": "50%",
+                                                "visible": false
+                                            },
+                                            {
+                                                "type": "field",
+                                                "value": "attachment_document_subtype_id",
+                                                "width": "50%",
+                                                "visible": false
+                                            },
+                                            {
+                                                "type": "field",
+                                                "value": "attachment_document_visibility",
                                                 "width": "50%",
                                                 "visible": false
                                             },

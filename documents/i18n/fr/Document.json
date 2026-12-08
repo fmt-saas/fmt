@@ -78,6 +78,16 @@
             "description": "Version JSON stockée du document.",
             "help": ""
         },
+        "document_type_id": {
+            "label": "Type de document",
+            "description": "Type associé au document.",
+            "help": ""
+        },
+        "document_subtype_id": {
+            "label": "Sous-type de document",
+            "description": "Sous-type associé au document.",
+            "help": ""
+        },
         "document_visibility": {
             "label": "Visibilité",
             "description": "Définit qui peut consulter le document.",
@@ -145,6 +155,10 @@
                     "label": "Analyse du document"
                 }
             }
+        },
+        "form.upload": {
+            "name": "Importer un document",
+            "description": "Importer un document et définir sa visibilité."
         },
         "list.default": {
             "name": "Documents",
