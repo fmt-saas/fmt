@@ -24,7 +24,8 @@ class Node extends Model {
             'name' => [
                 'type'              => 'string',
                 'required'          => true,
-                'description'       => 'Arbitrary name of the node.'
+                'description'       => 'Arbitrary name of the node.',
+                'onupdate'          => 'onupdateName'
             ],
 
 /*
@@ -172,6 +173,51 @@ class Node extends Model {
             ]
 
         ];
+    }
+
+    public static function getPolicies(): array {
+        return [
+            'document_name_syncable' => [
+                'description' => 'Allows synchronizing the name with the associated document.',
+                'function'    => 'policyDocumentNameSyncable'
+            ]
+        ];
+    }
+
+    public static function getActions() {
+        return [
+            'sync_document_name' => [
+                'description' => 'Synchronize the associated document name with the node name.',
+                'policies'    => ['document_name_syncable'],
+                'function'    => 'doSyncDocumentName'
+            ]
+        ];
+    }
+
+    protected static function policyDocumentNameSyncable($self) {
+        // Synchronization is optional for folders and unassigned document nodes.
+        return [];
+    }
+
+    protected static function doSyncDocumentName($self) {
+        $self->read(['name', 'document_id']);
+
+        foreach($self as $node) {
+            if(!$node['document_id']) {
+                continue;
+            }
+
+            $document = Document::id($node['document_id'])->read(['name'])->first();
+            if(!$document || $document['name'] === $node['name']) {
+                continue;
+            }
+
+            Document::id($node['document_id'])->update(['name' => $node['name']]);
+        }
+    }
+
+    protected static function onupdateName($self) {
+        $self->do('sync_document_name');
     }
 
     protected static function onupdateNodeVisibility($self) {
@@ -340,9 +386,9 @@ class Node extends Model {
 
     protected static function computeName($id) {
         $result = '';
-        $node = self::id($id)->read(['document_id' => ['name', 'created']])->first();
+        $node = self::id($id)->read(['document_id' => ['name']])->first();
         if($node && $node['document_id']) {
-            $result = date('Ymd', $node['document_id']['created']) . ' - ' . $node['document_id']['name'];
+            $result = $node['document_id']['name'];
         }
         return $result;
     }

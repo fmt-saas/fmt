@@ -551,6 +551,10 @@ class Document extends Model {
             'can_start_processing' => [
                 'description' => 'Verifies that the state of the processing allows drafting.',
                 'function'    => 'policyCanStartProcessing'
+            ],
+            'node_name_syncable' => [
+                'description' => 'Allows synchronizing the name with associated nodes.',
+                'function'    => 'policyNodeNameSyncable'
             ]
         ];
     }
@@ -564,7 +568,7 @@ class Document extends Model {
             ],
             'sync_node_name' => [
                 'description'   => 'Synchronize the associated node name with the document name.',
-                'policies'      => [],
+                'policies'      => ['node_name_syncable'],
                 'function'      => 'doSyncNodeName'
             ],
             'sync_consumption_statement_document' => [
@@ -589,6 +593,11 @@ class Document extends Model {
         return $result;
     }
 
+    protected static function policyNodeNameSyncable($self) {
+        // Synchronization is optional when no associated node exists.
+        return [];
+    }
+
     protected static function doStartProcessing($self, $auth) {
         $self->read(['condo_id', 'name', 'document_type_id', 'document_subtype_id']);
         $user = User::id($auth->userId())->read(['employee_id'])->first();
@@ -611,11 +620,13 @@ class Document extends Model {
         $self->read(['name']);
 
         foreach($self as $id => $document) {
-            $node = Node::search(['document_id', '=', $id])->first();
-            if(!$node) {
-                continue;
+            $nodes = Node::search(['document_id', '=', $id])->read(['name']);
+            foreach($nodes as $node_id => $node) {
+                if($node['name'] === $document['name']) {
+                    continue;
+                }
+                Node::id($node_id)->update(['name' => $document['name']]);
             }
-            Node::id($node['id'])->update(['name' => $document['name']]);
         }
     }
 
