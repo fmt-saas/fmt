@@ -63,6 +63,11 @@
             },
             {
                 "type": "field",
+                "value": "node_visibility",
+                "width": "20%"
+            },
+            {
+                "type": "field",
                 "label": "Items",
                 "value": "nodes_count",
                 "width": "10%",
