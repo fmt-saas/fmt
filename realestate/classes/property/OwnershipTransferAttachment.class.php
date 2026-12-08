@@ -59,6 +59,16 @@ class OwnershipTransferAttachment extends \equal\orm\Model {
                 'function'          => 'calcAttachmentTarget',
                 'store'             => true,
                 'instant'           => true
+            ],
+
+            'old_ownership_id' => [
+                'type'              => 'computed',
+                'result_type'       => 'many2one',
+                'description'       => "The condominium the property lot belongs to.",
+                'foreign_object'    => 'realestate\ownership\Ownership',
+                'relation'          => ['ownership_transfer_id' => 'old_ownership_id'],
+                'store'             => true,
+                'instant'           => true
             ]
 
         ];

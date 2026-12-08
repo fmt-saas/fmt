@@ -16,7 +16,12 @@ class OwnershipTransferAttachmentGeneralAssemblyMinutes extends OwnershipTransfe
                 'foreign_object'    => 'documents\Document',
                 'description'       => 'EDMS document attached to the ownership transfer.',
                 'domain'            => [
-                    [ ['condo_id', '=', 'object.condo_id'], ['document_type_code', '=', 'general_assembly_document'], ['document_subtype_code', '=', 'minutes'] ]
+                    [
+                        ['condo_id', '=', 'object.condo_id'],
+                        ['document_type_code', '=', 'general_assembly_document'],
+                        ['document_subtype_code', '=', 'minutes'],
+                        ['ownership_id', '=', null]
+                    ]
                 ]
             ],
 

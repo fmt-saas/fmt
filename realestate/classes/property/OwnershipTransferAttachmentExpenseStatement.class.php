@@ -16,7 +16,11 @@ class OwnershipTransferAttachmentExpenseStatement extends OwnershipTransferAttac
                 'foreign_object'    => 'documents\Document',
                 'description'       => 'EDMS document attached to the ownership transfer.',
                 'domain'            => [
-                    [ ['condo_id', '=', 'object.condo_id'], ['document_type_code', '=', 'expense_statement'] ]
+                    [
+                        ['condo_id', '=', 'object.condo_id'],
+                        ['document_type_code', '=', 'expense_statement'],
+                        ['ownership_id', '=', 'object.old_ownership_id']
+                    ]
                 ]
             ],
 

@@ -467,7 +467,10 @@ class OwnershipTransfer extends \equal\orm\Model {
                 'type'              => 'one2many',
                 'foreign_object'    => 'realestate\property\OwnershipTransferAttachment',
                 'foreign_field'     => 'ownership_transfer_id',
-                'domain'            => [['condo_id', '=', 'object.condo_id'], ['attachment_section', '=', 'all']],
+                'domain'            => [
+                    ['condo_id', '=', 'object.condo_id'],
+                    ['attachment_section', '=', 'all']
+                ],
                 'description'       => 'Selected documents as attachment.'
             ],
 
@@ -475,7 +478,10 @@ class OwnershipTransfer extends \equal\orm\Model {
                 'type'              => 'one2many',
                 'foreign_object'    => 'realestate\property\OwnershipTransferAttachmentExpenseStatement',
                 'foreign_field'     => 'ownership_transfer_id',
-                'domain'            => [['condo_id', '=', 'object.condo_id'], ['attachment_section', '=', 'expense_statement']],
+                'domain'            => [
+                    ['condo_id', '=', 'object.condo_id'],
+                    ['attachment_section', '=', 'expense_statement']
+                ],
                 'description'       => 'Selected documents as attachment.'
             ],
 
@@ -483,7 +489,10 @@ class OwnershipTransfer extends \equal\orm\Model {
                 'type'              => 'one2many',
                 'foreign_object'    => 'realestate\property\OwnershipTransferAttachmentBalanceSheet',
                 'foreign_field'     => 'ownership_transfer_id',
-                'domain'            => [['condo_id', '=', 'object.condo_id'], ['attachment_section', '=', 'balance_sheet']],
+                'domain'            => [
+                    ['condo_id', '=', 'object.condo_id'],
+                    ['attachment_section', '=', 'balance_sheet']
+                ],
                 'description'       => 'Selected documents as attachment.'
             ],
 
@@ -491,7 +500,10 @@ class OwnershipTransfer extends \equal\orm\Model {
                 'type'              => 'one2many',
                 'foreign_object'    => 'realestate\property\OwnershipTransferAttachmentGeneralAssemblyMinutes',
                 'foreign_field'     => 'ownership_transfer_id',
-                'domain'            => [['condo_id', '=', 'object.condo_id'], ['attachment_section', '=', 'general_assembly_minutes']],
+                'domain'            => [
+                    ['condo_id', '=', 'object.condo_id'],
+                    ['attachment_section', '=', 'general_assembly_minutes']
+                ],
                 'description'       => 'Selected documents as attachment.'
             ],
 
