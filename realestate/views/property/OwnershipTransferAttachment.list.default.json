@@ -29,7 +29,13 @@
             {
                 "type": "field",
                 "value": "attachment_section",
-                "width": "25%",
+                "width": "10%",
+                "visible": false
+            },
+            {
+                "type": "field",
+                "value": "old_ownership_id",
+                "width": "10%",
                 "visible": false
             },
             {
