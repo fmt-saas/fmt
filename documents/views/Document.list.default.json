@@ -82,6 +82,12 @@
             },
             {
                 "type": "field",
+                "value": "node_id",
+                "width": "10%",
+                "visible": false
+            },
+            {
+                "type": "field",
                 "value": "link",
                 "width": "33%",
                 "readonly": true,

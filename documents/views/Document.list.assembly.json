@@ -72,6 +72,12 @@
                     "icon": "visibility",
                     "link": "icon"
                 }
+            },
+            {
+                "type": "field",
+                "value": "node_id",
+                "width": "10%",
+                "visible": false
             }
         ]
     }
