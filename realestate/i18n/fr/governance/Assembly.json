@@ -94,7 +94,7 @@
             "help": "",
             "selection": {
                 "constitutive": "Constitutive",
-                "statutory": "Statutaire",
+                "statutory": "Ordinaire",
                 "extraordinary": "Extraordinaire"
             }
         },

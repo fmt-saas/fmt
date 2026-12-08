@@ -114,7 +114,6 @@
                                                 "width": "100%",
                                                 "widget": {
                                                     "header": {
-                                                        "layout": "inline",
                                                         "actions": false
                                                     },
                                                     "view": "list.default"

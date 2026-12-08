@@ -172,7 +172,8 @@ class Assembly extends \equal\orm\Model {
             'assembly_date' => [
                 'type'              => 'date',
                 'usage'             => 'date/plain',
-                'description'       => "Scheduled date of the assembly."
+                'description'       => 'Scheduled date of the assembly.',
+                'help'              => "The actual date at which the assembly is forecast or took place."
                 //  #memo - no default here : must be entered by hand
             ],
 
@@ -2720,7 +2721,8 @@ class Assembly extends \equal\orm\Model {
         $self->read([
                 'condo_id',
                 'minutes_document_id',
-                'parent_node_id'
+                'parent_node_id',
+                'assembly_date'
             ]);
 
         foreach($self as $id => $assembly) {
@@ -2740,7 +2742,7 @@ class Assembly extends \equal\orm\Model {
                 $documentSubtype = DocumentSubtype::search([['document_type_id', '=', $documentType['id'] ?? null], ['code', '=', 'minutes']])->first();
 
                 $document = Document::create([
-                        'name'                  => 'PV d\'Assemblée signé',
+                        'name'                  => date('Y-m-d', $assembly['assembly_date']) . ' PV AG signé',
                         'data'                  => $data,
                         'condo_id'              => $assembly['condo_id'],
                         'assembly_id'           => $id,
@@ -2767,7 +2769,7 @@ class Assembly extends \equal\orm\Model {
     protected static function doGenerateSignableMinutes($self) {
         $self
             ->update(['step' => 'minutes_confirmation'])
-            ->read(['condo_id', 'minutes_document_id']);
+            ->read(['condo_id', 'minutes_document_id', 'assembly_date']);
 
         foreach($self as $id => $assembly) {
 
@@ -2782,7 +2784,7 @@ class Assembly extends \equal\orm\Model {
 
                 // #memo - original documents remain "invisible" (not linked to a Node), only signed version should be accessible through EDMS fs tree
                 $document = Document::create([
-                        'name'                  => 'PV d\'Assemblée',
+                        'name'                  => date('Y-m-d', $assembly['assembly_date']) . ' PV AG',
                         'data'                  => $data,
                         'condo_id'              => $assembly['condo_id']
                     ])
