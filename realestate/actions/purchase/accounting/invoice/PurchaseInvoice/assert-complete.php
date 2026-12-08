@@ -286,6 +286,7 @@ if($purchaseInvoice['document_id']) {
     if($existingDocument) {
         $dispatch->dispatch('documents.import.duplicate_document', $class, $id, 'important', $script, ['id' => $id]);
         $dispatch->dispatch('documents.import.duplicate_document', 'documents\processing\DocumentProcess', $purchaseInvoice['document_process_id'], 'important');
+        // #memo - no removal ath this stage
         // PurchaseInvoice::id($id)->do('remove');
         throw new Exception("duplicate_document", EQ_ERROR_INVALID_PARAM);
     }
@@ -314,6 +315,7 @@ if($previousPurchaseInvoice) {
     ];
     // invoice is considered as a duplicate : this is a blocking error (cancel processing)
     $dispatch->dispatch('purchase.accounting.invoice.duplicate_invoice', $class, $id, 'important', $script, ['id' => $id], $links);
+    // #memo - no removal ath this stage
     // PurchaseInvoice::id($id)->do('remove');
     throw new Exception("duplicate_invoice", EQ_ERROR_INVALID_PARAM);
 }

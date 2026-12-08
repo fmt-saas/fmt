@@ -1143,6 +1143,60 @@ class DocumentProcess extends Model {
 
     protected static function doAttemptAutoDraft($self, $dispatch) {
         // #todo - check if completion.auto enabled
+        $self->read(['status', 'report_html', 'document_id' => ['id', 'hash_sha256']]);
+
+        $processable_ids = [];
+        foreach($self as $id => $documentProcess) {
+            $has_duplicate = false;
+
+            if($documentProcess['status'] !== 'created') {
+                $processable_ids[] = $id;
+                continue;
+            }
+
+            if($documentProcess['document_id'] && $documentProcess['document_id']['hash_sha256']) {
+                $existingDocuments = Document::search([
+                        ['id', '<>', $documentProcess['document_id']['id']],
+                        ['hash_sha256', '=', $documentProcess['document_id']['hash_sha256']]
+                    ])
+                    ->read(['document_process_id' => ['status']]);
+
+                foreach($existingDocuments as $existingDocument) {
+                    if(
+                        isset($existingDocument['document_process_id']['status'])
+                        && !in_array($existingDocument['document_process_id']['status'], ['cancelled', 'removed'], true)
+                    ) {
+                        $has_duplicate = true;
+                        break;
+                    }
+                }
+            }
+
+            if(!$has_duplicate) {
+                $dispatch->cancel('documents.import.duplicate_document', 'documents\processing\DocumentProcess', $id);
+                $processable_ids[] = $id;
+                continue;
+            }
+
+            $dispatch->dispatch('documents.import.duplicate_document', 'documents\processing\DocumentProcess', $id, 'important');
+
+            $report_html = $documentProcess['report_html'] ?? '';
+            if(strlen($report_html) > 0) {
+                $report_html .= '<br />';
+            }
+            $report_html .= '<b>Interruption</b><br />Process interrupted: duplicate document already imported.';
+
+            self::id($id)
+                ->update(['report_html' => $report_html])
+                ->do('remove', ['delete_document' => true]);
+        }
+
+        if(count($processable_ids) <= 0) {
+            return;
+        }
+
+        $self = self::ids($processable_ids);
+
         try {
             $self
                 ->do('perform_identification')
@@ -1203,20 +1257,18 @@ class DocumentProcess extends Model {
         }
     }
 
-    protected static function doRemove($self) {
+    protected static function doRemove($self, $values = []) {
         $self->read(['has_target_object', 'document_id']);
         foreach($self as $id => $documentProcess) {
             if($documentProcess['has_target_object']) {
                 continue;
             }
             self::id($id)->update(['status' => 'removed']);
-            // #memo - documents are not deleted (for traceability purpose)
-            /*
-            Document::id($documentProcess['document_id'])->delete();
-            self::id($id)
-                ->update(['document_id' => null])
-                ->delete();
-            */
+
+            if(($values['delete_document'] ?? false) && $documentProcess['document_id']) {
+                Document::id($documentProcess['document_id'])->delete(true);
+                self::id($id)->update(['document_id' => null]);
+            }
         }
     }
 
