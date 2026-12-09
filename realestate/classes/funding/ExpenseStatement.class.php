@@ -253,14 +253,8 @@ class ExpenseStatement extends \realestate\sale\accounting\invoice\SaleInvoice {
                             'is_valid',
                             'is_balanced',
                             'can_generate_statement',
-                            'can_generate_accounting_entries',
                             'can_create_fundings',
-                            'can_assign_invoice_number',
-                            'can_clear_accounting_entry_lines',
-                            'can_validate_accounting_entries',
-                            'can_close_fiscal_period',
-                            'can_generate_expense_statement_correspondences',
-                            'can_send_expense_statements'
+                            'can_close_fiscal_period'
                         ],
                         'onbefore'  => 'onbeforeInvoice',
                         'onafter'   => 'onafterInvoice',
@@ -298,7 +292,7 @@ class ExpenseStatement extends \realestate\sale\accounting\invoice\SaleInvoice {
             ],
             'generate_expense_statement_correspondences' => [
                 'description'   => 'Generate correspondences for each Ownership.',
-                'policies'      => ['can_generate_expense_statement_correspondences'],
+                'policies'      => [],
                 'function'      => 'doGenerateExpenseStatementCorrespondences'
             ],
             'generate_expense_statement_documents' => [
@@ -364,37 +358,13 @@ class ExpenseStatement extends \realestate\sale\accounting\invoice\SaleInvoice {
                 'description' => 'Verifies that the allocation of a fund request can still be updated.',
                 'function'    => 'policyCanGenerateStatement'
             ],
-            'can_generate_accounting_entries' => [
-                'description' => 'Verifies that accounting entries can be generated for the statement.',
-                'function'    => 'policyCanGenerateAccountingEntries'
-            ],
             'can_create_fundings' => [
                 'description' => 'Verifies that fundings can be generated for the statement.',
                 'function'    => 'policyCanGenerateFundings'
             ],
-            'can_assign_invoice_number' => [
-                'description' => 'Verifies that an invoice number can be assigned.',
-                'function'    => 'policyCanAssignInvoiceNumber'
-            ],
-            'can_clear_accounting_entry_lines' => [
-                'description' => 'Verifies that accounting entry lines can be cleared by the statement.',
-                'function'    => 'policyCanClearAccountingEntryLines'
-            ],
-            'can_validate_accounting_entries' => [
-                'description' => 'Verifies that generated accounting entries can be validated.',
-                'function'    => 'policyCanValidateAccountingEntries'
-            ],
             'can_close_fiscal_period' => [
                 'description' => 'Verifies that the related fiscal period can be closed.',
                 'function'    => 'policyCanCloseFiscalPeriod'
-            ],
-            'can_generate_expense_statement_correspondences' => [
-                'description' => 'Verifies that expense statement correspondences can be generated.',
-                'function'    => 'policyCanGenerateExpenseStatementCorrespondences'
-            ],
-            'can_send_expense_statements' => [
-                'description' => 'Verifies that expense statements can be sent.',
-                'function'    => 'policyCanSendExpenseStatements'
             ],
             'is_valid' => [
                 'description' => 'Verifies that the Expense Statement can be validated (is valid).',
@@ -713,10 +683,6 @@ class ExpenseStatement extends \realestate\sale\accounting\invoice\SaleInvoice {
         return $result;
     }
 
-    protected static function policyCanGenerateAccountingEntries($self): array {
-        return [];
-    }
-
     /**
      * Ensure every ownership involved in the statement has the required working-fund account.
      */
@@ -751,39 +717,30 @@ class ExpenseStatement extends \realestate\sale\accounting\invoice\SaleInvoice {
         return $result;
     }
 
-    protected static function policyCanAssignInvoiceNumber($self): array {
-        return [];
-    }
-
-    protected static function policyCanClearAccountingEntryLines($self): array {
-        return [];
-    }
-
-    protected static function policyCanValidateAccountingEntries($self): array {
-        return [];
-    }
-
     protected static function policyCanCloseFiscalPeriod($self): array {
         $result = [];
-        $self->read(['fiscal_year_id' => ['status']]);
+        $self->read([
+            'fiscal_period_id' => ['status'],
+            'fiscal_year_id'   => ['status']
+        ]);
 
         foreach($self as $id => $expenseStatement) {
+            $errors = [];
+
+            if(!in_array($expenseStatement['fiscal_period_id']['status'] ?? null, ['open', 'preclosed'], true)) {
+                $errors['invalid_fiscal_period_status'] = 'Fiscal period must be open or preclosed to integrate an expense statement.';
+            }
+
             if(!in_array($expenseStatement['fiscal_year_id']['status'] ?? null, ['open', 'preclosed'], true)) {
-                $result[$id] = [
-                    'invalid_fiscal_year_status' => 'Fiscal year must be open or preclosed to integrate an expense statement.'
-                ];
+                $errors['invalid_fiscal_year_status'] = 'Fiscal year must be open or preclosed to integrate an expense statement.';
+            }
+
+            if(count($errors) > 0) {
+                $result[$id] = $errors;
             }
         }
 
         return $result;
-    }
-
-    protected static function policyCanGenerateExpenseStatementCorrespondences($self): array {
-        return [];
-    }
-
-    protected static function policyCanSendExpenseStatements($self): array {
-        return [];
     }
 
     protected static function onupdateCondoId($self) {

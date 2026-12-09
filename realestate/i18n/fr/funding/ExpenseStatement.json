@@ -204,6 +204,7 @@
     },
     "error": {
         "errors": {
+            "invalid_fiscal_period_status": "La période comptable doit être ouverte ou préclôturée pour intégrer un décompte de charges.",
             "invalid_fiscal_year_status": "L'exercice comptable doit être ouvert ou préclôturé pour intégrer un décompte de charges."
         }
     }
