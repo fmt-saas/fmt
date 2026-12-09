@@ -939,25 +939,31 @@ class FiscalYear extends Model {
 
         foreach($self as $id => $fiscalYear) {
 
-            $nextFiscalYear = self::search([
-                    ['id', '<>', $id],
-                    ['date_from', '>', $fiscalYear['date_to']],
-                    ['condo_id', '=', $fiscalYear['condo_id']]
-                ],
-                ['limit' => 1, 'sort'  => ['date_from' => 'asc']]);
+            $nextFiscalYears = self::search([
+                        ['id', '<>', $id],
+                        ['date_from', '>', $fiscalYear['date_to']],
+                        ['condo_id', '=', $fiscalYear['condo_id']]
+                    ],
+                    ['limit' => 1, 'sort'  => ['date_from' => 'asc']]
+                )
+                ->read(['status']);
 
-            if(!$nextFiscalYear->first()) {
+            $nextFiscalYear = $nextFiscalYears->first();
+
+            if(!$nextFiscalYear) {
                 $result[$id] = [
                     'missing_next_fiscal_year' => 'Next fiscal year must exist.'
                 ];
                 continue;
             }
 
-            if(!empty(self::policyCanPreopen($nextFiscalYear))) {
-                $result[$id] = [
-                    'invalid_next_fiscal_year' => 'Next fiscal year cannot be pre opened.'
-                ];
-                continue;
+            if($nextFiscalYear['status'] !== 'preopen') {
+                if(!empty(self::policyCanPreopen($nextFiscalYears))) {
+                    $result[$id] = [
+                        'invalid_next_fiscal_year' => 'Next fiscal year cannot be pre opened.'
+                    ];
+                    continue;
+                }
             }
 
             // status of fiscal year must be 'preopen'
@@ -1475,17 +1481,21 @@ class FiscalYear extends Model {
 
             // retrieve next fiscal year (take the year that immediately succeeds the current one, whatever its status)
             $nextFiscalYear = self::search([
-                    ['condo_id', '=', $fiscalYear['condo_id']],
-                    ['date_from', '>', $fiscalYear['date_to']]
-                ],
-                ['sort' => ['date_from' => 'asc']])
+                        ['condo_id', '=', $fiscalYear['condo_id']],
+                        ['date_from', '>', $fiscalYear['date_to']]
+                    ],
+                    ['sort' => ['date_from' => 'asc']]
+                )
+                ->read(['status'])
                 ->first();
 
             if(!$nextFiscalYear) {
                 throw new \Exception('missing_mandatory_next_fiscal_year', EQ_ERROR_UNKNOWN);
             }
 
-            self::id($nextFiscalYear['id'])->transition('preopen')->first();
+            if($nextFiscalYear['status'] !== 'preopen') {
+                self::id($nextFiscalYear['id'])->transition('preopen');
+            }
 
 
             // 3 - finalize periods order
@@ -1720,14 +1730,15 @@ class FiscalYear extends Model {
                     self::id($nextFiscalYear['id'])->transition('open');
                 }
 
-                // generate immutable annual documents
-                self::id($id)->do('generate_closing_documents');
             }
             catch(\Exception $e) {
                 trigger_error("APP::unexpected inconsistency with next fiscal years" . $e->getMessage(), EQ_REPORT_ERROR);
             }
 
-            self::id($id)->update(['name' => null]);
+            // generate immutable annual documents
+            self::id($id)
+                ->do('generate_closing_documents')
+                ->update(['name' => null]);
         }
     }
 
