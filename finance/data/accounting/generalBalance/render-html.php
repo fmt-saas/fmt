@@ -182,6 +182,9 @@ $organisation = Organisation::id(1)
     ])
     ->first();
 
+$suppliers_only = filter_var($params['params']['suppliers_only'] ?? false, FILTER_VALIDATE_BOOLEAN);
+$ownerships_only = filter_var($params['params']['ownerships_only'] ?? false, FILTER_VALIDATE_BOOLEAN);
+
 $data = eQual::run('get', 'finance_accounting_generalBalance_collect', [
         'domain'            => $params['domain'] ?? [],
         'date_from'         => ($params['params']['date_from'] ?? null) ? strtotime($params['params']['date_from']) : null,
@@ -190,8 +193,8 @@ $data = eQual::run('get', 'finance_accounting_generalBalance_collect', [
         'journal_id'        => $params['params']['journal_id'] ?? null,
         'fiscal_year_id'    => $params['params']['fiscal_year_id'] ?? null,
         'account_id'        => $params['params']['account_id'] ?? null,
-        'suppliers_only'    => $params['params']['suppliers_only'] ?? null,
-        'ownerships_only'   => $params['params']['ownerships_only'] ?? null
+        'suppliers_only'    => $suppliers_only,
+        'ownerships_only'   => $ownerships_only
     ]);
 
 
@@ -326,16 +329,16 @@ foreach($template['parts_ids'] as $part_id => $part) {
 
         $filter_label = '';
 
-        if($params['params']['suppliers_only'] === true || $params['params']['suppliers_only'] === 'true') {
+        if($suppliers_only) {
             $filter_label = 'fournisseurs';
         }
-        elseif($params['params']['ownerships_only'] === true || $params['params']['ownerships_only'] === 'true') {
+        elseif($ownerships_only) {
             $filter_label = 'copropriétaires';
         }
 
         $map_values = [
             'date_to' => $getFormattedDate($date_to),
-            'filter'  => strlen($filter_label) ?  " ($filter_label)"     : ''
+            'filter'  => strlen($filter_label) ?  " ($filter_label)" : ''
         ];
 
         // Replace {var} items with corresponding values, set in $map_values
