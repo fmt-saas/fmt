@@ -73,6 +73,10 @@ if(!$expenseStatement) {
     throw new Exception('unknown_expense_statement', EQ_ERROR_UNKNOWN_OBJECT);
 }
 
+if($expenseStatement['statement_owners_ids']->count() === 0) {
+    throw new Exception('no_matching_owner_statements', EQ_ERROR_UNKNOWN_OBJECT);
+}
+
 $fiscalPeriod = FiscalPeriod::id($expenseStatement['fiscal_period_id'])
     ->read([
         'date_from',
@@ -178,18 +182,20 @@ try {
         }
     }
 
-    $escaped_files = array_map('escapeshellarg', $temp_files);
-    $escaped_output = escapeshellarg($output_file);
-    $cmd = 'qpdf --empty --pages ' . implode(' ', $escaped_files) . ' -- ' . $escaped_output . ' 2>&1';
+    if(count($temp_files) > 0) {
+        $escaped_files = array_map('escapeshellarg', $temp_files);
+        $escaped_output = escapeshellarg($output_file);
+        $cmd = 'qpdf --empty --pages ' . implode(' ', $escaped_files) . ' -- ' . $escaped_output . ' 2>&1';
 
-    exec($cmd, $output_lines, $result_code);
+        exec($cmd, $output_lines, $result_code);
 
-    if ($result_code !== 0 || !file_exists($output_file)) {
-        trigger_error("APP::qpdf merge failed:\n" . implode("\n", $output_lines), EQ_REPORT_ERROR);
-        throw new Exception('pdf_merge_failed', EQ_ERROR_UNKNOWN);
+        if ($result_code !== 0 || !file_exists($output_file)) {
+            trigger_error("APP::qpdf merge failed:\n" . implode("\n", $output_lines), EQ_REPORT_ERROR);
+            throw new Exception('pdf_merge_failed', EQ_ERROR_UNKNOWN);
+        }
+
+        $output = file_get_contents($output_file);
     }
-
-    $output = file_get_contents($output_file);
 }
 catch(Exception $e) {
     trigger_error('APP::Error while rendering template: ' . $e->getMessage(), EQ_REPORT_ERROR);
