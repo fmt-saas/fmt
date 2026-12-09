@@ -764,7 +764,18 @@ class ExpenseStatement extends \realestate\sale\accounting\invoice\SaleInvoice {
     }
 
     protected static function policyCanCloseFiscalPeriod($self): array {
-        return [];
+        $result = [];
+        $self->read(['fiscal_year_id' => ['status']]);
+
+        foreach($self as $id => $expenseStatement) {
+            if(!in_array($expenseStatement['fiscal_year_id']['status'] ?? null, ['open', 'preclosed'], true)) {
+                $result[$id] = [
+                    'invalid_fiscal_year_status' => 'Fiscal year must be open or preclosed to integrate an expense statement.'
+                ];
+            }
+        }
+
+        return $result;
     }
 
     protected static function policyCanGenerateExpenseStatementCorrespondences($self): array {

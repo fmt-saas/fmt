@@ -201,5 +201,10 @@
             "name": "Décomptes de charges",
             "description": "Liste des relevés avec période, statut et montants clés."
         }
+    },
+    "error": {
+        "errors": {
+            "invalid_fiscal_year_status": "L'exercice comptable doit être ouvert ou préclôturé pour intégrer un décompte de charges."
+        }
     }
 }
