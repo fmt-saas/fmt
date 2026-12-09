@@ -622,6 +622,7 @@ if($dataImport['import_type'] == 'condominium_import') {
         }
     }
 
+    $active_ownerships_by_lot = [];
     foreach($data['Ownerships_history'] as $index => $ownership_history) {
         if(!isset($ownership_history['lot_code'])) {
             ++$result['errors'];
@@ -643,7 +644,18 @@ if($dataImport['import_type'] == 'condominium_import') {
             ++$result['errors'];
             $result['logs'][] = "ERR - missing `date_from` in Ownerships_history sheet at row " . ($index + 2);
         }
+        if(isset($ownership_history['lot_code'], $ownership_history['ownership_code']) && !isset($ownership_history['date_to'])) {
+            $active_ownerships_by_lot[$ownership_history['lot_code']][$ownership_history['ownership_code']][] = $index + 2;
+        }
 
+    }
+
+    foreach($active_ownerships_by_lot as $lot_code => $ownerships) {
+        if(count($ownerships) > 1) {
+            ++$result['errors'];
+            $rows = implode(', ', array_merge(...array_values($ownerships)));
+            $result['logs'][] = "ERR - multiple active ownerships for `lot_code` '$lot_code' in Ownerships_history sheet at rows: $rows";
+        }
     }
 
     foreach($data['Apport_keys'] as $index => $apportionment_key) {
