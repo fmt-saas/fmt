@@ -28,12 +28,14 @@
                                                 "type": "field",
                                                 "label": "nature",
                                                 "value": "nature_id",
-                                                "width": "50%"
+                                                "width": "50%",
+                                                "readonly": true
                                             },
                                             {
                                                 "type": "field",
                                                 "value": "is_primary",
-                                                "width": "50%"
+                                                "width": "50%",
+                                                "readonly": true
                                             },
                                             {
                                                 "type": "field",
@@ -78,7 +80,8 @@
                                                 "type": "field",
                                                 "label": "Current owner",
                                                 "value": "active_ownership_id",
-                                                "width": "50%"
+                                                "width": "50%",
+                                                "readonly": true
                                             },
                                             {
                                                 "type": "field",
