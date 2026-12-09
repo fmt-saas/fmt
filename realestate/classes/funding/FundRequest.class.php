@@ -348,20 +348,28 @@ class FundRequest extends \equal\orm\Model {
         return $result;
     }
 
-    protected static function policyCanGenerateAllocation($self): array {
+    protected static function policyCanGenerateAllocation($self, $dispatch): array {
         $result = [];
         $self->read(['status', 'fiscal_year_id' => ['status']]);
 
         foreach($self as $id => $fundRequest) {
+            $dispatch->cancel('realestate.funding.fund_request.invalid_fiscal_year_status', static::class, $id);
+
             if($fundRequest['status'] === 'cancelled') {
                 $result[$id] = [
                     'invalid_status' => 'Cancelled fund requests cannot be updated.'
                 ];
                 continue;
             }
-            if(!in_array($fundRequest['fiscal_year_id']['status'], ['open', 'preopen'])) {
+            if(!in_array($fundRequest['fiscal_year_id']['status'], ['open', 'preopen', 'preclosed'])) {
+                $dispatch->dispatch(
+                    'realestate.funding.fund_request.invalid_fiscal_year_status',
+                    static::class,
+                    $id,
+                    'important'
+                );
                 $result[$id] = [
-                    'invalid_status' => 'Fiscal year must be open or pre-open.'
+                    'invalid_status' => 'Fiscal year must be open, pre-open or preclosed.'
                 ];
                 continue;
             }
