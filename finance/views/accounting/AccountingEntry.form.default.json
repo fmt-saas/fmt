@@ -35,6 +35,21 @@
                 "ids": []
             },
             "confirm": true
+        },
+        {
+            "id": "action.remove",
+            "label": "Remove",
+            "icon": "delete",
+            "description": "Remove the accounting entry. This action cannot be undone.",
+            "controller": "core_model_do",
+            "visible": ["admins", "in", "user.groups"],
+            "params": {
+                "entity": "finance\\accounting\\AccountingEntry",
+                "action": "remove",
+                "success_status": 205,
+                "ids": []
+            },
+            "confirm": true
         }
     ],
     "layout": {

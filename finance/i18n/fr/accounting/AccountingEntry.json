@@ -47,6 +47,10 @@
                 "action.cancel": {
                     "label": "Annuler",
                     "description": ""
+                },
+                "action.remove": {
+                    "label": "Supprimer",
+                    "description": "Supprimer l'écriture comptable. Cette action est irréversible."
                 }
             }
         },
@@ -61,7 +65,10 @@
             "invalid_status_for_entry_renumbering": "Seules les écritures comptables validées ou contrepassées peuvent être renumérotées.",
             "temporary_entry_cannot_be_renumbered": "Les écritures comptables temporaires ne peuvent pas être renumérotées.",
             "missing_entry_numbering_configuration": "La configuration de numérotation de l'écriture comptable est incomplète.",
-            "fiscal_period_not_open": "Les écritures comptables ne peuvent être renumérotées que pour une période comptable ouverte."
+            "fiscal_period_not_open": "Les écritures comptables ne peuvent être renumérotées que pour une période comptable ouverte.",
+            "administrator_only": "Seuls les administrateurs peuvent supprimer des écritures comptables.",
+            "validated_entry_cannot_be_removed": "Une écriture comptable validée ne peut pas être supprimée.",
+            "planned_entry_cannot_be_removed": "Une écriture comptable planifiée ne peut pas être supprimée."
         }
     }
 }

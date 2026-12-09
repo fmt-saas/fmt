@@ -322,8 +322,18 @@ class AccountingEntry extends Model {
                 'description'   => 'Assign a new entry number using the current fiscal period sequence.',
                 'policies'      => ['can_reassign_entry_number'],
                 'function'      => 'doReassignEntryNumber'
+            ],
+            'remove' => [
+                'description'   => 'Remove the accounting entry.',
+                'help'          => 'This action is restricted to administrators and cannot be undone.',
+                'policies'      => ['can_remove'],
+                'function'      => 'doRemove'
             ]
         ];
+    }
+
+    protected static function doRemove($self) {
+        $self->delete(true);
     }
 
     protected static function doRefreshFiscalAssignment($self, $orm) {
@@ -727,6 +737,10 @@ class AccountingEntry extends Model {
                 'description' => 'Verifies that an accounting entry can be cancelled (validated and not already cancelled).',
                 'function'    => 'policyCanCancel'
             ],
+            'can_remove' => [
+                'description' => 'Verifies that the user is an administrator and that the accounting entry can be removed.',
+                'function'    => 'policyCanRemove'
+            ],
             'can_refresh_entry_reference' => [
                 'description' => 'Verifies that an accounting entry reference can be refreshed.',
                 'function'    => 'policyCanRefreshEntryReference'
@@ -736,6 +750,22 @@ class AccountingEntry extends Model {
                 'function'    => 'policyCanReassignEntryNumber'
             ]
         ];
+    }
+
+    protected static function policyCanRemove($self, $auth, $access): array {
+        $result = [];
+
+        $self->read(['status', 'is_temp']);
+        foreach($self as $id => $accountingEntry) {
+            if($accountingEntry['status'] === 'validated' && !$accountingEntry['is_temp']) {
+                $result[$id]['validated_entry_cannot_be_removed'] = 'Non-draft accounting entries cannot be deleted.';
+            }
+            if($accountingEntry['status'] === 'planned') {
+                $result[$id]['planned_entry_cannot_be_removed'] = 'Planned accounting entries cannot be deleted.';
+            }
+        }
+
+        return $result;
     }
 
     protected static function policyCanRefreshEntryReference($self): array {
@@ -1328,7 +1358,7 @@ class AccountingEntry extends Model {
     }
 
     public static function candelete($self) {
-        $self->read(['status', 'is_temp', 'sale_invoice_id', 'purchase_invoice_id']);
+        $self->read(['status', 'is_temp']);
         foreach($self as $entry) {
             // unless temporary, a validated entry cannot be removed
             if($entry['status'] === 'validated' && !$entry['is_temp']) {
