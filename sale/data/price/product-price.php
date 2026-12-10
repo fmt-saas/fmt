@@ -63,7 +63,8 @@ if(!$product) {
 $price_list_id = eQual::run('get', 'sale_price_active-price-list', [
     'condo_id'      => $params['condo_id'],
     'date'          => $params['date'],
-    'allow_pending' => $params['allow_pending']
+    'allow_pending' => $params['allow_pending'],
+    'allow_global'  => $params['allow_global']
 ]);
 
 if(!$price_list_id) {
@@ -71,31 +72,29 @@ if(!$price_list_id) {
 }
 
 $price = Price::search([
-    ['price_list_id', '=', $price_list_id],
-    ['product_id', '=', $product['id']]
-])
+        ['price_list_id', '=', $price_list_id],
+        ['product_id', '=', $product['id']]
+    ])
     ->first();
 
 if(!$price && $params['allow_global']) {
-    trigger_error("APP::unable to find the price of product {$product['sku']} for condominium list $price_list_id.", EQ_REPORT_WARNING);
-
     $price_list_id = eQual::run('get', 'sale_price_active-price-list', [
         'date'          => $params['date'],
         'allow_pending' => $params['allow_pending']
     ]);
 
     if(!$price_list_id) {
-        throw new Exception("price_list_not_found", EQ_ERROR_UNKNOWN_OBJECT);
+        trigger_error("APP::unable to find a price match for product {$product['sku']} for price list $price_list_id.", EQ_REPORT_WARNING);
     }
 
     $price = Price::search([
-        ['price_list_id', '=', $price_list_id],
-        ['product_id', '=', $product['id']]
-    ])
+            ['price_list_id', '=', $price_list_id],
+            ['product_id', '=', $product['id']]
+        ])
         ->first();
 }
 
-$result = $price['id'] ?? null;
+$result = $price['id'] ?? 0;
 
 $context
     ->httpResponse()

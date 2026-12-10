@@ -44,49 +44,41 @@ use sale\price\PriceList;
  */
 ['context' => $context] = $providers;
 
-$base_domain = [
-    ['date_from', '<=', $params['date']],
-    ['date_to', '>=', $params['date']]
-];
-if(isset($params['condo_id'])) {
-    $base_domain[] = ['condo_id', '=', $params['condo_id']];
-}
-
 $price_list = PriceList::search([
-    ['condo_id', '=', $params['condo_id']],
-    ['date_from', '<=', $params['date']],
-    ['date_to', '>=', $params['date']],
-    ['status', '=', 'published']
-])
+        ['condo_id', '=', $params['condo_id'] ?? null],
+        ['date_from', '<=', $params['date']],
+        ['date_to', '>=', $params['date']],
+        ['status', '=', 'published']
+    ])
     ->first();
 
 if(!$price_list && $params['allow_pending']) {
-    $price_list = PriceList::search([
-        ['condo_id', '=', $params['condo_id']],
-        ['date_from', '<=', $params['date']],
-        ['date_to', '>=', $params['date']],
-        ['status', '=', 'pending']
-    ])
+        $price_list = PriceList::search([
+            ['condo_id', '=', $params['condo_id'] ?? null],
+            ['date_from', '<=', $params['date']],
+            ['date_to', '>=', $params['date']],
+            ['status', '=', 'pending']
+        ])
         ->first();
 }
 
 if(!$price_list && $params['allow_global']) {
     $price_list = PriceList::search([
-        ['condo_id', '=', null],
-        ['date_from', '<=', $params['date']],
-        ['date_to', '>=', $params['date']],
-        ['status', '=', 'published']
-    ])
+            ['condo_id', '=', null],
+            ['date_from', '<=', $params['date']],
+            ['date_to', '>=', $params['date']],
+            ['status', '=', 'published']
+        ])
         ->first();
 }
 
 if(!$price_list && $params['allow_global'] && $params['allow_pending']) {
     $price_list = PriceList::search([
-        ['condo_id', '=', null],
-        ['date_from', '<=', $params['date']],
-        ['date_to', '>=', $params['date']],
-        ['status', '=', 'pending']
-    ])
+            ['condo_id', '=', null],
+            ['date_from', '<=', $params['date']],
+            ['date_to', '>=', $params['date']],
+            ['status', '=', 'pending']
+        ])
         ->first();
 }
 
