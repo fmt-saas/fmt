@@ -1,8 +1,12 @@
 {
     "name": "Condominium",
     "description": "This view is intended for displaying the list of properties.",
+    "controller": "realestate_property_Condominium_collect",
     "header": {
         "actions": false,
+        "advanced_search": {
+            "open": true
+        },
         "selection": {
             "actions": [
                 {

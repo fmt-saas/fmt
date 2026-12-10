@@ -1,0 +1,27 @@
+{
+    "name": "Copropriété",
+    "plural": "Copropriétés",
+    "description": "Recherche avancée sur les copropriétés.",
+    "model": {
+        "name": {
+            "label": "Nom",
+            "description": "Nom complet ou partiel de la copropriété.",
+            "help": ""
+        },
+        "address": {
+            "label": "Adresse",
+            "description": "Rue, code postal ou ville de la copropriété.",
+            "help": "La recherche accepte une saisie partielle."
+        },
+        "bank_account_iban": {
+            "label": "Compte bancaire",
+            "description": "IBAN complet ou partiel d'un compte bancaire de la copropriété.",
+            "help": "Les espaces et signes de ponctuation sont ignorés."
+        },
+        "registration_number": {
+            "label": "Numéro d'entreprise",
+            "description": "Numéro d'entreprise complet ou partiel de la copropriété.",
+            "help": "Les espaces et signes de ponctuation sont ignorés."
+        }
+    }
+}

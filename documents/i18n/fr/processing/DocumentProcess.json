@@ -154,10 +154,6 @@
                     "label": "Tenter l'auto-appairage",
                     "description": "Tenter d'identifier le syndicat et le fournisseur."
                 },
-                "action.assign_manual": {
-                    "label": "Assigner manuellement",
-                    "description": "Rechercher et assigner manuellement un objet cible."
-                },
                 "action.perform_drafting": {
                     "label": "Préparer la cible",
                     "description": "Tenter d'extraire les données de la pièce jointe."

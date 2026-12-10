@@ -446,6 +446,10 @@
         "list.default": {
             "name": "Liste des copropriétés",
             "description": "Vue synthétique des copropriétés."
+        },
+        "collect.search.default": {
+            "name": "Recherche de copropriétés",
+            "description": "Filtres avancés par nom, adresse, compte bancaire ou numéro d'entreprise."
         }
     }
 }

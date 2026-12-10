@@ -134,19 +134,6 @@
             }
         },
         {
-            "id": "action.assign_manual",
-            "label": "Assign manually",
-            "description": "Search for and manually assign a target object.",
-            "controller": "documents_processing_DocumentProcess_assign-manual",
-            "params": {
-                "id": "object.id"
-            },
-            "visible": [
-                ["status", "in", ["created", "assigned"]],
-                ["condo_id", "=", null]
-            ]
-        },
-        {
             "id": "action.perform_drafting",
             "label": "Draft target",
             "description": "Attempt to extract data from the Attachment.",
