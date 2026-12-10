@@ -1,0 +1,68 @@
+{
+    "name": "Assignation manuelle",
+    "plural": "Assignations manuelles",
+    "description": "Recherche et assigne manuellement un objet cible à un processus documentaire.",
+    "model": {
+        "id": {
+            "label": "Processus documentaire",
+            "description": "Processus documentaire à assigner manuellement.",
+            "help": ""
+        },
+        "search_target": {
+            "label": "Cible de recherche",
+            "description": "Type d'objet à rechercher et à assigner.",
+            "help": "",
+            "selection": {
+                "condo": "Copropriété"
+            }
+        },
+        "condo_search_mode": {
+            "label": "Mode de recherche",
+            "description": "Champ utilisé pour rechercher la copropriété.",
+            "help": "",
+            "selection": {
+                "name": "Nom",
+                "address": "Adresse",
+                "code": "Code",
+                "registration_number": "Numéro d'entreprise"
+            }
+        },
+        "condo_search_clue": {
+            "label": "Indice de recherche",
+            "description": "Valeur utilisée pour filtrer les copropriétés proposées.",
+            "help": "Les caractères génériques SQL peuvent être utilisés."
+        },
+        "condo_search_name_condo_id": {
+            "label": "Copropriété",
+            "description": "Copropriété correspondant au nom renseigné.",
+            "help": ""
+        },
+        "condo_search_address_condo_id": {
+            "label": "Copropriété",
+            "description": "Copropriété correspondant à la rue, la ville ou au code postal renseigné.",
+            "help": ""
+        },
+        "condo_search_code_condo_id": {
+            "label": "Copropriété",
+            "description": "Copropriété correspondant au code renseigné.",
+            "help": ""
+        },
+        "condo_search_registration_number_condo_id": {
+            "label": "Copropriété",
+            "description": "Copropriété correspondant au numéro d'entreprise renseigné.",
+            "help": ""
+        }
+    },
+    "error": {
+        "errors": {
+            "unknown_document_process": "Le processus documentaire est introuvable.",
+            "manual_assignment_not_allowed": "L'assignation manuelle n'est pas autorisée dans le statut actuel.",
+            "condominium_already_assigned": "Une copropriété est déjà assignée à ce processus documentaire.",
+            "invalid_manual_assignment_target": "La cible d'assignation manuelle n'est pas prise en charge.",
+            "invalid_condominium_search_mode": "Le mode de recherche de copropriété n'est pas valide.",
+            "missing_condominium_selection": "Une copropriété doit être sélectionnée.",
+            "missing_condominium_search_clue": "Un indice de recherche doit être renseigné.",
+            "invalid_condominium_selection": "La copropriété sélectionnée ne correspond pas à l'indice de recherche."
+        }
+    }
+}
