@@ -111,18 +111,21 @@ if(count($params['domain'])) {
 // if the employee has the role `document_dispatch_officer`, assume they are assigned to all documents with status `created` and not yet `assigned`
 if($employee_id) {
     $documentProcesses = DocumentProcess::search([
-            ['assigned_employee_id', '=', $employee_id],
             ['status', 'in', ['created', 'assigned']],
             ['has_target_object', '=', false]
         ])
-        ->read(['id', 'created']);
+        ->read(['id', 'created', 'assigned_employee_id']);
 
     if($documentProcesses->count() > 0) {
         $count = 0;
+        $count_my = 0;
         $alerts = 0;
         $date_last = 0;
         foreach($documentProcesses as $documentProcess) {
             ++$count;
+            if($documentProcess['assigned_employee_id'] == $employee_id) {
+                ++$count_my;
+            }
             if($documentProcess['created'] > $date_last) {
                 $date_last = $documentProcess['created'];
             }
@@ -136,7 +139,7 @@ if($employee_id) {
         foreach(['document_all', 'document_my'] as $document_type_code) {
             $result[] = [
                 'document_type_code'    => $document_type_code,
-                'count'                 => $count,
+                'count'                 => ($document_type_code === 'document_all') ? $count : $count_my,
                 'count_alerts'          => $alerts,
                 'date_last'             => date('c', $date_last)
             ];
