@@ -17,8 +17,8 @@
             "label": "Type de document",
             "description": "Code identifiant le type de document (facture, relevé bancaire, etc.).",
             "selection": {
-                "document_all": "Documents à traiter",
-                "document_my": "Documents à traiter",
+                "document_all": "Tous les documents à traiter",
+                "document_my": "Mes documents à traiter",
                 "supplier_invoice": "Factures d'achat",
                 "bank_statement": "Extraits bancaires",
                 "expense_statement": "Décomptes de charges",

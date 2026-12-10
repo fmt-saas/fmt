@@ -17,8 +17,8 @@
             "label": "Document type",
             "description": "Code identifying the document type (invoice, bank statement, etc.).",
             "selection": {
-                "document_all": "Documents to process",
-                "document_my": "Documents to process",
+                "document_all": "All documents to process",
+                "document_my": "My documents to process",
                 "supplier_invoice": "Supplier invoices",
                 "bank_statement": "Bank statements",
                 "expense_statement": "Expense statements",
