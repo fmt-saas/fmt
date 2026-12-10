@@ -17,7 +17,8 @@
             "label": "Document type",
             "description": "Code identifying the document type (invoice, bank statement, etc.).",
             "selection": {
-                "document": "Documents to process",
+                "document_all": "Documents to process",
+                "document_my": "Documents to process",
                 "supplier_invoice": "Supplier invoices",
                 "bank_statement": "Bank statements",
                 "expense_statement": "Expense statements",
@@ -43,7 +44,11 @@
             "name": "Document processing",
             "description": "List of current processing tasks by document type.",
             "routes": {
-                "route.document_process": {
+                "route.document_process.all": {
+                    "label": "Documents",
+                    "description": ""
+                },
+                "route.document_process.my": {
                     "label": "Documents",
                     "description": ""
                 },

@@ -17,7 +17,8 @@
             "label": "Type de document",
             "description": "Code identifiant le type de document (facture, relevé bancaire, etc.).",
             "selection": {
-                "document": "Documents à traiter",
+                "document_all": "Documents à traiter",
+                "document_my": "Documents à traiter",
                 "supplier_invoice": "Factures d'achat",
                 "bank_statement": "Extraits bancaires",
                 "expense_statement": "Décomptes de charges",
@@ -43,7 +44,11 @@
             "name": "Traitements de documents",
             "description": "Liste des traitements en cours par type de document.",
             "routes": {
-                "route.document_process": {
+                "route.document_process.all": {
+                    "label": "Documents",
+                    "description": ""
+                },
+                "route.document_process.my": {
                     "label": "Documents",
                     "description": ""
                 },

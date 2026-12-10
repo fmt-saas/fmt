@@ -41,7 +41,8 @@ use realestate\purchase\accounting\invoice\PurchaseInvoice;
         'document_type_code' => [
             'type'              => 'string',
             'selection'         => [
-                'document',
+                'document_all',
+                'document_my',
                 'supplier_invoice',
                 'bank_statement',
                 'expense_statement',
@@ -132,12 +133,14 @@ if($employee_id) {
             */
         }
 
-        $result[] = [
-            'document_type_code'    => 'document',
-            'count'                 => $count,
-            'count_alerts'          => $alerts,
-            'date_last'             => date('c', $date_last)
-        ];
+        foreach(['document_all', 'document_my'] as $document_type_code) {
+            $result[] = [
+                'document_type_code'    => $document_type_code,
+                'count'                 => $count,
+                'count_alerts'          => $alerts,
+                'date_last'             => date('c', $date_last)
+            ];
+        }
     }
 }
 
