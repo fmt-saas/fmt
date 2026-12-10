@@ -1,0 +1,79 @@
+{
+    "name": "Processing summary",
+    "plural": "Processing summaries",
+    "description": "Summary table of documents currently being processed (invoices, bank statements).",
+    "model": {
+        "employee_id": {
+            "label": "Employee",
+            "description": "Employee used to filter assigned processing tasks.",
+            "help": "Select an employee to display only their current processing tasks."
+        },
+        "date_last": {
+            "label": "Last added",
+            "description": "Most recent date on which this type of document was added.",
+            "help": ""
+        },
+        "document_type_code": {
+            "label": "Document type",
+            "description": "Code identifying the document type (invoice, bank statement, etc.).",
+            "selection": {
+                "document": "Documents to process",
+                "supplier_invoice": "Supplier invoices",
+                "bank_statement": "Bank statements",
+                "expense_statement": "Expense statements",
+                "fund_request": "Fund requests",
+                "payment_reminder": "Payment reminders",
+                "email": "Emails to process"
+            },
+            "help": "Identifies the type of processing tracked by the row."
+        },
+        "count": {
+            "label": "Quantity",
+            "description": "Number of current processing tasks for this document type.",
+            "help": ""
+        },
+        "count_alerts": {
+            "label": "Alerts",
+            "description": "Number of alerts detected for current processing tasks.",
+            "help": ""
+        }
+    },
+    "view": {
+        "list.default": {
+            "name": "Document processing",
+            "description": "List of current processing tasks by document type.",
+            "routes": {
+                "route.document_process": {
+                    "label": "Documents",
+                    "description": ""
+                },
+                "route.purchase_invoice": {
+                    "label": "Invoices",
+                    "description": ""
+                },
+                "route.bank_statement": {
+                    "label": "Bank statements",
+                    "description": ""
+                },
+                "route.expense_statement": {
+                    "label": "Expense statements",
+                    "description": ""
+                },
+                "route.fund_request": {
+                    "label": "Fund requests",
+                    "description": ""
+                },
+                "route.payment_reminder": {
+                    "label": "Payment reminders",
+                    "description": ""
+                },
+                "route.email": {
+                    "label": "Emails to process",
+                    "description": ""
+                }
+            },
+            "layout": {}
+        }
+    },
+    "error": {}
+}
