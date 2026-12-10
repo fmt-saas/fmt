@@ -1,0 +1,89 @@
+{
+    "name": "Fund Request Execution",
+    "description": "A Fund Request Execution represents the actual execution of a fund request, generating accounting entries based on the predefined allocation plan.",
+    "header": {
+        "selection": false
+    },
+    "operations": {
+        "total": {
+            "price": {
+                "operation": "SUM",
+                "usage": "amount/money:2"
+            }
+        }
+    },
+    "order": "posting_date",
+    "sort": "asc",
+    "layout": {
+        "items": [
+            {
+                "type": "field",
+                "value": "condo_id",
+                "width": "20%",
+                "readonly": true
+            },
+            {
+                "type": "field",
+                "value": "name",
+                "width": "20%",
+                "readonly": true
+            },
+            {
+                "type": "field",
+                "label": "Fiscal Year",
+                "value": "fiscal_year_id",
+                "width": "20%",
+                "readonly": true,
+                "widget": {
+                    "interactions": false,
+                    "sortable": true
+                }
+            },
+            {
+                "type": "field",
+                "value": "posting_date",
+                "width": "15%",
+                "readonly": true,
+                "widget": {
+                    "usage": "date/plain",
+                    "sortable": true
+                }
+            },
+            {
+                "type": "field",
+                "value": "emission_date",
+                "width": "15%",
+                "readonly": true,
+                "visible": false,
+                "widget": {
+                    "usage": "date/plain",
+                    "sortable": true
+                }
+            },
+            {
+                "type": "field",
+                "value": "status",
+                "width": "15%",
+                "readonly": true
+            },
+            {
+                "type": "field",
+                "label": "Accounting Entry",
+                "value": "accounting_entry_id",
+                "width": "15%",
+                "readonly": true,
+                "widget": {
+                    "interactions": false
+                }
+            },
+            {
+                "type": "field",
+                "label": "Called amount",
+                "value": "price",
+                "width": "20%",
+                "readonly": true,
+                "sortable": true
+            }
+        ]
+    }
+}

@@ -33,7 +33,8 @@
                 "width": "20%",
                 "readonly": true,
                 "widget": {
-                    "interactions": false
+                    "interactions": false,
+                    "sortable": true
                 }
             },
             {
@@ -42,7 +43,8 @@
                 "width": "15%",
                 "readonly": true,
                 "widget": {
-                    "usage": "date/plain"
+                    "usage": "date/plain",
+                    "sortable": true
                 }
             },
             {
@@ -52,7 +54,8 @@
                 "readonly": true,
                 "visible": false,
                 "widget": {
-                    "usage": "date/plain"
+                    "usage": "date/plain",
+                    "sortable": true
                 }
             },
             {
@@ -76,7 +79,8 @@
                 "label": "Called amount",
                 "value": "price",
                 "width": "20%",
-                "readonly": true
+                "readonly": true,
+                "sortable": true
             }
         ]
     }

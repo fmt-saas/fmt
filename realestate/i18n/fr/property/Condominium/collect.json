@@ -23,5 +23,14 @@
             "description": "Numéro d'entreprise complet ou partiel de la copropriété.",
             "help": "Les espaces et signes de ponctuation sont ignorés."
         }
+    },
+    "view": {
+        "collect.search.default": {
+            "name": "Recherche de copropriétés",
+            "description": "Filtres avancés par nom, adresse, compte bancaire ou numéro d'entreprise.",
+            "layout": {}
+        }
+    },
+    "error": {
     }
 }

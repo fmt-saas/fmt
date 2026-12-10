@@ -89,7 +89,7 @@
             "icon": "visibility",
             "context": {
                 "entity": "realestate\\funding\\FundRequestExecution",
-                "view": "list.default",
+                "view": "list.dashboard",
                 "domain": [
                     ["status", "in", ["proforma"]],
                     ["invoice_type", "=", "fund_request"]
