@@ -4,6 +4,7 @@
     "layout": {
         "items": [
             {"type": "field", "value": "condo_id", "width": "30%"},
+            {"type": "field", "value": "description", "width": "25%"},
             {"type": "field", "value": "suppliership_id", "width": "30%"},
             {"type": "field", "value": "code", "width": "20%"},
             {"type": "field", "value": "has_collective_heating", "width": "10%"},
