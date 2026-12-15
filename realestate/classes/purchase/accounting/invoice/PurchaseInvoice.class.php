@@ -1217,7 +1217,7 @@ class PurchaseInvoice extends \purchase\accounting\invoice\PurchaseInvoice {
 
     /**
      *
-     * #memo - this policy does not check everything - PurchaseInvoice are controlled through DocumentProcess and we use ValidationRule and a `validate` controller
+     * #memo - posting re-runs the validation controller because the invoice can be modified after its initial validation
      *
      */
     protected static function policyCanPost($self, $dispatch): array {
@@ -1230,6 +1230,21 @@ class PurchaseInvoice extends \purchase\accounting\invoice\PurchaseInvoice {
             ]);
 
         foreach($self as $id => $purchaseInvoice) {
+            try {
+                \eQual::run('do', 'realestate_purchase_accounting_invoice_PurchaseInvoice_assert-valid', ['id' => $id]);
+            }
+            catch(\Exception $e) {
+                trigger_error("APP::PurchaseInvoice [{$id}] cannot be posted because validation failed.", EQ_REPORT_WARNING);
+                $result[$id] = [
+                    'invalid_invoice' => 'Purchase Invoice must be valid before posting.'
+                ];
+                continue;
+            }
+            finally {
+                // force the computed alert field to refresh after the validation attempt
+                self::id($id)->update(['alert' => null]);
+            }
+
             // symmetrical removal of the alerts (if any)
             $dispatch->cancel('purchase.accounting.invoice.insufficient_funds', static::class, $id);
             if($purchaseInvoice['has_fund_usage']) {
