@@ -338,7 +338,7 @@ class FundRequest extends \equal\orm\Model {
                 continue;
             }
             foreach($fundRequest['request_executions_ids'] as $execution_id => $requestExecution) {
-                if($requestExecution['status'] == 'posted') {
+                if($requestExecution['status'] === 'posted') {
                     $result[$id] = [
                         'invalid_execution_status' => 'At least one execution has been invoiced.'
                     ];
@@ -1032,9 +1032,10 @@ class FundRequest extends \equal\orm\Model {
 
     protected static function onafterCancel($self) {
         FundRequestExecution::search([
-                ['fund_request_id', 'in', $self->ids()]
+                ['fund_request_id', 'in', $self->ids()],
+                ['status', '=', 'proforma']
             ])
-            ->do('cancel');
+            ->do('cancel_proforma');
     }
 
     /**

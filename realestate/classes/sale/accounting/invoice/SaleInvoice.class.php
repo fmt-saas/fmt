@@ -76,12 +76,6 @@ class SaleInvoice extends \sale\accounting\invoice\SaleInvoice {
                         'onbefore'  => 'onbeforeInvoice',
                         'onafter'   => 'onafterInvoice',
                         'status'    => 'posted',
-                    ],
-                    'cancel' => [
-                        'description' => 'Delete the proforma and set receivables statuses back to pending.',
-                        'onafter' => 'onafterCancelProforma',
-                        // #memo - we leave the status to proforma to allow subsequent deletion
-                        'status'  => 'proforma',
                     ]
                 ],
             ],

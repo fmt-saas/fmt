@@ -207,12 +207,6 @@ class FundRequestExecution extends \realestate\sale\accounting\invoice\SaleInvoi
                         'onbefore'    => 'onbeforeCall',
                         'onafter'     => 'onafterCall',
                         'status'      => 'posted'
-                    ],
-                    'cancel' => [
-                        'description' => 'Delete the proforma and set receivables statuses back to pending.',
-                        'onafter'     => 'onafterCancelProforma',
-                        // #memo - we leave the status to proforma to allow subsequent deletion
-                        'status'      => 'proforma',
                     ]
                 ]
             ],
@@ -253,6 +247,11 @@ class FundRequestExecution extends \realestate\sale\accounting\invoice\SaleInvoi
                 'description'   => 'Generate fundings for each involved ownership.',
                 'policies'      => [],
                 'function'      => 'doCreateFundings'
+            ],
+            'cancel_proforma' => [
+                'description'   => 'Permanently delete a proforma fund request execution.',
+                'policies'      => ['is_proforma'],
+                'function'      => 'doCancelProforma'
             ],
             'cancel' => [
                 'description'   => 'Void the execution, and cancel subsequent accounting entry.',
@@ -896,6 +895,10 @@ class FundRequestExecution extends \realestate\sale\accounting\invoice\SaleInvoi
                 'fundings_exporting_task_id'  => null
             ]);
         }
+    }
+
+    protected static function doCancelProforma($self) {
+        $self->delete(true);
     }
 
     protected static function doCancel($self) {

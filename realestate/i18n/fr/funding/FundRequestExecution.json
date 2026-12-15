@@ -124,8 +124,8 @@
                     "description": "Exécuter l'appel de fonds en créant et validant les écritures et encaissements associés (action irréversible)."
                 },
                 "action.cancel_proforma": {
-                    "label": "Annuler la proforma",
-                    "description": "Annuler l'exécution proforma de l'appel de fonds. Cette action est irréversible."
+                    "label": "Supprimer la proforma",
+                    "description": "Supprimer définitivement l'exécution proforma de l'appel de fonds. Cette action est irréversible."
                 },
                 "action.cancel_execution": {
                     "label": "Annuler l'exécution",
