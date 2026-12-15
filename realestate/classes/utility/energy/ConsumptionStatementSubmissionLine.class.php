@@ -193,16 +193,6 @@ class ConsumptionStatementSubmissionLine extends \equal\orm\Model {
         ];
     }
 
-    public static function getActions() {
-        return array_merge(parent::getActions(), [
-            'sync_allocation_provider_information' => [
-                'description' => 'Synchronize the allocation-provider information of the related consumption statement.',
-                'policies'    => ['can_edit'],
-                'function'    => 'doSyncAllocationProviderInformation'
-            ]
-        ]);
-    }
-
     public static function getPolicies(): array {
         return array_merge(parent::getPolicies(), [
             'can_create' => [
@@ -222,28 +212,6 @@ class ConsumptionStatementSubmissionLine extends \equal\orm\Model {
             EQ_R_UPDATE => ['can_edit'],
             EQ_R_DELETE => ['can_edit']
         ];
-    }
-
-    protected static function onafterinstantiate($self) {
-        $self->do('sync_allocation_provider_information');
-    }
-
-    protected static function onafterupdate($self) {
-        $self->do('sync_allocation_provider_information');
-    }
-
-    protected static function doSyncAllocationProviderInformation($self) {
-        $self->read(['consumption_statement_id']);
-        $statement_ids = [];
-        foreach($self as $submissionLine) {
-            if($submissionLine['consumption_statement_id']) {
-                $statement_ids[$submissionLine['consumption_statement_id']] = true;
-            }
-        }
-        if(count($statement_ids)) {
-            ConsumptionStatement::ids(array_keys($statement_ids))
-                ->do('sync_allocation_provider_information');
-        }
     }
 
     public static function onchange($event, $values): array {

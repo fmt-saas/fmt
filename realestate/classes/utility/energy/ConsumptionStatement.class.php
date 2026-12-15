@@ -226,7 +226,8 @@ class ConsumptionStatement extends \equal\orm\Model {
                 'foreign_object' => 'realestate\utility\energy\ConsumptionStatementSubmissionLine',
                 'foreign_field'  => 'consumption_statement_id',
                 'description'    => 'Submitted amounts of the consumption statement.',
-                'domain'         => ['condo_id', '=', 'object.condo_id']
+                'domain'         => ['condo_id', '=', 'object.condo_id'],
+                'onupdate'       => 'onupdateSubmissionConfiguration'
             ],
 
             'allocation_provider_information' => [
@@ -1107,8 +1108,6 @@ class ConsumptionStatement extends \equal\orm\Model {
             );
             self::id($id)->write($configuration);
         }
-
-        $self->do('sync_allocation_provider_information');
     }
 
     protected static function doSyncSubmissionLines($self) {
@@ -1474,7 +1473,9 @@ class ConsumptionStatement extends \equal\orm\Model {
     }
 
     protected static function onafterinstantiate($self) {
-        $self->do('sync_submission_lines');
+        $self
+            ->do('sync_submission_lines')
+            ->do('sync_allocation_provider_information');
     }
 
     protected static function onbeforeupdate($self, $values) {
@@ -1515,7 +1516,8 @@ class ConsumptionStatement extends \equal\orm\Model {
 
         $self
             ->do('sync_file_configuration')
-            ->do('sync_submission_lines');
+            ->do('sync_submission_lines')
+            ->do('sync_allocation_provider_information');
     }
 
     private static function getFileSubmissionConfiguration(int $consumption_file_id): array {
