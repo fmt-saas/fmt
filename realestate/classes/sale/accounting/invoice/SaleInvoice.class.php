@@ -126,10 +126,7 @@ class SaleInvoice extends \sale\accounting\invoice\SaleInvoice {
     }
 
     public static function onafterCancelProforma($self) {
-        $self->read(['id']);
-        foreach($self as $invoice) {
-            self::id($invoice['id'])->delete();
-        }
+        $self->delete(true);
     }
 
     public static function onafterCancel($self) {
