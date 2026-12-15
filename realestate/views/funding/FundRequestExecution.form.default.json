@@ -6,6 +6,11 @@
             "ACTION.EDIT": false
         }
     },
+    "on_error": {
+        "missing": {
+            "close": true
+        }
+    },
     "actions": [
         {
             "id": "action.perform_execution",
