@@ -196,6 +196,10 @@
                 "route.owner_statement": {
                     "label": "Relevé propriétaire",
                     "description": ""
+                },
+                "route.documents": {
+                    "label": "Documents",
+                    "description": ""
                 }
             }
         },

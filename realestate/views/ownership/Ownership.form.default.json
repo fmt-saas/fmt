@@ -79,7 +79,26 @@
             "context": {
                 "entity": "finance\\accounting\\ownerAccountStatement\\collect",
                 "view": "list.default",
-                "domain": [["ownership_id", "=", "object.id"], ["condo_id", "=", "object.condo_id"]]
+                "domain": [
+                    ["ownership_id", "=", "object.id"],
+                    ["condo_id", "=", "object.condo_id"]
+                ]
+            }
+        },
+        {
+            "id": "route.documents",
+            "type": "entry",
+            "label": "Documents",
+            "icon": "folder",
+            "description": "",
+            "context": {
+                "entity": "documents\\navigation\\Node",
+                "view": "list.default",
+                "domain": [
+                    ["node_type", "=", "document"],
+                    ["condo_id", "=", "object.condo_id"],
+                    ["ownership_id", "=", "object.id"]
+                ]
             }
         }
     ],

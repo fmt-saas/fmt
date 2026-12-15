@@ -65,7 +65,8 @@
                             "ACTION.OPEN": false
                         }
                     },
-                    "limit": 10
+                    "limit": 10,
+                    "preload": false
                 }
             },
             {
