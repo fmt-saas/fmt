@@ -199,9 +199,10 @@
                                             {"type": "label", "value": "", "width": "50%", "visible": ["has_collective_hot_water", "=", false]},
 
 
+                                            {"type": "label", "value": "", "width": "50%", "visible": [["has_collective_hot_water", "=", true], ["hot_water_cost_method", "=", "unit_price"]]},
                                             {"type": "field", "value": "hot_water_unit_price", "width": "25%", "visible": [["has_collective_hot_water", "=", true], ["hot_water_cost_method", "=", "unit_price"]]},
                                             {"type": "field", "value": "hot_water_unit", "width": "25%", "visible": [["has_collective_hot_water", "=", true], ["hot_water_cost_method", "=", "unit_price"]]},
-                                            {"type": "label", "value": "", "width": "50%", "visible": [["has_collective_hot_water", "=", true], ["hot_water_cost_method", "<>", "unit_price"]]},
+
 
                                             {"type": "field", "value": "has_collective_cold_water", "width": "50%"},
                                             {"type": "field", "value": "fixed_share_cold_water", "width": "25%", "visible": ["has_collective_cold_water", "=", true]},
