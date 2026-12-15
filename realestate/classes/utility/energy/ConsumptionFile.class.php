@@ -30,12 +30,18 @@ class ConsumptionFile extends \equal\orm\Model {
                 ]
             ],
 
+            'has_suppliership' => [
+                'type'              => 'boolean',
+                'description'       => 'Does the consumption file related to a Supplier (repartitor).',
+                'default'           => false
+            ],
+
             'suppliership_id' => [
                 'type'           => 'many2one',
                 'description'    => 'The suppliership the consumption file relates to.',
                 'foreign_object' => 'purchase\supplier\Suppliership',
                 'domain'         => ['condo_id', '=', 'object.condo_id'],
-                'required'       => true,
+                'visible'        => ['has_suppliership', '=', true],
                 'dependents'     => ['name']
             ],
 
