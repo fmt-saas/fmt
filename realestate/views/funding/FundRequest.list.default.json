@@ -20,7 +20,8 @@
             "id": "filter.active",
             "label": "Active",
             "description": "Show active entries only",
-            "clause": ["status", "=", "active"]
+            "clause": ["status", "=", "active"],
+            "default": true
         }
     ],
     "layout": {
