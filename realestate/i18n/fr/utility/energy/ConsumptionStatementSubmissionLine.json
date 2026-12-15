@@ -18,6 +18,13 @@
             "description": "Section du dossier ayant généré la déclaration.",
             "help": "Identifie la section source du montant déclaré."
         },
+        "label": {"label": "Libellé répartiteur", "description": "Libellé personnalisé communiqué au répartiteur.", "help": "Cette valeur est copiée de la section et peut être adaptée pour ce relevé."},
+        "consumption_type": {"label": "Type de consommation", "description": "Catégorie de consommation concernée par la dépense.", "help": "Cette valeur est copiée de la section.", "selection": {"heating": "Chauffage", "heating_and_hot_water": "Chauffage et eau chaude", "hot_water": "Eau chaude", "cold_water": "Eau froide"}},
+        "cost_type": {"label": "Nature de la dépense", "description": "Nature de la dépense déclarée.", "help": "Cette valeur est copiée de la section.", "selection": {"energy": "Fourniture d'énergie", "electricity": "Électricité auxiliaire", "water": "Fourniture d'eau", "maintenance": "Entretien", "provision": "Provision", "management_fees": "Frais de gestion", "miscellaneous": "Frais divers"}},
+        "energy_source": {"label": "Source d'énergie", "description": "Source d'énergie associée à la dépense déclarée.", "help": "Utilisée pour les coûts de fourniture d'énergie.", "selection": {"gas": "Gaz", "fuel_oil": "Mazout", "electricity": "Électricité", "other": "Autre"}},
+        "allocation_method": {"label": "Mode de répartition", "description": "Mode de répartition demandé au répartiteur.", "help": "Cette instruction ne remplace pas la clé de répartition comptable.", "selection": {"default": "Règles générales", "consumption": "Consommations relevées", "property_shares": "Quotes-parts de propriété"}},
+        "hot_water_share": {"label": "Part eau chaude", "description": "Part du coût énergétique commun affectée à la production d'eau chaude.", "help": "Une valeur vide signifie inconnue ; zéro signifie explicitement 0 %."},
+        "description": {"label": "Instructions complémentaires", "description": "Instructions complémentaires relatives à cette dépense.", "help": "Saisissez les informations à communiquer pour ce relevé."},
         "account_id": {
             "label": "Compte comptable",
             "description": "Compte comptable auquel le montant déclaré se rapporte.",
@@ -33,6 +40,7 @@
             "description": "Montant déclaré affecté au compte comptable et à la clé de répartition.",
             "help": "Saisissez le montant déclaré pour ce compte et cette clé de répartition."
         },
+        "units": {"label": "Unité", "description": "Unité de mesure de la quantité.", "help": "Sélectionnez l'unité communiquée au répartiteur.", "selection": {"m3": "m³", "l": "l", "hl": "hl", "kWh": "kWh"}},
         "calculation_method": {
             "label": "Méthode de calcul",
             "description": "Méthode utilisée pour calculer le montant déclaré.",
@@ -41,7 +49,9 @@
                 "unit_price": "Prix unitaire",
                 "total_amount": "Montant total"
             }
-        }
+        },
+        "quantity": {"label": "Quantité", "description": "Quantité associée au montant ou au prix unitaire.", "help": "Laissez vide lorsque la quantité est inconnue."},
+        "unit_price": {"label": "Prix unitaire", "description": "Prix unitaire utilisé pour la dépense déclarée.", "help": "Cinq décimales au maximum sont conservées."}
     },
     "view": {
         "form.default": {

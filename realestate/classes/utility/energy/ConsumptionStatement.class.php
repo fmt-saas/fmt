@@ -8,6 +8,7 @@ namespace realestate\utility\energy;
 
 use core\Lang;
 use finance\accounting\Account;
+use finance\accounting\AccountingEntryLine;
 use finance\accounting\FiscalPeriod;
 use finance\accounting\FiscalYear;
 use finance\accounting\Journal;
@@ -119,16 +120,89 @@ class ConsumptionStatement extends \equal\orm\Model {
                 'onupdate'       => 'onupdateConsumptionFileId'
             ],
 
+            'has_collective_heating' => [
+                'type'        => 'boolean',
+                'description' => 'Indicates whether the condominium has collective heating for this statement.',
+                'default'     => false,
+                'onupdate'    => 'onupdateSubmissionConfiguration'
+            ],
+
+            'has_collective_hot_water' => [
+                'type'        => 'boolean',
+                'description' => 'Indicates whether the condominium has collective hot-water production for this statement.',
+                'default'     => false,
+                'onupdate'    => 'onupdateSubmissionConfiguration'
+            ],
+
             'fixed_share_heating' => [
                 'type'        => 'float',
                 'usage'       => 'amount/percent',
-                'description' => 'Fixed share applied to heating costs; the variable share is the complement to 100%.'
+                'description' => 'Fixed share applied to heating costs; the variable share is the complement to 100%.',
+                'visible'     => ['has_collective_heating', '=', true],
+                'onupdate'    => 'onupdateSubmissionConfiguration'
+            ],
+
+            'fixed_share_hot_water' => [
+                'type'        => 'float',
+                'usage'       => 'amount/percent',
+                'description' => 'Fixed share applied to hot-water costs; the variable share is the complement to 100%.',
+                'default'     => 0.0,
+                'visible'     => ['has_collective_hot_water', '=', true],
+                'onupdate'    => 'onupdateSubmissionConfiguration'
+            ],
+
+            'fixed_share_cold_water' => [
+                'type'        => 'float',
+                'usage'       => 'amount/percent',
+                'description' => 'Fixed share applied to cold-water costs; the variable share is the complement to 100%.',
+                'default'     => 0.0,
+                'onupdate'    => 'onupdateSubmissionConfiguration'
             ],
 
             'has_deduct_advances' => [
                 'type'        => 'boolean',
                 'description' => 'Indicates whether advances are deducted without creating allocation lines.',
-                'default'     => false
+                'default'     => false,
+                'onupdate'    => 'onupdateSubmissionConfiguration'
+            ],
+
+            'hot_water_cost_method' => [
+                'type'        => 'string',
+                'description' => 'Method used to determine the hot-water production cost.',
+                'selection'   => [
+                    'provider_calculated',
+                    'energy_share',
+                    'unit_price'
+                ],
+                'default'     => 'provider_calculated',
+                'visible'     => ['has_collective_hot_water', '=', true],
+                'onupdate'    => 'onupdateSubmissionConfiguration'
+            ],
+
+            'hot_water_unit_price' => [
+                'type'        => 'float',
+                'usage'       => 'amount/money:5',
+                'description' => 'Unit price of hot-water production, excluding the water supply cost.',
+                'visible'     => ['hot_water_cost_method', '=', 'unit_price'],
+                'onupdate'    => 'onupdateSubmissionConfiguration'
+            ],
+
+            'hot_water_unit' => [
+                'type'        => 'string',
+                'description' => 'Unit used for the hot-water production price.',
+                'selection'   => [
+                    'hl',
+                    'm3'
+                ],
+                'visible'     => ['hot_water_cost_method', '=', 'unit_price'],
+                'onupdate'    => 'onupdateSubmissionConfiguration'
+            ],
+
+            'submission_description' => [
+                'type'        => 'string',
+                'usage'       => 'text/plain',
+                'description' => 'Additional instructions concerning the submission to the allocation provider.',
+                'onupdate'    => 'onupdateSubmissionConfiguration'
             ],
 
             'consumption_statement_calculation_lines_ids' => [
@@ -292,8 +366,13 @@ class ConsumptionStatement extends \equal\orm\Model {
             ],
             'sync_submission_lines' => [
                 'description' => 'Add missing draft submission lines from the sections of the consumption file.',
-                'policies'    => [],
+                'policies'    => ['is_draft'],
                 'function'    => 'doSyncSubmissionLines'
+            ],
+            'sync_file_configuration' => [
+                'description' => 'Copy the consumption-file submission configuration to a draft statement.',
+                'policies'    => ['is_draft'],
+                'function'    => 'doSyncFileConfiguration'
             ],
             'sync_allocation_provider_information' => [
                 'description' => 'Synchronize the allocation-provider information with the statement submission lines.',
@@ -401,9 +480,23 @@ class ConsumptionStatement extends \equal\orm\Model {
                 'consumption_file_id'             => ['is_draft'],
                 'date_from'                       => ['is_draft'],
                 'date_to'                         => ['is_draft'],
-                'allocation_provider_information' => ['is_editable']
+                'allocation_provider_information' => ['is_editable'],
+                'has_collective_heating'          => ['is_editable'],
+                'has_collective_hot_water'        => ['is_editable'],
+                'fixed_share_heating'             => ['is_editable'],
+                'fixed_share_hot_water'           => ['is_editable'],
+                'fixed_share_cold_water'          => ['is_editable'],
+                'has_deduct_advances'             => ['is_editable'],
+                'hot_water_cost_method'           => ['is_editable'],
+                'hot_water_unit_price'            => ['is_editable'],
+                'hot_water_unit'                  => ['is_editable'],
+                'submission_description'          => ['is_editable']
             ]
         ];
+    }
+
+    protected static function onupdateSubmissionConfiguration($self) {
+        $self->do('sync_allocation_provider_information');
     }
 
     protected static function onupdateDateTo($self) {
@@ -826,7 +919,10 @@ class ConsumptionStatement extends \equal\orm\Model {
                 'consumption_file_section_id',
                 'account_id',
                 'apportionment_id',
-                'amount'
+                'amount',
+                'calculation_method',
+                'quantity',
+                'unit_price'
             ],
             'consumption_statement_allocation_lines_ids' => [
                 'consumption_file_section_id',
@@ -836,6 +932,18 @@ class ConsumptionStatement extends \equal\orm\Model {
             ]
         ]);
         foreach($self as $id => $consumptionStatement) {
+            if($consumptionStatement['has_deduct_advances']) {
+                $generated_allocation_ids = [];
+                foreach($consumptionStatement['consumption_statement_allocation_lines_ids'] as $allocation_id => $allocation) {
+                    if($allocation['consumption_file_section_id']) {
+                        $generated_allocation_ids[] = $allocation_id;
+                    }
+                }
+                if(count($generated_allocation_ids)) {
+                    ConsumptionStatementAllocationLine::ids($generated_allocation_ids)->delete(true);
+                }
+            }
+
             if(!$consumptionStatement['has_deduct_advances']) {
                 $allocations_by_section = [];
                 $unlinked_allocations_by_values = [];
@@ -854,15 +962,35 @@ class ConsumptionStatement extends \equal\orm\Model {
                 }
 
                 foreach($consumptionStatement['consumption_statement_submission_lines_ids'] as $submissionLine) {
+                    $amount = (float) $submissionLine['amount'];
+                    if(
+                        $submissionLine['calculation_method'] === 'unit_price'
+                        && (float) $submissionLine['quantity'] !== 0.0
+                        && (float) $submissionLine['unit_price'] !== 0.0
+                    ) {
+                        $amount = round(
+                            (float) $submissionLine['quantity'] * (float) $submissionLine['unit_price'],
+                            2
+                        );
+                    }
+
+                    $section_id = $submissionLine['consumption_file_section_id'];
+                    if($amount === 0.0) {
+                        if($section_id && isset($allocations_by_section[$section_id])) {
+                            ConsumptionStatementAllocationLine::id($allocations_by_section[$section_id])->delete(true);
+                            unset($allocations_by_section[$section_id]);
+                        }
+                        continue;
+                    }
+
                     $values = [
                         'condo_id'                 => $consumptionStatement['condo_id'],
                         'consumption_statement_id' => $id,
                         'account_id'               => $submissionLine['account_id'],
                         'apportionment_id'         => $submissionLine['apportionment_id'],
-                        'amount'                   => $submissionLine['amount']
+                        'amount'                   => $amount
                     ];
 
-                    $section_id = $submissionLine['consumption_file_section_id'];
                     if($section_id) {
                         if(isset($allocations_by_section[$section_id])) {
                             ConsumptionStatementAllocationLine::id($allocations_by_section[$section_id])->update($values);
@@ -966,13 +1094,41 @@ class ConsumptionStatement extends \equal\orm\Model {
         }
     }
 
+    protected static function doSyncFileConfiguration($self) {
+        $self->read(['consumption_file_id']);
+
+        foreach($self as $id => $consumptionStatement) {
+            if(!$consumptionStatement['consumption_file_id']) {
+                continue;
+            }
+
+            $configuration = self::getFileSubmissionConfiguration(
+                $consumptionStatement['consumption_file_id']
+            );
+            self::id($id)->write($configuration);
+        }
+
+        $self->do('sync_allocation_provider_information');
+    }
+
     protected static function doSyncSubmissionLines($self) {
         $self->read([
             'status',
             'condo_id',
+            'date_from',
+            'date_to',
             'consumption_file_id' => [
+                'id',
                 'consumption_file_sections_ids' => [
                     'condo_id',
+                    'name',
+                    'label',
+                    'cost_type',
+                    'energy_source',
+                    'allocation_method',
+                    'calculation_method',
+                    'hot_water_share',
+                    'description',
                     'units',
                     'accounting_account_id',
                     'apportionment_id'
@@ -993,23 +1149,76 @@ class ConsumptionStatement extends \equal\orm\Model {
                 }
             }
 
-            foreach($consumptionStatement['consumption_file_id']['consumption_file_sections_ids'] as $section_id => $section) {
-                $values = [
-                    'condo_id'         => $section['condo_id'],
-                    'account_id'       => $section['accounting_account_id'],
-                    'apportionment_id' => $section['apportionment_id'],
-                    'units'            => $section['units']
-                ];
+            $account_occurrences = [];
+            foreach($consumptionStatement['consumption_file_id']['consumption_file_sections_ids'] as $section) {
+                $account_id = $section['accounting_account_id'];
+                if($account_id) {
+                    $account_occurrences[$account_id] = ($account_occurrences[$account_id] ?? 0) + 1;
+                }
+            }
 
+            $amounts_by_account = [];
+            $unambiguous_account_ids = array_keys(array_filter(
+                $account_occurrences,
+                fn($occurrences) => $occurrences === 1
+            ));
+            $date_from = $consumptionStatement['date_from'];
+            $date_to = $consumptionStatement['date_to'];
+            if(!$date_from || !$date_to) {
+                $proposed_dates = self::computeProposedDates(
+                    $consumptionStatement['consumption_file_id']['id'],
+                    $statement_id
+                );
+                $date_from = $date_from ?: $proposed_dates['date_from'];
+                $date_to = $date_to ?: $proposed_dates['date_to'];
+            }
+            if(
+                count($unambiguous_account_ids)
+                && $date_from
+                && $date_to
+            ) {
+                $accountingEntryLines = AccountingEntryLine::search([
+                        ['condo_id', '=', $consumptionStatement['condo_id']],
+                        ['account_id', 'in', $unambiguous_account_ids],
+                        ['entry_date', '>=', $date_from],
+                        ['entry_date', '<=', $date_to],
+                        ['status', '=', 'validated']
+                    ])
+                    ->read(['account_id', 'debit', 'credit']);
+
+                foreach($accountingEntryLines as $accountingEntryLine) {
+                    $account_id = $accountingEntryLine['account_id'];
+                    $amounts_by_account[$account_id] = ($amounts_by_account[$account_id] ?? 0.0)
+                        + (float) $accountingEntryLine['debit']
+                        - (float) $accountingEntryLine['credit'];
+                }
+            }
+
+            foreach($consumptionStatement['consumption_file_id']['consumption_file_sections_ids'] as $section_id => $section) {
                 if(isset($submission_lines_by_section[$section_id])) {
-                    ConsumptionStatementSubmissionLine::id($submission_lines_by_section[$section_id])->update($values);
                     continue;
                 }
 
+                $account_id = $section['accounting_account_id'];
+                $values = [
+                    'condo_id'          => $section['condo_id'],
+                    'label'             => $section['label'],
+                    'consumption_type'  => $section['name'],
+                    'cost_type'         => $section['cost_type'],
+                    'energy_source'     => $section['energy_source'],
+                    'allocation_method' => $section['allocation_method'],
+                    'calculation_method' => $section['calculation_method'],
+                    'hot_water_share'   => $section['hot_water_share'],
+                    'description'       => $section['description'],
+                    'account_id'        => $account_id,
+                    'apportionment_id'  => $section['apportionment_id'],
+                    'units'             => $section['units'],
+                    'amount'            => round((float) ($amounts_by_account[$account_id] ?? 0.0), 2)
+                ];
+
                 ConsumptionStatementSubmissionLine::create(array_merge($values, [
                     'consumption_statement_id'    => $statement_id,
-                    'consumption_file_section_id' => $section_id,
-                    'amount'                      => 0.0
+                    'consumption_file_section_id' => $section_id
                 ]));
             }
         }
@@ -1017,7 +1226,23 @@ class ConsumptionStatement extends \equal\orm\Model {
 
     protected static function doSyncAllocationProviderInformation($self) {
         $self->read([
+            'has_collective_heating',
+            'has_collective_hot_water',
+            'fixed_share_heating',
+            'fixed_share_hot_water',
+            'fixed_share_cold_water',
+            'has_deduct_advances',
+            'hot_water_cost_method',
+            'hot_water_unit_price',
+            'hot_water_unit',
+            'submission_description',
             'consumption_statement_submission_lines_ids' => [
+                'label',
+                'consumption_type',
+                'cost_type',
+                'energy_source',
+                'allocation_method',
+                'hot_water_share',
                 'description',
                 'account_id' => ['name', 'description'],
                 'calculation_method',
@@ -1038,45 +1263,121 @@ class ConsumptionStatement extends \equal\orm\Model {
 
         foreach($self as $id => $consumptionStatement) {
             $lines = [];
+
+            $fixed_shares = [];
+            if($consumptionStatement['has_collective_heating']) {
+                $fixed_shares[] = 'heating ' . $format_number((float) $consumptionStatement['fixed_share_heating'] * 100, 2) . '%';
+            }
+            if($consumptionStatement['has_collective_hot_water']) {
+                $fixed_shares[] = 'hot water ' . $format_number((float) $consumptionStatement['fixed_share_hot_water'] * 100, 2) . '%';
+            }
+            $fixed_shares[] = 'cold water ' . $format_number((float) $consumptionStatement['fixed_share_cold_water'] * 100, 2) . '%';
+            $lines[] = 'Fixed shares: ' . implode(', ', $fixed_shares) . '.';
+
+            if($consumptionStatement['has_collective_hot_water']) {
+                $method = str_replace('_', ' ', (string) $consumptionStatement['hot_water_cost_method']);
+                $method_details = $method;
+                if(
+                    $consumptionStatement['hot_water_cost_method'] === 'unit_price'
+                    && (float) $consumptionStatement['hot_water_unit_price'] !== 0.0
+                ) {
+                    $method_details .= ': '
+                        . $format_number((float) $consumptionStatement['hot_water_unit_price'], 5)
+                        . ' €';
+                    if($consumptionStatement['hot_water_unit']) {
+                        $method_details .= '/' . $consumptionStatement['hot_water_unit'];
+                    }
+                }
+                $lines[] = 'Hot-water production cost: ' . $method_details . '.';
+            }
+
+            $lines[] = 'Expenses:';
             foreach($consumptionStatement['consumption_statement_submission_lines_ids'] as $submissionLine) {
                 $account = $submissionLine['account_id'];
-                $label = $account
-                    ? trim((string) ($account['description'] ?: $account['name']))
-                    : '';
+                $label = trim((string) $submissionLine['label']);
+                if($label === '' && $account) {
+                    $label = trim((string) ($account['description'] ?: $account['name']));
+                }
                 if($label === '') {
-                    continue;
+                    $label = str_replace('_', ' ', (string) ($submissionLine['cost_type'] ?: $submissionLine['consumption_type']));
                 }
 
-                $details = '';
+                $classifiers = [];
+                foreach(['consumption_type', 'cost_type', 'energy_source'] as $field) {
+                    if($submissionLine[$field]) {
+                        $classifiers[] = str_replace('_', ' ', $submissionLine[$field]);
+                    }
+                }
+                if($submissionLine['allocation_method']) {
+                    $classifiers[] = 'allocation: ' . str_replace('_', ' ', $submissionLine['allocation_method']);
+                }
+
+                $details = [];
+                $amount = (float) $submissionLine['amount'];
+                $quantity = (float) $submissionLine['quantity'];
+                $unit_price = (float) $submissionLine['unit_price'];
                 if(
                     $submissionLine['calculation_method'] === 'unit_price'
-                    && (float) $submissionLine['unit_price'] !== 0.0
+                    && $unit_price !== 0.0
                 ) {
-                    $unit_price = $format_number((float) $submissionLine['unit_price'], 5) . ' €';
+                    $unit_price_label = $format_number($unit_price, 5) . ' €';
                     if($submissionLine['units']) {
-                        $unit_price .= '/' . $submissionLine['units'];
+                        $unit_price_label .= '/' . $submissionLine['units'];
                     }
-                    $details = $unit_price;
+                    $details[] = $unit_price_label;
+                    if($quantity !== 0.0) {
+                        $amount = round($quantity * $unit_price, 2);
+                    }
                 }
-                elseif((float) $submissionLine['amount'] !== 0.0) {
-                    $details = $format_number((float) $submissionLine['amount'], 2) . ' €';
+                elseif($amount !== 0.0) {
+                    $details[] = $format_number($amount, 2) . ' €';
+                    if($quantity !== 0.0) {
+                        $unit_price_label = $format_number($amount / $quantity, 5) . ' €';
+                        if($submissionLine['units']) {
+                            $unit_price_label .= '/' . $submissionLine['units'];
+                        }
+                        $details[] = $unit_price_label;
+                    }
                 }
 
-                if((float) $submissionLine['quantity'] !== 0.0) {
-                    $quantity = $format_number((float) $submissionLine['quantity'], 2);
+                if($quantity !== 0.0) {
+                    $quantity_label = $format_number($quantity, 2);
                     if($submissionLine['units']) {
-                        $quantity .= ' ' . $submissionLine['units'];
+                        $quantity_label .= ' ' . $submissionLine['units'];
                     }
-                    $details .= ($details === '' ? '' : ' ') . '(' . $quantity . ')';
+                    $details[] = 'quantity: ' . $quantity_label;
+                }
+                if($amount !== 0.0 && $submissionLine['calculation_method'] === 'unit_price') {
+                    $details[] = 'total: ' . $format_number($amount, 2) . ' €';
+                }
+                if(
+                    $consumptionStatement['hot_water_cost_method'] === 'energy_share'
+                    && $submissionLine['hot_water_share'] !== null
+                ) {
+                    $details[] = 'hot-water share: '
+                        . $format_number((float) $submissionLine['hot_water_share'] * 100, 2)
+                        . '%';
                 }
 
                 $description = trim((string) $submissionLine['description']);
                 if($description !== '') {
-                    $details .= ($details === '' ? '' : ' - ') . $description;
+                    $details[] = $description;
                 }
 
-                $lines[] = $label . ($details === '' ? '' : ' : ' . $details);
+                $classifiers_label = count($classifiers) ? ' [' . implode(', ', $classifiers) . ']' : '';
+                $details_label = count($details) ? ': ' . implode('; ', $details) : '';
+                $lines[] = '- ' . $label . $classifiers_label . $details_label;
             }
+
+            $submission_description = trim((string) $consumptionStatement['submission_description']);
+            if($submission_description !== '') {
+                $lines[] = 'Additional instructions: ' . $submission_description;
+            }
+            $lines[] = $consumptionStatement['has_deduct_advances']
+                ? 'Deduct the advances from the statement.'
+                : 'Do not deduct advances from the statement.';
+            $lines[] = 'Please add the allocation provider\'s own fees.';
+
             self::id($id)->update([
                 'allocation_provider_information' => implode("\n", $lines)
             ]);
@@ -1295,7 +1596,21 @@ class ConsumptionStatement extends \equal\orm\Model {
      *
      */
     protected static function onaftercreate($self, $values) {
-        $self->read(['state', 'consumption_file_id']);
+        $self->read(['state', 'status', 'consumption_file_id']);
+
+        $draft_statement_ids = [];
+        foreach($self as $id => $consumptionStatement) {
+            if(
+                $consumptionStatement['state'] === 'draft'
+                && $consumptionStatement['status'] === 'draft'
+                && $consumptionStatement['consumption_file_id']
+            ) {
+                $draft_statement_ids[] = $id;
+            }
+        }
+        if(count($draft_statement_ids)) {
+            self::ids($draft_statement_ids)->do('sync_file_configuration');
+        }
 
         foreach($self as $id => $consumptionStatement) {
             if($consumptionStatement['state'] <> 'draft') {
@@ -1358,7 +1673,29 @@ class ConsumptionStatement extends \equal\orm\Model {
             }
         }
 
+        $self->do('sync_file_configuration');
         $self->do('sync_submission_lines');
+    }
+
+    private static function getFileSubmissionConfiguration(int $consumption_file_id): array {
+        $fields = [
+            'has_collective_heating',
+            'has_collective_hot_water',
+            'fixed_share_heating',
+            'fixed_share_hot_water',
+            'fixed_share_cold_water',
+            'has_deduct_advances',
+            'hot_water_cost_method'
+        ];
+        $consumptionFile = ConsumptionFile::id($consumption_file_id)
+            ->read($fields)
+            ->first();
+
+        $result = [];
+        foreach($fields as $field) {
+            $result[$field] = $consumptionFile[$field] ?? null;
+        }
+        return $result;
     }
 
     protected static function defaultDescription($values) {
@@ -1383,6 +1720,12 @@ class ConsumptionStatement extends \equal\orm\Model {
 
         if(array_key_exists('consumption_file_id', $event)) {
             $consumption_file_id = $event['consumption_file_id'];
+            if($consumption_file_id) {
+                $result = array_merge(
+                    $result,
+                    self::getFileSubmissionConfiguration($consumption_file_id)
+                );
+            }
         }
         elseif(!empty($values['consumption_file_id'])) {
             $consumption_file_id = $values['consumption_file_id'];

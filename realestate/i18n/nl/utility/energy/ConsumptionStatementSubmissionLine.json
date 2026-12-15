@@ -18,6 +18,13 @@
             "description": "Sectie van het verbruiksdossier waaruit de aangifte werd aangemaakt.",
             "help": "Identificeert de bronsectie van het aangegeven bedrag."
         },
+        "label": {"label": "Label voor verdeler", "description": "Aangepast label dat aan de verdeler wordt meegedeeld.", "help": "Deze waarde wordt uit de sectie gekopieerd en kan voor deze afrekening worden aangepast."},
+        "consumption_type": {"label": "Verbruikstype", "description": "Verbruikscategorie waarop de uitgave betrekking heeft.", "help": "Deze waarde wordt uit de sectie gekopieerd.", "selection": {"heating": "Verwarming", "heating_and_hot_water": "Verwarming en warm water", "hot_water": "Warm water", "cold_water": "Koud water"}},
+        "cost_type": {"label": "Kostensoort", "description": "Aard van de aangegeven uitgave.", "help": "Deze waarde wordt uit de sectie gekopieerd.", "selection": {"energy": "Energielevering", "electricity": "Hulpelektriciteit", "water": "Waterlevering", "maintenance": "Onderhoud", "provision": "Voorziening", "management_fees": "Beheerkosten", "miscellaneous": "Diverse kosten"}},
+        "energy_source": {"label": "Energiebron", "description": "Energiebron van de aangegeven uitgave.", "help": "Wordt gebruikt voor energieleveringskosten.", "selection": {"gas": "Gas", "fuel_oil": "Stookolie", "electricity": "Elektriciteit", "other": "Andere"}},
+        "allocation_method": {"label": "Verdelingsmethode", "description": "Verdelingsmethode die aan de verdeler wordt gevraagd.", "help": "Deze instructie vervangt de boekhoudkundige verdeelsleutel niet.", "selection": {"default": "Algemene regels", "consumption": "Gemeten verbruik", "property_shares": "Eigendomsaandelen"}},
+        "hot_water_share": {"label": "Aandeel warm water", "description": "Aandeel van de gemeenschappelijke energiekost voor warmwaterproductie.", "help": "Een lege waarde betekent onbekend; nul betekent uitdrukkelijk 0%."},
+        "description": {"label": "Aanvullende instructies", "description": "Aanvullende instructies voor deze uitgave.", "help": "Voer de informatie voor deze afrekening in."},
         "account_id": {
             "label": "Boekhoudrekening",
             "description": "Boekhoudrekening waarop het aangegeven bedrag betrekking heeft.",
@@ -32,7 +39,11 @@
             "label": "Bedrag",
             "description": "Aangegeven bedrag toegewezen aan de boekhoudrekening en verdeelsleutel.",
             "help": "Voer het aangegeven bedrag voor deze rekening en verdeelsleutel in."
-        }
+        },
+        "units": {"label": "Eenheid", "description": "Meeteenheid van de hoeveelheid.", "help": "Selecteer de eenheid die aan de verdeler wordt meegedeeld.", "selection": {"m3": "m³", "l": "l", "hl": "hl", "kWh": "kWh"}},
+        "calculation_method": {"label": "Berekeningsmethode", "description": "Methode om het aangegeven bedrag te bepalen.", "help": "Met een hoeveelheid kan het ontbrekende totaal of de eenheidsprijs worden berekend.", "selection": {"total_amount": "Totaalbedrag", "unit_price": "Eenheidsprijs"}},
+        "quantity": {"label": "Hoeveelheid", "description": "Hoeveelheid bij het bedrag of de eenheidsprijs.", "help": "Laat leeg wanneer de hoeveelheid onbekend is."},
+        "unit_price": {"label": "Eenheidsprijs", "description": "Eenheidsprijs van de aangegeven uitgave.", "help": "Maximaal vijf decimalen worden bewaard."}
     },
     "view": {
         "form.default": {

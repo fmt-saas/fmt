@@ -18,6 +18,13 @@
             "description": "Consumption file section from which the submission was generated.",
             "help": "Identifies the source section for the submitted amount."
         },
+        "label": {"label": "Provider label", "description": "Custom label communicated to the allocation provider.", "help": "This value is copied from the section and can be adjusted for this statement."},
+        "consumption_type": {"label": "Consumption type", "description": "Consumption category concerned by the expense.", "help": "This value is copied from the section.", "selection": {"heating": "Heating", "heating_and_hot_water": "Heating and hot water", "hot_water": "Hot water", "cold_water": "Cold water"}},
+        "cost_type": {"label": "Cost type", "description": "Nature of the submitted expense.", "help": "This value is copied from the section.", "selection": {"energy": "Energy supply", "electricity": "Auxiliary electricity", "water": "Water supply", "maintenance": "Maintenance", "provision": "Provision", "management_fees": "Management fees", "miscellaneous": "Miscellaneous"}},
+        "energy_source": {"label": "Energy source", "description": "Energy source associated with the submitted expense.", "help": "Used for energy-supply costs.", "selection": {"gas": "Gas", "fuel_oil": "Fuel oil", "electricity": "Electricity", "other": "Other"}},
+        "allocation_method": {"label": "Allocation method", "description": "Allocation method requested from the provider.", "help": "This instruction does not replace the accounting apportionment.", "selection": {"default": "Default rules", "consumption": "Measured consumption", "property_shares": "Property shares"}},
+        "hot_water_share": {"label": "Hot-water share", "description": "Share of the common energy cost assigned to hot-water production.", "help": "An empty value means unknown; zero is an explicit 0%."},
+        "description": {"label": "Additional instructions", "description": "Additional instructions concerning this expense.", "help": "Enter information to communicate for this statement."},
         "account_id": {
             "label": "Accounting account",
             "description": "Accounting account the submitted amount relates to.",
@@ -32,7 +39,11 @@
             "label": "Amount",
             "description": "Submitted amount assigned to the accounting account and apportionment.",
             "help": "Enter the amount declared for this account and apportionment."
-        }
+        },
+        "units": {"label": "Unit", "description": "Measurement unit used for the quantity.", "help": "Select the unit communicated to the provider.", "selection": {"m3": "m³", "l": "l", "hl": "hl", "kWh": "kWh"}},
+        "calculation_method": {"label": "Calculation method", "description": "Method used to determine the submitted amount.", "help": "A quantity allows calculating the missing total or unit price.", "selection": {"total_amount": "Total amount", "unit_price": "Unit price"}},
+        "quantity": {"label": "Quantity", "description": "Quantity associated with the amount or unit price.", "help": "Leave empty when the quantity is unknown."},
+        "unit_price": {"label": "Unit price", "description": "Unit price used for the submitted expense.", "help": "Up to five decimal places are retained."}
     },
     "view": {
         "form.default": {

@@ -59,6 +59,58 @@ class ConsumptionFile extends \equal\orm\Model {
                 'multilang'         => true
             ],
 
+            'has_collective_heating' => [
+                'type'        => 'boolean',
+                'description' => 'Indicates whether the condominium has collective heating.',
+                'default'     => false
+            ],
+
+            'has_collective_hot_water' => [
+                'type'        => 'boolean',
+                'description' => 'Indicates whether the condominium has collective hot-water production.',
+                'default'     => false
+            ],
+
+            'fixed_share_heating' => [
+                'type'        => 'float',
+                'usage'       => 'amount/percent',
+                'description' => 'Fixed share applied to heating costs; the variable share is the complement to 100%.',
+                'visible'     => ['has_collective_heating', '=', true]
+            ],
+
+            'fixed_share_hot_water' => [
+                'type'        => 'float',
+                'usage'       => 'amount/percent',
+                'description' => 'Fixed share applied to hot-water costs; the variable share is the complement to 100%.',
+                'default'     => 0.0,
+                'visible'     => ['has_collective_hot_water', '=', true]
+            ],
+
+            'fixed_share_cold_water' => [
+                'type'        => 'float',
+                'usage'       => 'amount/percent',
+                'description' => 'Fixed share applied to cold-water costs; the variable share is the complement to 100%.',
+                'default'     => 0.0
+            ],
+
+            'has_deduct_advances' => [
+                'type'        => 'boolean',
+                'description' => 'Indicates whether advances must be deducted by the allocation provider.',
+                'default'     => false
+            ],
+
+            'hot_water_cost_method' => [
+                'type'        => 'string',
+                'description' => 'Method used to determine the hot-water production cost.',
+                'selection'   => [
+                    'provider_calculated',
+                    'energy_share',
+                    'unit_price'
+                ],
+                'default'     => 'provider_calculated',
+                'visible'     => ['has_collective_hot_water', '=', true]
+            ],
+
             'date_contract_from' => [
                 'type'           => 'date',
                 'description'    => 'Date on which the consumption contract starts.',

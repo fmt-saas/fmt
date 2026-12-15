@@ -33,6 +33,74 @@ class ConsumptionStatementSubmissionLine extends \equal\orm\Model {
                 'description'    => 'Short text to communicate to the supplier in charge of the calculation.'
             ],
 
+            'label' => [
+                'type'        => 'string',
+                'usage'       => 'text/plain:100',
+                'description' => 'Custom label communicated to the allocation provider.'
+            ],
+
+            'consumption_type' => [
+                'type'        => 'string',
+                'usage'       => 'text/plain:30',
+                'description' => 'Category of consumption concerned by the expense.',
+                'selection'   => [
+                    'heating',
+                    'heating_and_hot_water',
+                    'hot_water',
+                    'cold_water'
+                ]
+            ],
+
+            'cost_type' => [
+                'type'        => 'string',
+                'usage'       => 'text/plain:30',
+                'description' => 'Nature of the expense communicated to the allocation provider.',
+                'selection'   => [
+                    'energy',
+                    'electricity',
+                    'water',
+                    'maintenance',
+                    'provision',
+                    'management_fees',
+                    'miscellaneous'
+                ]
+            ],
+
+            'energy_source' => [
+                'type'        => 'string',
+                'usage'       => 'text/plain:20',
+                'description' => 'Energy source associated with an energy expense.',
+                'selection'   => [
+                    'gas',
+                    'fuel_oil',
+                    'electricity',
+                    'other'
+                ],
+                'visible'     => ['cost_type', '=', 'energy']
+            ],
+
+            'allocation_method' => [
+                'type'        => 'string',
+                'usage'       => 'text/plain:30',
+                'description' => 'Allocation method requested from the allocation provider.',
+                'selection'   => [
+                    'default',
+                    'consumption',
+                    'property_shares'
+                ],
+                'default'     => 'default'
+            ],
+
+            'hot_water_share' => [
+                'type'        => 'float',
+                'usage'       => 'amount/percent',
+                'description' => 'Share of the energy cost assigned to hot-water production.',
+                'visible'     => [
+                    ['consumption_type', '=', 'heating_and_hot_water'],
+                    ['cost_type', '=', 'energy']
+                ]
+            ],
+
             'consumption_statement_id' => [
                 'type'           => 'many2one',
                 'foreign_object' => 'realestate\utility\energy\ConsumptionStatement',
@@ -183,6 +251,25 @@ class ConsumptionStatementSubmissionLine extends \equal\orm\Model {
                     'id'   => $account['apportionment_id']['id'],
                     'name' => $account['apportionment_id']['name']
                 ];
+            }
+        }
+
+        $calculation_method = $event['calculation_method']
+            ?? $values['calculation_method']
+            ?? 'total_amount';
+        $quantity = (float) ($event['quantity'] ?? $values['quantity'] ?? 0.0);
+        if($quantity !== 0.0) {
+            if($calculation_method === 'unit_price') {
+                $unit_price = (float) ($event['unit_price'] ?? $values['unit_price'] ?? 0.0);
+                if($unit_price !== 0.0) {
+                    $result['amount'] = round($quantity * $unit_price, 2);
+                }
+            }
+            else {
+                $amount = (float) ($event['amount'] ?? $values['amount'] ?? 0.0);
+                if($amount !== 0.0) {
+                    $result['unit_price'] = round($amount / $quantity, 5);
+                }
             }
         }
 

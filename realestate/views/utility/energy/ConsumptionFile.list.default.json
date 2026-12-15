@@ -6,6 +6,8 @@
             {"type": "field", "value": "condo_id", "width": "30%"},
             {"type": "field", "value": "suppliership_id", "width": "30%"},
             {"type": "field", "value": "code", "width": "20%"},
+            {"type": "field", "value": "has_collective_heating", "width": "10%"},
+            {"type": "field", "value": "has_collective_hot_water", "width": "10%"},
             {"type": "field", "value": "status", "width": "20%"}
         ]
     }

@@ -44,6 +44,16 @@
             },
             {
                 "type": "field",
+                "value": "has_collective_heating",
+                "width": "10%"
+            },
+            {
+                "type": "field",
+                "value": "has_collective_hot_water",
+                "width": "10%"
+            },
+            {
+                "type": "field",
                 "value": "statement_total",
                 "width": "10%"
             },

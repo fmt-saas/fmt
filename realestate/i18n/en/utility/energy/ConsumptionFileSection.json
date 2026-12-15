@@ -3,8 +3,17 @@
     "plural": "Consumption file sections",
     "description": "Accounting section used to allocate consumption statement amounts.",
     "model": {
-        "name": {"label": "Name", "description": "Name identifying the section.", "help": "The name must be unique within the consumption file."},
+        "name": {"label": "Consumption type", "description": "Consumption category concerned by the section.", "help": "Several sections may use the same category when their cost type, energy source or account differs.", "selection": {"heating": "Heating", "heating_and_hot_water": "Heating and hot water", "hot_water": "Hot water", "cold_water": "Cold water"}},
+        "label": {"label": "Provider label", "description": "Custom label communicated to the allocation provider.", "help": "Enter the wording expected by the provider."},
+        "cost_type": {"label": "Cost type", "description": "Nature of the expense.", "help": "Select the type of cost represented by this section.", "selection": {"energy": "Energy supply", "electricity": "Auxiliary electricity", "water": "Water supply", "maintenance": "Maintenance", "provision": "Provision", "management_fees": "Management fees", "miscellaneous": "Miscellaneous"}},
+        "energy_source": {"label": "Energy source", "description": "Energy source associated with the expense.", "help": "Required for energy-supply costs.", "selection": {"gas": "Gas", "fuel_oil": "Fuel oil", "electricity": "Electricity", "other": "Other"}},
+        "allocation_method": {"label": "Allocation method", "description": "Allocation method requested from the provider.", "help": "This instruction does not replace the accounting apportionment.", "selection": {"default": "Default rules", "consumption": "Measured consumption", "property_shares": "Property shares"}},
+        "calculation_method": {"label": "Calculation method", "description": "Method used to determine the submitted amount.", "help": "Choose a total amount or a unit price.", "selection": {"total_amount": "Total amount", "unit_price": "Unit price"}},
+        "hot_water_share": {"label": "Hot-water share", "description": "Share of the common energy cost assigned to hot-water production.", "help": "Leave empty when the proportion is unknown; zero is an explicit 0%."},
+        "description": {"label": "Additional instructions", "description": "Additional instructions communicated to the provider.", "help": "Enter any information useful for allocating this expense."},
+        "units": {"label": "Unit", "description": "Measurement unit used for quantities.", "help": "Select the unit communicated to the provider.", "selection": {"m3": "m³", "l": "l", "hl": "hl", "kWh": "kWh"}},
         "accounting_account_id": {"label": "Accounting account", "description": "Accounting account associated with the section.", "help": "The account must belong to the file condominium and may provide the default apportionment."},
+        "apportionment_id": {"label": "Accounting apportionment", "description": "Accounting apportionment associated with the section.", "help": "This remains distinct from the allocation method requested from the provider."},
         "condo_id": {"label": "Condominium", "description": "Condominium the section belongs to.", "help": "This value is inherited from the consumption file."},
         "consumption_file_id": {"label": "Consumption file", "description": "Consumption file the section belongs to.", "help": "The file must belong to the same condominium."}
     },

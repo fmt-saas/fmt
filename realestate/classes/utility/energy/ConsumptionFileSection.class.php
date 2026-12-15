@@ -34,6 +34,79 @@ class ConsumptionFileSection extends \equal\orm\Model {
                 'required'    => true
             ],
 
+            'label' => [
+                'type'        => 'string',
+                'usage'       => 'text/plain:100',
+                'description' => 'Custom label communicated to the allocation provider.'
+            ],
+
+            'cost_type' => [
+                'type'        => 'string',
+                'usage'       => 'text/plain:30',
+                'description' => 'Nature of the expense communicated to the allocation provider.',
+                'selection'   => [
+                    'energy',
+                    'electricity',
+                    'water',
+                    'maintenance',
+                    'provision',
+                    'management_fees',
+                    'miscellaneous'
+                ]
+            ],
+
+            'energy_source' => [
+                'type'        => 'string',
+                'usage'       => 'text/plain:20',
+                'description' => 'Energy source associated with an energy expense.',
+                'selection'   => [
+                    'gas',
+                    'fuel_oil',
+                    'electricity',
+                    'other'
+                ],
+                'visible'     => ['cost_type', '=', 'energy']
+            ],
+
+            'allocation_method' => [
+                'type'        => 'string',
+                'usage'       => 'text/plain:30',
+                'description' => 'Allocation method requested from the allocation provider.',
+                'selection'   => [
+                    'default',
+                    'consumption',
+                    'property_shares'
+                ],
+                'default'     => 'default'
+            ],
+
+            'calculation_method' => [
+                'type'        => 'string',
+                'usage'       => 'text/plain:20',
+                'description' => 'Method used to determine the submitted amount.',
+                'selection'   => [
+                    'total_amount',
+                    'unit_price'
+                ],
+                'default'     => 'total_amount'
+            ],
+
+            'hot_water_share' => [
+                'type'        => 'float',
+                'usage'       => 'amount/percent',
+                'description' => 'Share of the energy cost assigned to hot-water production.',
+                'visible'     => [
+                    ['name', '=', 'heating_and_hot_water'],
+                    ['cost_type', '=', 'energy']
+                ]
+            ],
+
+            'description' => [
+                'type'        => 'string',
+                'usage'       => 'text/plain',
+                'description' => 'Additional instructions communicated to the allocation provider.'
+            ],
+
             'units' => [
                 'type'        => 'string',
                 'usage'       => 'text/plain:20',
@@ -78,10 +151,15 @@ class ConsumptionFileSection extends \equal\orm\Model {
         ];
     }
 
-    public function getUnique() {
+    public function getUniques(): array {
         return [
-            ['consumption_file_id', 'name'],
-            ['consumption_file_id', 'accounting_account_id']
+            [
+                'consumption_file_id',
+                'name',
+                'cost_type',
+                'energy_source',
+                'accounting_account_id'
+            ]
         ];
     }
 
@@ -169,46 +247,20 @@ class ConsumptionFileSection extends \equal\orm\Model {
     }
 
     protected static function doSyncDraftAllocations($self) {
-        $self->read(['consumption_file_id', 'condo_id', 'accounting_account_id']);
+        $self->read(['consumption_file_id']);
         foreach($self as $section_id => $section) {
-            if(!$section['consumption_file_id'] || !$section['condo_id'] || !$section['accounting_account_id']) {
+            if(!$section['consumption_file_id']) {
                 continue;
             }
 
-            $account = Account::id($section['accounting_account_id'])
-                ->read(['apportionment_id'])
-                ->first();
-            $apportionment_id = $account ? $account['apportionment_id'] : null;
-
-            $statements = ConsumptionStatement::search([
+            $statement_ids = ConsumptionStatement::search([
                     ['consumption_file_id', '=', $section['consumption_file_id']],
                     ['status', '=', 'draft']
                 ])
-                ->read(['id']);
+                ->ids();
 
-            foreach($statements as $statement_id => $statement) {
-                $submissionLine = ConsumptionStatementSubmissionLine::search([
-                        ['consumption_statement_id', '=', $statement_id],
-                        ['consumption_file_section_id', '=', $section_id]
-                    ])
-                    ->first();
-
-                $values = [
-                    'condo_id'         => $section['condo_id'],
-                    'account_id'       => $section['accounting_account_id'],
-                    'apportionment_id' => $apportionment_id
-                ];
-
-                if($submissionLine) {
-                    ConsumptionStatementSubmissionLine::id($submissionLine['id'])->update($values);
-                    continue;
-                }
-
-                ConsumptionStatementSubmissionLine::create(array_merge($values, [
-                    'consumption_statement_id'    => $statement_id,
-                    'consumption_file_section_id' => $section_id,
-                    'amount'                      => 0.0
-                ]));
+            if(count($statement_ids)) {
+                ConsumptionStatement::ids($statement_ids)->do('sync_submission_lines');
             }
         }
     }

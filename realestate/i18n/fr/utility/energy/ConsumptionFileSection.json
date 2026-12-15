@@ -4,9 +4,9 @@
     "description": "Section comptable utilisée pour ventiler les montants des relevés de consommation.",
     "model": {
         "name": {
-            "label": "Nom",
-            "description": "Nom identifiant la section.",
-            "help": "Le nom doit être unique dans le dossier de consommation.",
+            "label": "Type de consommation",
+            "description": "Catégorie de consommation concernée par la section.",
+            "help": "Plusieurs sections peuvent utiliser la même catégorie si leur type de coût, leur source d'énergie ou leur compte diffère.",
             "selection": {
                 "heating": "Chauffage",
                 "heating_and_hot_water": "Chauffage et eau chaude",
@@ -14,7 +14,16 @@
                 "cold_water": "Eau froide"
             }
         },
+        "label": {"label": "Libellé répartiteur", "description": "Libellé personnalisé communiqué au répartiteur.", "help": "Saisissez le libellé attendu par le répartiteur."},
+        "cost_type": {"label": "Nature de la dépense", "description": "Nature de la dépense à communiquer.", "help": "Sélectionnez le type de coût représenté par cette section.", "selection": {"energy": "Fourniture d'énergie", "electricity": "Électricité auxiliaire", "water": "Fourniture d'eau", "maintenance": "Entretien", "provision": "Provision", "management_fees": "Frais de gestion", "miscellaneous": "Frais divers"}},
+        "energy_source": {"label": "Source d'énergie", "description": "Source d'énergie associée à la dépense.", "help": "Renseignez-la pour les coûts de fourniture d'énergie.", "selection": {"gas": "Gaz", "fuel_oil": "Mazout", "electricity": "Électricité", "other": "Autre"}},
+        "allocation_method": {"label": "Mode de répartition", "description": "Mode de répartition demandé au répartiteur.", "help": "Cette instruction ne remplace pas la clé de répartition comptable.", "selection": {"default": "Règles générales", "consumption": "Consommations relevées", "property_shares": "Quotes-parts de propriété"}},
+        "calculation_method": {"label": "Mode de calcul", "description": "Mode de détermination du montant communiqué.", "help": "Choisissez un montant total ou un prix unitaire.", "selection": {"total_amount": "Montant total", "unit_price": "Prix unitaire"}},
+        "hot_water_share": {"label": "Part eau chaude", "description": "Part du coût énergétique commun affectée à la production d'eau chaude.", "help": "Laissez vide si la proportion est inconnue ; zéro signifie explicitement 0 %."},
+        "description": {"label": "Instructions complémentaires", "description": "Instructions complémentaires communiquées au répartiteur.", "help": "Saisissez toute information utile à la répartition de cette dépense."},
+        "units": {"label": "Unité", "description": "Unité de mesure des quantités.", "help": "Sélectionnez l'unité communiquée au répartiteur.", "selection": {"m3": "m³", "l": "l", "hl": "hl", "kWh": "kWh"}},
         "accounting_account_id": {"label": "Compte comptable", "description": "Compte comptable associé à la section.", "help": "Le compte doit appartenir à la copropriété et peut fournir la clé de répartition par défaut."},
+        "apportionment_id": {"label": "Clé de répartition comptable", "description": "Clé de répartition comptable associée à la section.", "help": "Elle reste distincte du mode de répartition demandé au répartiteur."},
         "condo_id": {"label": "Copropriété", "description": "Copropriété à laquelle la section appartient.", "help": "Cette valeur est héritée du dossier de consommation."},
         "consumption_file_id": {"label": "Dossier de consommation", "description": "Dossier auquel la section appartient.", "help": "Le dossier doit appartenir à la même copropriété."}
     },

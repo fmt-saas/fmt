@@ -3,8 +3,17 @@
     "plural": "Secties van verbruiksdossiers",
     "description": "Boekhoudkundige sectie voor de verdeling van bedragen van verbruiksafrekeningen.",
     "model": {
-        "name": {"label": "Naam", "description": "Naam die de sectie identificeert.", "help": "De naam moet uniek zijn binnen het verbruiksdossier."},
+        "name": {"label": "Verbruikstype", "description": "Verbruikscategorie waarop de sectie betrekking heeft.", "help": "Meerdere secties mogen dezelfde categorie gebruiken als kostensoort, energiebron of rekening verschilt.", "selection": {"heating": "Verwarming", "heating_and_hot_water": "Verwarming en warm water", "hot_water": "Warm water", "cold_water": "Koud water"}},
+        "label": {"label": "Label voor verdeler", "description": "Aangepast label dat aan de verdeler wordt meegedeeld.", "help": "Voer de door de verdeler verwachte benaming in."},
+        "cost_type": {"label": "Kostensoort", "description": "Aard van de meegedeelde uitgave.", "help": "Selecteer het type kosten van deze sectie.", "selection": {"energy": "Energielevering", "electricity": "Hulpelektriciteit", "water": "Waterlevering", "maintenance": "Onderhoud", "provision": "Voorziening", "management_fees": "Beheerkosten", "miscellaneous": "Diverse kosten"}},
+        "energy_source": {"label": "Energiebron", "description": "Energiebron van de uitgave.", "help": "Vul dit in voor energieleveringskosten.", "selection": {"gas": "Gas", "fuel_oil": "Stookolie", "electricity": "Elektriciteit", "other": "Andere"}},
+        "allocation_method": {"label": "Verdelingsmethode", "description": "Verdelingsmethode die aan de verdeler wordt gevraagd.", "help": "Deze instructie vervangt de boekhoudkundige verdeelsleutel niet.", "selection": {"default": "Algemene regels", "consumption": "Gemeten verbruik", "property_shares": "Eigendomsaandelen"}},
+        "calculation_method": {"label": "Berekeningsmethode", "description": "Methode om het meegedeelde bedrag te bepalen.", "help": "Kies een totaalbedrag of een eenheidsprijs.", "selection": {"total_amount": "Totaalbedrag", "unit_price": "Eenheidsprijs"}},
+        "hot_water_share": {"label": "Aandeel warm water", "description": "Aandeel van de gemeenschappelijke energiekost voor warmwaterproductie.", "help": "Laat leeg als het aandeel onbekend is; nul betekent uitdrukkelijk 0%."},
+        "description": {"label": "Aanvullende instructies", "description": "Aanvullende instructies voor de verdeler.", "help": "Voer alle nuttige informatie voor de verdeling van deze uitgave in."},
+        "units": {"label": "Eenheid", "description": "Meeteenheid voor hoeveelheden.", "help": "Selecteer de eenheid die aan de verdeler wordt meegedeeld.", "selection": {"m3": "m³", "l": "l", "hl": "hl", "kWh": "kWh"}},
         "accounting_account_id": {"label": "Boekhoudrekening", "description": "Boekhoudrekening die aan de sectie is gekoppeld.", "help": "De rekening moet tot de mede-eigendom behoren en kan de standaardverdeelsleutel leveren."},
+        "apportionment_id": {"label": "Boekhoudkundige verdeelsleutel", "description": "Boekhoudkundige verdeelsleutel van de sectie.", "help": "Deze blijft onderscheiden van de aan de verdeler gevraagde methode."},
         "condo_id": {"label": "Mede-eigendom", "description": "Mede-eigendom waartoe de sectie behoort.", "help": "Deze waarde wordt overgenomen van het verbruiksdossier."},
         "consumption_file_id": {"label": "Verbruiksdossier", "description": "Verbruiksdossier waartoe de sectie behoort.", "help": "Het dossier moet tot dezelfde mede-eigendom behoren."}
     },
