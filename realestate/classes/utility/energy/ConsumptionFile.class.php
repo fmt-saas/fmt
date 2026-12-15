@@ -33,7 +33,7 @@ class ConsumptionFile extends \equal\orm\Model {
             'has_suppliership' => [
                 'type'              => 'boolean',
                 'description'       => 'Does the consumption file related to a Supplier (repartitor).',
-                'default'           => false
+                'default'           => true
             ],
 
             'suppliership_id' => [
@@ -76,21 +76,6 @@ class ConsumptionFile extends \equal\orm\Model {
                 'usage'       => 'amount/percent',
                 'description' => 'Fixed share applied to heating costs; the variable share is the complement to 100%.',
                 'visible'     => ['has_collective_heating', '=', true]
-            ],
-
-            'fixed_share_hot_water' => [
-                'type'        => 'float',
-                'usage'       => 'amount/percent',
-                'description' => 'Fixed share applied to hot-water costs; the variable share is the complement to 100%.',
-                'default'     => 0.0,
-                'visible'     => ['has_collective_hot_water', '=', true]
-            ],
-
-            'fixed_share_cold_water' => [
-                'type'        => 'float',
-                'usage'       => 'amount/percent',
-                'description' => 'Fixed share applied to cold-water costs; the variable share is the complement to 100%.',
-                'default'     => 0.0
             ],
 
             'has_deduct_advances' => [
