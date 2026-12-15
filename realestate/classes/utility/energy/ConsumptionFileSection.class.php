@@ -271,8 +271,18 @@ class ConsumptionFileSection extends \equal\orm\Model {
             $section_values = array_merge($values, $event);
             $code = $section_values['code'] ?? null;
             $cost_type_field = $cost_type_fields[$code] ?? null;
-            $result['cost_type'] = $cost_type_field ? ($section_values[$cost_type_field] ?? null) : null;
-            if($result['cost_type'] !== 'heating') {
+            $cost_type = $cost_type_field ? ($section_values[$cost_type_field] ?? null) : null;
+            $result['cost_type'] = $cost_type;
+
+            if(array_key_exists('code', $event)) {
+                $columns = self::getColumns();
+                $result['cost_type'] = [
+                    'value'     => $cost_type,
+                    'selection' => $cost_type_field ? ($columns[$cost_type_field]['selection'] ?? []) : []
+                ];
+            }
+
+            if($cost_type !== 'heating') {
                 $result['energy_source'] = null;
             }
         }

@@ -244,7 +244,7 @@
                                                 "type": "field",
                                                 "value": "allocation_provider_information",
                                                 "width": "100%",
-                                                "heigh": "500"
+                                                "height": "500"
                                             }
                                         ]
                                     }
