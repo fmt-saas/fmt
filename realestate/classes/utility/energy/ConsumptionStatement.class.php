@@ -1451,20 +1451,6 @@ class ConsumptionStatement extends \equal\orm\Model {
     protected static function onaftercreate($self, $values) {
         $self->read(['state', 'status', 'consumption_file_id']);
 
-        $draft_statement_ids = [];
-        foreach($self as $id => $consumptionStatement) {
-            if(
-                $consumptionStatement['state'] === 'draft'
-                && $consumptionStatement['status'] === 'draft'
-                && $consumptionStatement['consumption_file_id']
-            ) {
-                $draft_statement_ids[] = $id;
-            }
-        }
-        if(count($draft_statement_ids)) {
-            self::ids($draft_statement_ids)->do('sync_file_configuration');
-        }
-
         foreach($self as $id => $consumptionStatement) {
             if($consumptionStatement['state'] <> 'draft') {
                 continue;
@@ -1486,7 +1472,7 @@ class ConsumptionStatement extends \equal\orm\Model {
         }
     }
 
-    protected static function oninstantiate($self) {
+    protected static function onafterinstantiate($self) {
         $self->do('sync_submission_lines');
     }
 
