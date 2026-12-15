@@ -29,13 +29,13 @@
             "selection": {
                 "condo": "Copropriété",
                 "agency": "Agence",
-                "ownership": "Propriété",
+                "ownership": "Dossier de Propriété",
                 "owner": "Propriétaire",
                 "suppliership": "Relation fournisseur"
             }
         },
         "ownership_id": {
-            "label": "Propriété",
+            "label": "Dossier de Propriété",
             "description": "Propriété ou lot concerné par le nœud.",
             "help": ""
         },

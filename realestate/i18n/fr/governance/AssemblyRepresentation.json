@@ -19,7 +19,7 @@
             "help": "Personne physiquement présente et validée pour l'assemblée."
         },
         "ownership_id": {
-            "label": "Propriété",
+            "label": "Dossier de Propriété",
             "description": "Dossier de propriété représenté.",
             "help": "Lot ou groupe de lots dont les droits sont exercés."
         },

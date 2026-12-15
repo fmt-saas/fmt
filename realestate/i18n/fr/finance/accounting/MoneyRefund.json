@@ -43,7 +43,7 @@
             "help": ""
         },
         "ownership_id": {
-            "label": "Propriété",
+            "label": "Dossier de Propriété",
             "description": "Propriétaire concerné (pour un remboursement copropriétaire).",
             "help": ""
         },
