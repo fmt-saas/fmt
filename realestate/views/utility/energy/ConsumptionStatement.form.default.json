@@ -176,44 +176,43 @@
                                     {
                                         "width": "50%",
                                         "items": [
-                                            {"type": "field", "value": "condo_id", "width": "50%", "widget": {"header": {"actions": {"ACTION.CREATE": false}}}},
+                                            {"type": "field", "value": "condo_id", "width": "33%", "widget": {"header": {"actions": {"ACTION.CREATE": false}}}},
+                                            {"type": "field", "value": "description", "width": "66%"},
                                             {"type": "field", "value": "consumption_file_id", "width": "50%"},
-                                            {"type": "field", "value": "description", "width": "100%"},
-
                                             {"type": "field", "value": "fiscal_year_id", "width": "50%", "visible": false, "readonly": true},
                                             {"type": "field", "value": "fiscal_period_id", "width": "50%", "visible": false, "readonly": true},
-
                                             {"type": "field", "value": "date_from", "width": "50%"},
                                             {"type": "field", "value": "date_to", "width": "50%"},
-
-                                            {"type": "field", "value": "has_collective_heating", "width": "50%"},
-                                            {"type": "field", "value": "fixed_share_heating", "width": "50%", "visible": ["has_collective_heating", "=", true]},
-                                            {"type": "field", "value": "has_collective_hot_water", "width": "50%"},
-                                            {"type": "field", "value": "fixed_share_hot_water", "width": "50%", "visible": ["has_collective_hot_water", "=", true]},
-                                            {"type": "field", "value": "hot_water_cost_method", "width": "50%", "visible": ["has_collective_hot_water", "=", true]},
-                                            {"type": "field", "value": "hot_water_unit_price", "width": "25%", "visible": ["hot_water_cost_method", "=", "unit_price"]},
-                                            {"type": "field", "value": "hot_water_unit", "width": "25%", "visible": ["hot_water_cost_method", "=", "unit_price"]},
-                                            {"type": "field", "value": "fixed_share_cold_water", "width": "50%"},
-                                            {"type": "field", "value": "has_deduct_advances", "width": "50%"},
-                                            {"type": "field", "value": "submission_description", "width": "100%"},
-
-                                            {"type": "field", "value": "consumption_meter_id", "width": "50%", "visible": false},
-                                            {"type": "field", "value": "posting_date", "width": "50%", "visible": false}
+                                            {"type": "field", "value": "submission_description", "width": "100%"}
                                         ]
                                     },
                                     {
-                                        "width": "25%",
-                                        "items": []
-                                    },
-                                    {
-                                        "width": "25%",
+                                        "width": "50%",
                                         "items": [
-                                            {"type": "field", "value": "posting_date", "width": "100%"},
+                                            {"type": "field", "value": "has_collective_heating", "width": "50%"},
+                                            {"type": "field", "value": "fixed_share_heating", "width": "50%", "visible": ["has_collective_heating", "=", true]},
+                                            {"type": "label", "value": "", "width": "50%", "visible": ["has_collective_heating", "=", false]},
+
+                                            {"type": "field", "value": "has_collective_hot_water", "width": "50%"},
+                                            {"type": "field", "value": "fixed_share_hot_water", "width": "25%", "visible": ["has_collective_hot_water", "=", true]},
+                                            {"type": "field", "value": "hot_water_cost_method", "width": "25%", "visible": ["has_collective_hot_water", "=", true]},
+                                            {"type": "label", "value": "", "width": "50%", "visible": ["has_collective_hot_water", "=", false]},
+
+                                            {"type": "field", "value": "hot_water_unit_price", "width": "25%", "visible": ["hot_water_cost_method", "=", "unit_price"]},
+                                            {"type": "field", "value": "hot_water_unit", "width": "25%", "visible": ["hot_water_cost_method", "=", "unit_price"]},
+                                            {"type": "label", "value": "", "width": "50%", "visible": ["hot_water_cost_method", "<>", "unit_price"]},
+
+                                            {"type": "field", "value": "fixed_share_cold_water", "width": "50%"},
+                                            {"type": "field", "value": "has_deduct_advances", "width": "50%"},
+
                                             {"type": "field", "value": "statement_total", "width": "100%"},
                                             {"type": "field", "value": "document_id", "width": "100%", "widget": {"readonly": true}},
                                             {"type": "field", "value": "has_shared_document", "width": "100%", "visible": ["document_id", "<>", null]},
                                             {"type": "field", "value": "misc_operation_id", "width": "100%", "visible": ["misc_operation_id", "<>", null]},
-                                            {"type": "field", "value": "status", "width": "50%", "visible": false}
+                                            {"type": "field", "value": "status", "width": "50%", "visible": false},
+                                            {"type": "field", "value": "consumption_meter_id", "width": "50%", "visible": false},
+                                            {"type": "field", "value": "posting_date", "width": "50%", "visible": false}
+
                                         ]
                                     }
                                 ]
