@@ -26,7 +26,7 @@
             "visible": ["status", "=", "proforma"],
             "params": {
                 "entity": "realestate\\funding\\FundRequestExecution",
-                "action": "cancel",
+                "transition": "cancel",
                 "ids": []
             },
             "confirm": true
