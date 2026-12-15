@@ -123,23 +123,20 @@ class ConsumptionStatement extends \equal\orm\Model {
             'has_collective_heating' => [
                 'type'        => 'boolean',
                 'description' => 'Indicates whether the condominium has collective heating for this statement.',
-                'default'     => false,
-                'onupdate'    => 'onupdateSubmissionConfiguration'
+                'default'     => false
             ],
 
             'has_collective_hot_water' => [
                 'type'        => 'boolean',
                 'description' => 'Indicates whether the condominium has collective hot-water production for this statement.',
-                'default'     => false,
-                'onupdate'    => 'onupdateSubmissionConfiguration'
+                'default'     => false
             ],
 
             'fixed_share_heating' => [
                 'type'        => 'float',
                 'usage'       => 'amount/percent',
                 'description' => 'Fixed share applied to heating costs; the variable share is the complement to 100%.',
-                'visible'     => ['has_collective_heating', '=', true],
-                'onupdate'    => 'onupdateSubmissionConfiguration'
+                'visible'     => ['has_collective_heating', '=', true]
             ],
 
             'fixed_share_hot_water' => [
@@ -147,23 +144,20 @@ class ConsumptionStatement extends \equal\orm\Model {
                 'usage'       => 'amount/percent',
                 'description' => 'Fixed share applied to hot-water costs; the variable share is the complement to 100%.',
                 'default'     => 0.0,
-                'visible'     => ['has_collective_hot_water', '=', true],
-                'onupdate'    => 'onupdateSubmissionConfiguration'
+                'visible'     => ['has_collective_hot_water', '=', true]
             ],
 
             'fixed_share_cold_water' => [
                 'type'        => 'float',
                 'usage'       => 'amount/percent',
                 'description' => 'Fixed share applied to cold-water costs; the variable share is the complement to 100%.',
-                'default'     => 0.0,
-                'onupdate'    => 'onupdateSubmissionConfiguration'
+                'default'     => 0.0
             ],
 
             'has_deduct_advances' => [
                 'type'        => 'boolean',
                 'description' => 'Indicates whether advances are deducted without creating allocation lines.',
-                'default'     => false,
-                'onupdate'    => 'onupdateSubmissionConfiguration'
+                'default'     => false
             ],
 
             'hot_water_cost_method' => [
@@ -175,16 +169,14 @@ class ConsumptionStatement extends \equal\orm\Model {
                     'unit_price'
                 ],
                 'default'     => 'provider_calculated',
-                'visible'     => ['has_collective_hot_water', '=', true],
-                'onupdate'    => 'onupdateSubmissionConfiguration'
+                'visible'     => ['has_collective_hot_water', '=', true]
             ],
 
             'hot_water_unit_price' => [
                 'type'        => 'float',
                 'usage'       => 'amount/money:5',
                 'description' => 'Unit price of hot-water production, excluding the water supply cost.',
-                'visible'     => ['hot_water_cost_method', '=', 'unit_price'],
-                'onupdate'    => 'onupdateSubmissionConfiguration'
+                'visible'     => ['hot_water_cost_method', '=', 'unit_price']
             ],
 
             'hot_water_unit' => [
@@ -194,15 +186,13 @@ class ConsumptionStatement extends \equal\orm\Model {
                     'hl',
                     'm3'
                 ],
-                'visible'     => ['hot_water_cost_method', '=', 'unit_price'],
-                'onupdate'    => 'onupdateSubmissionConfiguration'
+                'visible'     => ['hot_water_cost_method', '=', 'unit_price']
             ],
 
             'submission_description' => [
                 'type'        => 'string',
                 'usage'       => 'text/plain',
-                'description' => 'Additional instructions concerning the submission to the allocation provider.',
-                'onupdate'    => 'onupdateSubmissionConfiguration'
+                'description' => 'Additional instructions concerning the submission to the allocation provider.'
             ],
 
             'consumption_statement_calculation_lines_ids' => [
@@ -226,8 +216,7 @@ class ConsumptionStatement extends \equal\orm\Model {
                 'foreign_object' => 'realestate\utility\energy\ConsumptionStatementSubmissionLine',
                 'foreign_field'  => 'consumption_statement_id',
                 'description'    => 'Submitted amounts of the consumption statement.',
-                'domain'         => ['condo_id', '=', 'object.condo_id'],
-                'onupdate'       => 'onupdateSubmissionConfiguration'
+                'domain'         => ['condo_id', '=', 'object.condo_id']
             ],
 
             'allocation_provider_information' => [
@@ -272,6 +261,7 @@ class ConsumptionStatement extends \equal\orm\Model {
                             'has_consistent_dates',
                             'submission_lines_have_apportionment'
                         ],
+                        'onafter'     => 'onafterMarkProforma',
                         'status'      => 'proforma'
                     ]
                 ]
@@ -494,10 +484,6 @@ class ConsumptionStatement extends \equal\orm\Model {
                 'submission_description'          => ['is_editable']
             ]
         ];
-    }
-
-    protected static function onupdateSubmissionConfiguration($self) {
-        $self->do('sync_allocation_provider_information');
     }
 
     protected static function onupdateDateTo($self) {
@@ -1407,8 +1393,14 @@ class ConsumptionStatement extends \equal\orm\Model {
         }
     }
 
+    protected static function onafterMarkProforma($self) {
+        $self->do('sync_allocation_provider_information');
+    }
+
     protected static function onafterSend($self) {
-        $self->do('generate_statement_lines');
+        $self
+            ->do('sync_allocation_provider_information')
+            ->do('generate_statement_lines');
     }
 
     protected static function onbeforeEncode($self) {
@@ -1474,8 +1466,7 @@ class ConsumptionStatement extends \equal\orm\Model {
 
     protected static function onafterinstantiate($self) {
         $self
-            ->do('sync_submission_lines')
-            ->do('sync_allocation_provider_information');
+            ->do('sync_submission_lines');
     }
 
     protected static function onbeforeupdate($self, $values) {
@@ -1516,8 +1507,7 @@ class ConsumptionStatement extends \equal\orm\Model {
 
         $self
             ->do('sync_file_configuration')
-            ->do('sync_submission_lines')
-            ->do('sync_allocation_provider_information');
+            ->do('sync_submission_lines');
     }
 
     private static function getFileSubmissionConfiguration(int $consumption_file_id): array {
