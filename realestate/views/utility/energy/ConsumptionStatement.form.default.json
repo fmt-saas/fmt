@@ -243,7 +243,8 @@
                                             {
                                                 "type": "field",
                                                 "value": "allocation_provider_information",
-                                                "width": "100%"
+                                                "width": "100%",
+                                                "heigh": "500"
                                             }
                                         ]
                                     }

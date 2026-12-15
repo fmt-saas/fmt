@@ -5,6 +5,7 @@
     "model": {
         "condo_id": {"label": "Copropriété", "description": "Copropriété concernée par le dossier de consommation.", "help": "Sélectionnez la copropriété propriétaire de cette configuration."},
         "accounting_account_id": {"label": "Compte comptable", "description": "Compte comptable utilisé pour le décompte de consommation.", "help": "Sélectionnez le compte de décompte de consommation appartenant à la copropriété choisie."},
+        "has_suppliership": {"label": "Avec contrat fournisseur", "description": "Indique si le dossier de consommation est associé à un contrat fournisseur.", "help": "Désactivez cette option lorsque le dossier n'est lié à aucun fournisseur répartiteur."},
         "suppliership_id": {"label": "Contrat fournisseur", "description": "Contrat fournisseur associé au dossier.", "help": "Le contrat doit appartenir à la copropriété sélectionnée."},
         "code": {"label": "Code", "description": "Code identifiant le dossier de consommation.", "help": "Saisissez l'identifiant utilisé pour cette configuration fournisseur."},
         "description": {"label": "Description par défaut", "description": "Description proposée aux relevés liés à ce dossier.", "help": "Saisissez la description proposée lors de la création d'un relevé."},
