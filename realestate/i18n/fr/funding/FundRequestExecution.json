@@ -88,7 +88,7 @@
             "description": "Workflow (brouillon, exécuté, annulé).",
             "help": "",
             "selection": {
-                "proforma": "Préparation",
+                "proforma": "Proforma",
                 "posted": "Exécuté",
                 "cancelled": "Annulé"
             }

@@ -22,7 +22,7 @@
             "id": "action.cancel_proforma",
             "label": "Cancel proforma",
             "description": "Cancel the proforma fund request execution. This action cannot be undone.",
-            "controller": "core_model_do",
+            "controller": "core_model_transition",
             "visible": ["status", "=", "proforma"],
             "params": {
                 "entity": "realestate\\funding\\FundRequestExecution",
