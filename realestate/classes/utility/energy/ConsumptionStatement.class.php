@@ -1231,9 +1231,8 @@ class ConsumptionStatement extends \equal\orm\Model {
                 'realestate_utility_energy_ConsumptionStatement_render-html',
                 ['id' => $id]
             );
-            self::id($id)->update([
-                'allocation_provider_information' => $html
-            ]);
+            self::id($id)
+                ->write(['allocation_provider_information' => $html]);
         }
     }
 
@@ -1451,6 +1450,8 @@ class ConsumptionStatement extends \equal\orm\Model {
     protected static function onaftercreate($self, $values) {
         $self->read(['state', 'status', 'consumption_file_id']);
 
+        $self->do('sync_file_configuration');
+
         foreach($self as $id => $consumptionStatement) {
             if($consumptionStatement['state'] <> 'draft') {
                 continue;
@@ -1512,8 +1513,9 @@ class ConsumptionStatement extends \equal\orm\Model {
             }
         }
 
-        $self->do('sync_file_configuration');
-        $self->do('sync_submission_lines');
+        $self
+            ->do('sync_file_configuration')
+            ->do('sync_submission_lines');
     }
 
     private static function getFileSubmissionConfiguration(int $consumption_file_id): array {
