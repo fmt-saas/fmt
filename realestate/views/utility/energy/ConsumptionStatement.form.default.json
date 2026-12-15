@@ -26,6 +26,20 @@
             "confirm": false
         },
         {
+            "id": "action.sync_allocation_provider_information",
+            "label": "Generate message to provider",
+            "icon": "sync",
+            "description": "Generate the message holding information to relay to provider.",
+            "controller": "core_model_do",
+            "visible": ["status", "in", ["draft", "proforma"]],
+            "params": {
+                "entity": "realestate\\utility\\energy\\ConsumptionStatement",
+                "action": "sync_allocation_provider_information",
+                "ids": []
+            },
+            "confirm": false
+        },
+        {
             "id": "action.mark_proforma",
             "label": "Mark proforma",
             "icon": "description",
