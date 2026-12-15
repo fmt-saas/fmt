@@ -147,11 +147,18 @@ class ConsumptionStatement extends \equal\orm\Model {
                 'visible'     => ['has_collective_hot_water', '=', true]
             ],
 
+            'has_collective_cold_water' => [
+                'type'        => 'boolean',
+                'description' => 'Indicates whether the condominium has collective hot-water production for this statement.',
+                'default'     => false
+            ],
+
             'fixed_share_cold_water' => [
                 'type'        => 'float',
                 'usage'       => 'amount/percent',
                 'description' => 'Fixed share applied to cold-water costs; the variable share is the complement to 100%.',
-                'default'     => 0.0
+                'default'     => 0.0,
+                'visible'     => ['has_collective_cold_water', '=', true]
             ],
 
             'has_deduct_advances' => [
