@@ -64,7 +64,8 @@
                             "ACTION.CREATE": false,
                             "ACTION.OPEN": false
                         }
-                    }
+                    },
+                    "limit": 10
                 }
             },
             {
