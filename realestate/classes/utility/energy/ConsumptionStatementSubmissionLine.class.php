@@ -56,13 +56,21 @@ class ConsumptionStatementSubmissionLine extends \equal\orm\Model {
                 'usage'       => 'text/plain:30',
                 'description' => 'Nature of the expense communicated to the allocation provider.',
                 'selection'   => [
-                    'energy',
-                    'electricity',
-                    'water',
                     'maintenance',
-                    'provision',
-                    'management_fees',
-                    'miscellaneous'
+                    'heating_provision',
+                    'miscellaneous',
+                    'heating',
+                    'electricity',
+                    'miscellaneous_management_fees',
+                    'water_heating',
+                    'hot_water',
+                    'miscellaneous_hot_water_fees',
+                    'water_softener',
+                    'fixed_water_fees',
+                    'water_provision',
+                    'cold_water',
+                    'water_cost_reduction',
+                    'cold_water_fees'
                 ]
             ],
 
@@ -76,7 +84,7 @@ class ConsumptionStatementSubmissionLine extends \equal\orm\Model {
                     'electricity',
                     'other'
                 ],
-                'visible'     => ['cost_type', '=', 'energy']
+                'visible'     => ['cost_type', '=', 'heating']
             ],
 
             'allocation_method' => [
@@ -97,7 +105,7 @@ class ConsumptionStatementSubmissionLine extends \equal\orm\Model {
                 'description' => 'Share of the energy cost assigned to hot-water production.',
                 'visible'     => [
                     ['consumption_type', '=', 'heating_and_hot_water'],
-                    ['cost_type', '=', 'energy']
+                    ['cost_type', '=', 'heating']
                 ]
             ],
 

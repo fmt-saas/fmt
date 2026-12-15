@@ -231,7 +231,7 @@ class ConsumptionStatement extends \equal\orm\Model {
 
             'allocation_provider_information' => [
                 'type'        => 'string',
-                'usage'       => 'text/plain',
+                'usage'       => 'text/html',
                 'description' => 'Submission-line summary for the allocation provider.'
             ],
 
@@ -1121,7 +1121,7 @@ class ConsumptionStatement extends \equal\orm\Model {
                 'id',
                 'consumption_file_sections_ids' => [
                     'condo_id',
-                    'name',
+                    'code',
                     'label',
                     'cost_type',
                     'energy_source',
@@ -1203,7 +1203,7 @@ class ConsumptionStatement extends \equal\orm\Model {
                 $values = [
                     'condo_id'          => $section['condo_id'],
                     'label'             => $section['label'],
-                    'consumption_type'  => $section['name'],
+                    'consumption_type'  => $section['code'],
                     'cost_type'         => $section['cost_type'],
                     'energy_source'     => $section['energy_source'],
                     'allocation_method' => $section['allocation_method'],
@@ -1225,161 +1225,14 @@ class ConsumptionStatement extends \equal\orm\Model {
     }
 
     protected static function doSyncAllocationProviderInformation($self) {
-        $self->read([
-            'has_collective_heating',
-            'has_collective_hot_water',
-            'fixed_share_heating',
-            'fixed_share_hot_water',
-            'fixed_share_cold_water',
-            'has_deduct_advances',
-            'hot_water_cost_method',
-            'hot_water_unit_price',
-            'hot_water_unit',
-            'submission_description',
-            'consumption_statement_submission_lines_ids' => [
-                'label',
-                'consumption_type',
-                'cost_type',
-                'energy_source',
-                'allocation_method',
-                'hot_water_share',
-                'description',
-                'account_id' => ['name', 'description'],
-                'calculation_method',
-                'amount',
-                'quantity',
-                'units',
-                'unit_price'
-            ]
-        ]);
-
-        $format_number = static function(float $value, int $precision): string {
-            $formatted_value = number_format($value, $precision, ',', '.');
-            if($precision > 0) {
-                $formatted_value = rtrim(rtrim($formatted_value, '0'), ',');
-            }
-            return $formatted_value;
-        };
-
-        foreach($self as $id => $consumptionStatement) {
-            $lines = [];
-
-            $fixed_shares = [];
-            if($consumptionStatement['has_collective_heating']) {
-                $fixed_shares[] = 'heating ' . $format_number((float) $consumptionStatement['fixed_share_heating'] * 100, 2) . '%';
-            }
-            if($consumptionStatement['has_collective_hot_water']) {
-                $fixed_shares[] = 'hot water ' . $format_number((float) $consumptionStatement['fixed_share_hot_water'] * 100, 2) . '%';
-            }
-            $fixed_shares[] = 'cold water ' . $format_number((float) $consumptionStatement['fixed_share_cold_water'] * 100, 2) . '%';
-            $lines[] = 'Fixed shares: ' . implode(', ', $fixed_shares) . '.';
-
-            if($consumptionStatement['has_collective_hot_water']) {
-                $method = str_replace('_', ' ', (string) $consumptionStatement['hot_water_cost_method']);
-                $method_details = $method;
-                if(
-                    $consumptionStatement['hot_water_cost_method'] === 'unit_price'
-                    && (float) $consumptionStatement['hot_water_unit_price'] !== 0.0
-                ) {
-                    $method_details .= ': '
-                        . $format_number((float) $consumptionStatement['hot_water_unit_price'], 5)
-                        . ' €';
-                    if($consumptionStatement['hot_water_unit']) {
-                        $method_details .= '/' . $consumptionStatement['hot_water_unit'];
-                    }
-                }
-                $lines[] = 'Hot-water production cost: ' . $method_details . '.';
-            }
-
-            $lines[] = 'Expenses:';
-            foreach($consumptionStatement['consumption_statement_submission_lines_ids'] as $submissionLine) {
-                $account = $submissionLine['account_id'];
-                $label = trim((string) $submissionLine['label']);
-                if($label === '' && $account) {
-                    $label = trim((string) ($account['description'] ?: $account['name']));
-                }
-                if($label === '') {
-                    $label = str_replace('_', ' ', (string) ($submissionLine['cost_type'] ?: $submissionLine['consumption_type']));
-                }
-
-                $classifiers = [];
-                foreach(['consumption_type', 'cost_type', 'energy_source'] as $field) {
-                    if($submissionLine[$field]) {
-                        $classifiers[] = str_replace('_', ' ', $submissionLine[$field]);
-                    }
-                }
-                if($submissionLine['allocation_method']) {
-                    $classifiers[] = 'allocation: ' . str_replace('_', ' ', $submissionLine['allocation_method']);
-                }
-
-                $details = [];
-                $amount = (float) $submissionLine['amount'];
-                $quantity = (float) $submissionLine['quantity'];
-                $unit_price = (float) $submissionLine['unit_price'];
-                if(
-                    $submissionLine['calculation_method'] === 'unit_price'
-                    && $unit_price !== 0.0
-                ) {
-                    $unit_price_label = $format_number($unit_price, 5) . ' €';
-                    if($submissionLine['units']) {
-                        $unit_price_label .= '/' . $submissionLine['units'];
-                    }
-                    $details[] = $unit_price_label;
-                    if($quantity !== 0.0) {
-                        $amount = round($quantity * $unit_price, 2);
-                    }
-                }
-                elseif($amount !== 0.0) {
-                    $details[] = $format_number($amount, 2) . ' €';
-                    if($quantity !== 0.0) {
-                        $unit_price_label = $format_number($amount / $quantity, 5) . ' €';
-                        if($submissionLine['units']) {
-                            $unit_price_label .= '/' . $submissionLine['units'];
-                        }
-                        $details[] = $unit_price_label;
-                    }
-                }
-
-                if($quantity !== 0.0) {
-                    $quantity_label = $format_number($quantity, 2);
-                    if($submissionLine['units']) {
-                        $quantity_label .= ' ' . $submissionLine['units'];
-                    }
-                    $details[] = 'quantity: ' . $quantity_label;
-                }
-                if($amount !== 0.0 && $submissionLine['calculation_method'] === 'unit_price') {
-                    $details[] = 'total: ' . $format_number($amount, 2) . ' €';
-                }
-                if(
-                    $consumptionStatement['hot_water_cost_method'] === 'energy_share'
-                    && $submissionLine['hot_water_share'] !== null
-                ) {
-                    $details[] = 'hot-water share: '
-                        . $format_number((float) $submissionLine['hot_water_share'] * 100, 2)
-                        . '%';
-                }
-
-                $description = trim((string) $submissionLine['description']);
-                if($description !== '') {
-                    $details[] = $description;
-                }
-
-                $classifiers_label = count($classifiers) ? ' [' . implode(', ', $classifiers) . ']' : '';
-                $details_label = count($details) ? ': ' . implode('; ', $details) : '';
-                $lines[] = '- ' . $label . $classifiers_label . $details_label;
-            }
-
-            $submission_description = trim((string) $consumptionStatement['submission_description']);
-            if($submission_description !== '') {
-                $lines[] = 'Additional instructions: ' . $submission_description;
-            }
-            $lines[] = $consumptionStatement['has_deduct_advances']
-                ? 'Deduct the advances from the statement.'
-                : 'Do not deduct advances from the statement.';
-            $lines[] = 'Please add the allocation provider\'s own fees.';
-
+        foreach($self->ids() as $id) {
+            $html = (string) \eQual::run(
+                'get',
+                'realestate_utility_energy_ConsumptionStatement_render-html',
+                ['id' => $id]
+            );
             self::id($id)->update([
-                'allocation_provider_information' => implode("\n", $lines)
+                'allocation_provider_information' => $html
             ]);
         }
     }

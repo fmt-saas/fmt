@@ -218,7 +218,7 @@ class ConsumptionFile extends \equal\orm\Model {
             'suppliership_id',
             'code',
             'consumption_file_sections_ids' => [
-                'name',
+                'code',
                 'accounting_account_id',
                 'condo_id',
                 'consumption_file_id'
@@ -239,7 +239,7 @@ class ConsumptionFile extends \equal\orm\Model {
             $has_complete_section = false;
             foreach($consumptionFile['consumption_file_sections_ids'] as $section) {
                 if(
-                    trim((string) $section['name'])
+                    trim((string) $section['code'])
                     && $section['accounting_account_id']
                     && $section['condo_id']
                     && $section['consumption_file_id']

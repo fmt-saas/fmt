@@ -14,16 +14,19 @@
                                         "items": [
                                             {"type": "field", "value": "condo_id", "width": "100%", "widget": {"header": {"actions": {"ACTION.CREATE": false}}}},
                                             {"type": "field", "value": "consumption_file_id", "width": "100%"},
-                                            {"type": "field", "value": "name", "width": "100%"},
+                                            {"type": "field", "value": "code", "width": "100%"},
                                             {"type": "field", "value": "label", "width": "100%"},
-                                            {"type": "field", "value": "cost_type", "width": "50%"},
-                                            {"type": "field", "value": "energy_source", "width": "50%", "visible": ["cost_type", "=", "energy"]},
+                                            {"type": "field", "value": "cost_type_heating", "width": "50%", "visible": ["code", "=", "heating"]},
+                                            {"type": "field", "value": "cost_type_heating_and_hot_water", "width": "50%", "visible": ["code", "=", "heating_and_hot_water"]},
+                                            {"type": "field", "value": "cost_type_hot_water", "width": "50%", "visible": ["code", "=", "hot_water"]},
+                                            {"type": "field", "value": "cost_type_cold_water", "width": "50%", "visible": ["code", "=", "cold_water"]},
+                                            {"type": "field", "value": "energy_source", "width": "50%", "visible": ["cost_type", "=", "heating"]},
                                             {"type": "field", "value": "allocation_method", "width": "50%"},
                                             {"type": "field", "value": "calculation_method", "width": "50%"},
                                             {"type": "field", "value": "accounting_account_id", "width": "50%"},
                                             {"type": "field", "value": "apportionment_id", "width": "50%"},
                                             {"type": "field", "value": "units", "width": "50%"},
-                                            {"type": "field", "value": "hot_water_share", "width": "50%", "visible": [["name", "=", "heating_and_hot_water"], ["cost_type", "=", "energy"]]},
+                                            {"type": "field", "value": "hot_water_share", "width": "50%", "visible": [["code", "=", "heating_and_hot_water"], ["cost_type", "=", "heating"]]},
                                             {"type": "field", "value": "description", "width": "100%"}
                                         ]
                                     }

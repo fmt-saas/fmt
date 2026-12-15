@@ -5,7 +5,7 @@
         "items": [
             {"type": "field", "value": "condo_id", "width": "10%", "visible": false},
             {"type": "field", "value": "consumption_file_id", "width": "20%", "visible": false},
-            {"type": "field", "value": "name", "width": "15%"},
+            {"type": "field", "value": "code", "width": "15%"},
             {"type": "field", "value": "label", "width": "15%"},
             {"type": "field", "value": "cost_type", "width": "15%"},
             {"type": "field", "value": "energy_source", "width": "10%"},

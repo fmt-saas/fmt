@@ -21,16 +21,22 @@ class ConsumptionFileSection extends \equal\orm\Model {
             ],
 
             'name' => [
+                'type'        => 'alias',
+                'alias'       => 'code',
+                'description' => 'Alias of the section code.'
+            ],
+
+            'code' => [
                 'type'        => 'string',
                 'usage'       => 'text/plain:30',
-                'description' => 'Name identifying the accounting section in the consumption file.',
+                'description' => 'Code identifying the accounting section in the consumption file.',
                 'selection'   => [
                     'heating',
                     'heating_and_hot_water',
                     'hot_water',
                     'cold_water'
                 ],
-                'multilang'   => true,
+                'dependents'  => ['cost_type'],
                 'required'    => true
             ],
 
@@ -41,18 +47,92 @@ class ConsumptionFileSection extends \equal\orm\Model {
             ],
 
             'cost_type' => [
-                'type'        => 'string',
+                'type'        => 'computed',
+                'result_type' => 'string',
                 'usage'       => 'text/plain:30',
                 'description' => 'Nature of the expense communicated to the allocation provider.',
+                'function'    => 'calcCostType',
                 'selection'   => [
-                    'energy',
-                    'electricity',
-                    'water',
                     'maintenance',
-                    'provision',
-                    'management_fees',
-                    'miscellaneous'
-                ]
+                    'heating_provision',
+                    'miscellaneous',
+                    'heating',
+                    'electricity',
+                    'miscellaneous_management_fees',
+                    'water_heating',
+                    'hot_water',
+                    'miscellaneous_hot_water_fees',
+                    'water_softener',
+                    'fixed_water_fees',
+                    'water_provision',
+                    'cold_water',
+                    'water_cost_reduction',
+                    'cold_water_fees'
+                ],
+                'store'       => true,
+                'readonly'    => true
+            ],
+
+            'cost_type_heating' => [
+                'type'        => 'string',
+                'usage'       => 'text/plain:30',
+                'description' => 'Nature of a heating-section expense.',
+                'selection'   => [
+                    'maintenance',
+                    'heating_provision',
+                    'miscellaneous',
+                    'heating',
+                    'electricity',
+                    'miscellaneous_management_fees'
+                ],
+                'visible'     => ['code', '=', 'heating'],
+                'dependents'  => ['cost_type']
+            ],
+
+            'cost_type_heating_and_hot_water' => [
+                'type'        => 'string',
+                'usage'       => 'text/plain:30',
+                'description' => 'Nature of a combined heating and hot-water expense.',
+                'selection'   => ['heating'],
+                'default'     => 'heating',
+                'visible'     => ['code', '=', 'heating_and_hot_water'],
+                'dependents'  => ['cost_type']
+            ],
+
+            'cost_type_hot_water' => [
+                'type'        => 'string',
+                'usage'       => 'text/plain:30',
+                'description' => 'Nature of a hot-water-section expense.',
+                'selection'   => [
+                    'water_heating',
+                    'miscellaneous',
+                    'hot_water',
+                    'miscellaneous_hot_water_fees',
+                    'water_softener',
+                    'fixed_water_fees',
+                    'miscellaneous_management_fees',
+                    'water_provision'
+                ],
+                'visible'     => ['code', '=', 'hot_water'],
+                'dependents'  => ['cost_type']
+            ],
+
+            'cost_type_cold_water' => [
+                'type'        => 'string',
+                'usage'       => 'text/plain:30',
+                'description' => 'Nature of a cold-water-section expense.',
+                'selection'   => [
+                    'water_provision',
+                    'cold_water',
+                    'water_cost_reduction',
+                    'miscellaneous',
+                    'water_softener',
+                    'miscellaneous_management_fees',
+                    'cold_water_fees',
+                    'fixed_water_fees'
+                ],
+                'visible'     => ['code', '=', 'cold_water'],
+                'dependents'  => ['cost_type']
             ],
 
             'energy_source' => [
@@ -65,7 +145,7 @@ class ConsumptionFileSection extends \equal\orm\Model {
                     'electricity',
                     'other'
                 ],
-                'visible'     => ['cost_type', '=', 'energy']
+                'visible'     => ['cost_type', '=', 'heating']
             ],
 
             'allocation_method' => [
@@ -96,8 +176,8 @@ class ConsumptionFileSection extends \equal\orm\Model {
                 'usage'       => 'amount/percent',
                 'description' => 'Share of the energy cost assigned to hot-water production.',
                 'visible'     => [
-                    ['name', '=', 'heating_and_hot_water'],
-                    ['cost_type', '=', 'energy']
+                    ['code', '=', 'heating_and_hot_water'],
+                    ['cost_type', '=', 'heating']
                 ]
             ],
 
@@ -155,7 +235,7 @@ class ConsumptionFileSection extends \equal\orm\Model {
         return [
             [
                 'consumption_file_id',
-                'name',
+                'code',
                 'cost_type',
                 'energy_source',
                 'accounting_account_id'
@@ -181,6 +261,22 @@ class ConsumptionFileSection extends \equal\orm\Model {
     public static function onchange($event, $values): array {
         $result = [];
 
+        $cost_type_fields = [
+            'heating'              => 'cost_type_heating',
+            'heating_and_hot_water' => 'cost_type_heating_and_hot_water',
+            'hot_water'            => 'cost_type_hot_water',
+            'cold_water'           => 'cost_type_cold_water'
+        ];
+        if(count(array_intersect(array_keys($event), array_merge(['code'], array_values($cost_type_fields))))) {
+            $section_values = array_merge($values, $event);
+            $code = $section_values['code'] ?? null;
+            $cost_type_field = $cost_type_fields[$code] ?? null;
+            $result['cost_type'] = $cost_type_field ? ($section_values[$cost_type_field] ?? null) : null;
+            if($result['cost_type'] !== 'heating') {
+                $result['energy_source'] = null;
+            }
+        }
+
         if(array_key_exists('accounting_account_id', $values)) {
             $account_id = is_array($values['accounting_account_id'])
                 ? ($values['accounting_account_id']['id'] ?? null)
@@ -205,7 +301,25 @@ class ConsumptionFileSection extends \equal\orm\Model {
         return $result;
     }
 
-    protected static function oninstantiate($self) {
+    protected static function calcCostType($self): array {
+        $result = [];
+        $cost_type_fields = [
+            'heating'               => 'cost_type_heating',
+            'heating_and_hot_water' => 'cost_type_heating_and_hot_water',
+            'hot_water'             => 'cost_type_hot_water',
+            'cold_water'            => 'cost_type_cold_water'
+        ];
+
+        $self->read(array_merge(['code'], array_values($cost_type_fields)));
+        foreach($self as $id => $section) {
+            $cost_type_field = $cost_type_fields[$section['code']] ?? null;
+            $result[$id] = $cost_type_field ? ($section[$cost_type_field] ?? null) : null;
+        }
+
+        return $result;
+    }
+
+    protected static function onafterinstantiate($self) {
         $self->do('sync_draft_allocations');
     }
 

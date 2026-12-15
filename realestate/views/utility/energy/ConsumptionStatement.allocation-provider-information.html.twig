@@ -1,0 +1,255 @@
+{% set statement = consumption_statement %}
+{% set file = consumption_file %}
+{% set factor = percent_factor|default(1) %}
+
+{% set consumption_types = {
+    'heating': 'Chauffage',
+    'heating_and_hot_water': 'Chauffage et eau chaude',
+    'hot_water': 'Eau chaude',
+    'cold_water': 'Eau froide'
+} %}
+
+{% set cost_types = {
+    'maintenance': 'Entretien',
+    'heating_provision': 'Provision de chauffage',
+    'miscellaneous': 'Frais divers',
+    'heating': 'Chauffage',
+    'electricity': 'Électricité',
+    'miscellaneous_management_fees': 'Frais de gestion divers',
+    'water_heating': "Réchauffement de l'eau",
+    'hot_water': 'Eau chaude',
+    'miscellaneous_hot_water_fees': "Frais divers d'eau chaude",
+    'water_softener': "Adoucisseur d'eau",
+    'fixed_water_fees': "Frais fixes d'eau",
+    'water_provision': "Provision d'eau",
+    'cold_water': 'Eau froide',
+    'water_cost_reduction': "Réduction sur les frais d'eau",
+    'cold_water_fees': "Frais d'eau froide"
+} %}
+
+{% set energy_sources = {
+    'gas': 'Gaz',
+    'fuel_oil': 'Mazout',
+    'electricity': 'Électricité',
+    'other': 'Autre énergie'
+} %}
+
+{% set units = {
+    'm3': 'm³',
+    'hl': 'HL',
+    'l': 'L',
+    'kWh': 'kWh'
+} %}
+
+{% set allocation_methods = {
+    'consumption': 'Selon les consommations',
+    'property_shares': 'Selon les quotes-parts de propriété'
+} %}
+
+{% set has_cold_water = false %}
+
+{% for line in statement.consumption_statement_submission_lines_ids %}
+    {% if line.consumption_type == 'cold_water' %}
+        {% set has_cold_water = true %}
+    {% endif %}
+{% endfor %}
+
+{% set lines = [
+    'Bonjour,',
+    '',
+    'En vue de l’établissement du décompte des consommations de la copropriété reprise en objet, veuillez trouver ci-dessous les informations relatives à la période concernée.',
+    '',
+    'Période : du '
+        ~ statement.date_from|date('d/m/Y')
+        ~ ' au '
+        ~ statement.date_to|date('d/m/Y'),
+    '',
+    'RÈGLES DE RÉPARTITION'
+] %}
+
+{% if statement.has_collective_heating %}
+    {% set fixed = statement.fixed_share_heating * factor %}
+    {% set lines = lines|merge([
+        '- Chauffage : ' ~ fixed ~ ' % fixe / '
+        ~ (100 - fixed) ~ ' % variable'
+    ]) %}
+{% endif %}
+
+{% if statement.has_collective_hot_water %}
+    {% set fixed = statement.fixed_share_hot_water * factor %}
+    {% set lines = lines|merge([
+        '- Eau chaude : ' ~ fixed ~ ' % fixe / '
+        ~ (100 - fixed) ~ ' % variable'
+    ]) %}
+{% endif %}
+
+{% if has_cold_water %}
+    {% set fixed = statement.fixed_share_cold_water * factor %}
+    {% set lines = lines|merge([
+        '- Eau froide : ' ~ fixed ~ ' % fixe / '
+        ~ (100 - fixed) ~ ' % variable'
+    ]) %}
+{% endif %}
+
+{% set lines = lines|merge([
+    '',
+    'FRAIS À RÉPARTIR'
+]) %}
+
+{% for line in statement.consumption_statement_submission_lines_ids %}
+
+    {% set label = line.label|default('') %}
+
+    {% if not label %}
+        {% if line.cost_type == 'heating' %}
+            {% set label = energy_sources[line.energy_source]|default('Énergie') %}
+        {% else %}
+            {% set label = cost_types[line.cost_type]|default('Frais divers') %}
+        {% endif %}
+    {% endif %}
+
+    {% set category = consumption_types[line.consumption_type]|default('') %}
+    {% set unit = units[line.units]|default(line.units) %}
+
+    {% set text = '- ' ~ label %}
+
+    {% if category and category != label %}
+        {% set text = text ~ ' — ' ~ category %}
+    {% endif %}
+
+    {% set text = text ~ ' : ' %}
+
+    {% if line.calculation_method == 'unit_price' %}
+
+        {% set text = text
+            ~ line.unit_price|number_format(5, ',', ' ')
+            ~ ' €/' ~ unit %}
+
+    {% else %}
+
+        {% set text = text
+            ~ line.amount|number_format(2, ',', ' ')
+            ~ ' €' %}
+
+    {% endif %}
+
+    {% if line.quantity is not null and line.quantity > 0 %}
+        {% set text = text
+            ~ ' ('
+            ~ line.quantity|number_format(2, ',', ' ')
+            ~ ' ' ~ unit ~ ')' %}
+    {% endif %}
+
+    {% set lines = lines|merge([text]) %}
+
+    {% if line.allocation_method != 'default'
+        and allocation_methods[line.allocation_method] is defined %}
+
+        {% set lines = lines|merge([
+            '  Répartition : '
+            ~ allocation_methods[line.allocation_method]
+        ]) %}
+
+    {% endif %}
+
+    {% if statement.has_collective_hot_water
+        and statement.hot_water_cost_method == 'energy_share'
+        and line.cost_type == 'heating'
+        and line.consumption_type == 'heating_and_hot_water'
+        and line.hot_water_share is not null %}
+
+        {% set lines = lines|merge([
+            '  Part affectée à la chauffe de l’eau : '
+            ~ (line.hot_water_share * factor) ~ ' %'
+        ]) %}
+
+    {% endif %}
+
+    {% if line.description|default('') %}
+        {% set lines = lines|merge([
+            '  ' ~ line.description
+        ]) %}
+    {% endif %}
+
+{% endfor %}
+
+{% if statement.has_collective_hot_water %}
+
+    {% set lines = lines|merge([
+        '',
+        'PRODUCTION D’EAU CHAUDE'
+    ]) %}
+
+    {% if statement.hot_water_cost_method == 'provider_calculated' %}
+
+        {% set lines = lines|merge([
+            'Merci de déterminer la part des dépenses énergétiques communes affectable à la production d’eau chaude.'
+        ]) %}
+
+    {% elseif statement.hot_water_cost_method == 'energy_share' %}
+
+        {% set lines = lines|merge([
+            'Merci d’appliquer les proportions indiquées pour les dépenses énergétiques concernées.'
+        ]) %}
+
+    {% elseif statement.hot_water_cost_method == 'unit_price' %}
+
+        {% set unit = units[statement.hot_water_unit]|default(statement.hot_water_unit) %}
+
+        {% set lines = lines|merge([
+            'Coût de chauffe de l’eau : '
+            ~ statement.hot_water_unit_price|number_format(5, ',', ' ')
+            ~ ' €/' ~ unit ~ ' (hors fourniture d’eau).'
+        ]) %}
+
+    {% endif %}
+
+{% else %}
+
+    {% set lines = lines|merge([
+        '',
+        'Pas de production collective d’eau chaude.'
+    ]) %}
+
+{% endif %}
+
+{% if statement.submission_description|default('') %}
+
+    {% set lines = lines|merge([
+        '',
+        'INFORMATIONS COMPLÉMENTAIRES',
+        statement.submission_description
+    ]) %}
+
+{% endif %}
+
+{% set lines = lines|merge([
+    '',
+    'Merci d’ajouter vos propres frais au décompte.'
+]) %}
+
+{% if statement.has_deduct_advances %}
+
+    {% set lines = lines|merge([
+        'Merci de déduire les provisions lors de l’établissement du décompte.'
+    ]) %}
+
+{% else %}
+
+    {% set lines = lines|merge([
+        'Merci de ne pas déduire les provisions.'
+    ]) %}
+
+{% endif %}
+
+{% set lines = lines|merge([
+    '',
+    'Merci d’avance pour votre collaboration.',
+    '',
+    'Bien cordialement,',
+    '',
+    sender_name,
+    sender_company
+]) %}
+
+{{- lines|join("\n") -}}
