@@ -53,8 +53,11 @@
                                         "width": "50%",
                                         "items": [
                                             {"type": "field", "value": "condo_id", "width": "33%", "widget": {"header": {"actions": {"ACTION.CREATE": false}}}},
-                                            {"type": "field", "value": "suppliership_id", "width": "33%"},
                                             {"type": "field", "value": "code", "width": "33%"},
+                                            {"type": "label", "value": "", "width": "33%"},
+                                            {"type": "field", "value": "has_suppliership", "width": "33%"},
+                                            {"type": "field", "value": "suppliership_id", "width": "33%"},
+                                            {"type": "label", "value": "", "width": "33%", "visible": ["has_suppliership", "=", false]},
                                             {"type": "field", "value": "description", "width": "100%"},
                                             {"type": "field", "value": "accounting_account_id", "width": "33%"},
                                             {"type": "field", "value": "date_contract_from", "width": "33%"},
