@@ -22,17 +22,16 @@ class   AssemblyItemTemplate extends \equal\orm\Model {
                 'type'              => 'string',
                 'description'       => "Specific code for identifying the assembly item.",
                 'selection'         => [
-                    'assembly_officers_appointment',
+                    'active_contracts_info',
+                    'assembly_officers_appointment',        // required by automation & workflow
+                    'council_members_appointment',          // required by automation & workflow
                     'contentious_cases_info',
                     'accounts_approval',
                     'budget_approval',
                     'working_fund_adjustment',
-                    'appointment_auditors',
+                    'accounting_auditors_appointment',      // required by automation & workflow
                     'supplier_list_approval',
                     'syndic_mandate_renewal',
-                    'work_decision',
-                    'work_funding_mode',
-                    'active_contracts_info',
                     'contract_modification_mandate',
                     'energy_supplier_mandate',
                     'tender_threshold',
@@ -58,20 +57,21 @@ class   AssemblyItemTemplate extends \equal\orm\Model {
                     'extraordinary_points',
                     'extraordinary_works',
                     'statutes_change',
-                    'roi_change',
                     'judicial_decision',
                     'other_extraordinary_items',
-                    'recovery_governance',
+                    'governance_recovery',
                     'syndic_appointment',
-                    'recovery_accounting',
+                    'accounting_recovery',
                     'fiscal_year_reset',
                     'financial_reconstruction',
                     'funds_recovery',
                     'working_fund_recovery',
                     'reserve_fund_recovery',
                     'debts_contracts_validation',
-                    'recovery_budget',
-                    'other_recovery_decisions'
+                    'budget_recovery',
+                    'other_recovery_decisions',
+                    'work_decision',                        // required by automation
+                    'work_funding_mode'
                 ]
             ],
 

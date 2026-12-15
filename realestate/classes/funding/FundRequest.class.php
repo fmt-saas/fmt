@@ -252,6 +252,7 @@ class FundRequest extends \equal\orm\Model {
                     'cancel' => [
                         'description' => 'Cancel the fund request.',
                         'policies'    => ['can_cancel'],
+                        'onafter'     => 'onafterCancel',
                         'status'      => 'cancelled'
                     ]
                 ]
@@ -1027,6 +1028,13 @@ class FundRequest extends \equal\orm\Model {
      */
     public static function onafterActivate($self) {
         // no : this is done in FundRequestExecution
+    }
+
+    protected static function onafterCancel($self) {
+        FundRequestExecution::search([
+                ['fund_request_id', 'in', $self->ids()]
+            ])
+            ->do('cancel');
     }
 
     /**
