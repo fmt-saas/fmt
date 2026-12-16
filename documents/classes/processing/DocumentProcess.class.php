@@ -644,8 +644,6 @@ class DocumentProcess extends Model {
      */
     protected static function policyCanValidate($self, $auth): array {
         $result = [];
-
-        return $result;
         $user_id = $auth->userId();
 
         $authorized_roles = ['director', 'manager'];
