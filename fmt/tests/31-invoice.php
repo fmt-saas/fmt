@@ -9,6 +9,9 @@ use documents\Document;
 use documents\DocumentSubtype;
 use documents\DocumentType;
 use documents\processing\DocumentProcess;
+use hr\role\Role;
+use hr\role\RoleAssignment;
+use identity\User;
 use purchase\accounting\invoice\PurchaseInvoiceLine;
 use purchase\supplier\Supplier;
 use purchase\supplier\Suppliership;
@@ -112,6 +115,23 @@ $tests = [
                 ->read(['id'])
                 ->first();
 
+            $authorizedRole = Role::search(['code', '=', 'manager'])
+                ->read(['id'])
+                ->first();
+
+            $authorizedUser = User::create([
+                    'login'    => 'invoice_workflow_test@example.com',
+                    'password' => 'abcd1234'
+                ])
+                ->read(['id'])
+                ->first();
+
+            RoleAssignment::create([
+                'user_id'  => $authorizedUser['id'],
+                'role_id'  => $authorizedRole['id'],
+                'condo_id' => $condo['id']
+            ]);
+
             $purchaseInvoiceImport = PurchaseInvoiceImport::create([
                 'name' => 'Test document processing of Purchase invoice document'
             ])
@@ -145,44 +165,55 @@ $tests = [
                 Supplier::id($supplier['id'])->update(['supplier_types_ids' => [$supplierType['id']]]);
             }
 
-            return compact('condo', 'documentType', 'documentSubtype', 'supplierType', 'purchaseInvoiceImport');
+            return compact('condo', 'documentType', 'documentSubtype', 'supplierType', 'purchaseInvoiceImport', 'authorizedUser');
         },
-        'act'         => function ($data) {
+        'act'         => function ($data) use ($providers) {
             [
                 'condo'                 => $condo,
                 'documentType'          => $documentType,
                 'documentSubtype'       => $documentSubtype,
                 'supplierType'          => $supplierType,
-                'purchaseInvoiceImport' => $purchaseInvoiceImport
+                'purchaseInvoiceImport' => $purchaseInvoiceImport,
+                'authorizedUser'        => $authorizedUser
             ]
                 = $data;
 
-            $documentProcess = DocumentProcess::search(['name', '=', 'Test document processing of Purchase invoice document'])
-                ->read(['id'])
-                ->first();
+            /** @var \equal\auth\AuthenticationManager $auth */
+            $auth = $providers['auth'];
+            $previous_user_id = $auth->userId();
+            $auth->su($authorizedUser['id']);
 
-            // set condo_id on document (will assign it)
-            DocumentProcess::id($documentProcess['id'])->update([
-                'condo_id'              => $condo['id'],
-                // 'document_type_id'      => $documentType['id'], #memo - is automatically set from PurchaseInvoiceImport
-                'document_subtype_id'   => $documentSubtype['id'],
-                'supplier_type_id'      => $supplierType['id']
-            ]);
+            try {
+                $documentProcess = DocumentProcess::search(['name', '=', 'Test document processing of Purchase invoice document'])
+                    ->read(['id'])
+                    ->first();
 
-            // link document process to existing entities
-            DocumentProcess::id($documentProcess['id'])->do('perform_matching');
+                // set condo_id on document (will assign it)
+                DocumentProcess::id($documentProcess['id'])->update([
+                    'condo_id'              => $condo['id'],
+                    // 'document_type_id'      => $documentType['id'], #memo - is automatically set from PurchaseInvoiceImport
+                    'document_subtype_id'   => $documentSubtype['id'],
+                    'supplier_type_id'      => $supplierType['id']
+                ]);
 
-            DocumentProcess::id($documentProcess['id'])->transition('complete');
+                // link document process to existing entities
+                DocumentProcess::id($documentProcess['id'])->do('perform_matching');
 
-            DocumentProcess::id($documentProcess['id'])->transition('validate');
+                DocumentProcess::id($documentProcess['id'])->transition('complete');
 
-            // create purchase invoice
-            DocumentProcess::id($documentProcess['id'])->do('perform_drafting');
+                DocumentProcess::id($documentProcess['id'])->transition('validate');
 
-            // integrate purchase invoice
-            DocumentProcess::id($documentProcess['id'])->transition('integrate');
+                // create purchase invoice
+                DocumentProcess::id($documentProcess['id'])->do('perform_drafting');
 
-            return $documentProcess['id'];
+                // integrate purchase invoice
+                DocumentProcess::id($documentProcess['id'])->transition('integrate');
+
+                return $documentProcess['id'];
+            }
+            finally {
+                $auth->su($previous_user_id);
+            }
         },
         'assert'      => function ($document_process_id) {
             $documentProcess = DocumentProcess::id($document_process_id)
@@ -212,6 +243,8 @@ $tests = [
                 && !empty($documentProcess['document_invoice_id']['accounting_entries_ids'][0]['entry_lines_ids']);
         },
         'rollback'    => function () use ($providers) {
+            User::search(['login', '=', 'invoice_workflow_test@example.com'])->delete(true);
+
             $purchaseInvoiceDocument = Document::search(['name', '=', 'Test document processing of Purchase invoice document'])
                 ->read(['document_process_id' => ['document_invoice_id' => ['invoice_lines_ids', 'funding_id', 'accounting_entries_ids' => ['entry_lines_ids']]]])
                 ->first();
