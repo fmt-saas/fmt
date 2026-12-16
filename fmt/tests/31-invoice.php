@@ -11,6 +11,7 @@ use documents\DocumentType;
 use documents\processing\DocumentProcess;
 use hr\role\Role;
 use hr\role\RoleAssignment;
+use identity\Group;
 use identity\User;
 use purchase\accounting\invoice\PurchaseInvoiceLine;
 use purchase\supplier\Supplier;
@@ -119,9 +120,13 @@ $tests = [
                 ->read(['id'])
                 ->first();
 
+            // Match the access groups assigned to employee user accounts.
+            $authorizedGroupsIds = Group::search(['name', 'in', ['employees', 'users']])->ids();
+
             $authorizedUser = User::create([
-                    'login'    => 'invoice_workflow_test@example.com',
-                    'password' => 'abcd1234'
+                    'login'      => 'invoice_workflow_test@example.com',
+                    'password'   => 'abcd1234',
+                    'groups_ids' => $authorizedGroupsIds
                 ])
                 ->read(['id'])
                 ->first();
