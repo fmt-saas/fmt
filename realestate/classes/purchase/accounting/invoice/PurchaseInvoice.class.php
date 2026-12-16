@@ -1456,11 +1456,13 @@ class PurchaseInvoice extends \purchase\accounting\invoice\PurchaseInvoice {
         $self
             ->do('generate_accounting_entries')
             ->do('assign_invoice_number')
-            ->do('validate_accounting_entries')
-            ->do('create_fundings');
+            ->do('validate_accounting_entries');
     }
 
     protected static function onafterPost($self) {
+        // #memo - funding creation requires the invoice to be posted
+        $self->do('create_fundings');
+
         $self->read(['document_process_id', 'has_payment_on_hold', 'has_mandate', 'fundings_ids' => ['is_sent', 'remaining_amount']]);
 
         foreach($self as $id => $invoice) {
