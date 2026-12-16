@@ -96,7 +96,7 @@ foreach($exportingTask['exporting_task_lines_ids'] as $exporting_task_line_id =>
         $data = \eQual::run('do', $exportingTaskLine['controller'], $body);
         $status = 'success';
         $log = (string) json_encode($data, JSON_PRETTY_PRINT);
-        if(!$data['document_id'] ?? null) {
+        if(!($data['document_id'] ?? null)) {
             throw new Exception('missing_document_in_response', EQ_ERROR_UNKNOWN);
         }
         // assign generated document to Export

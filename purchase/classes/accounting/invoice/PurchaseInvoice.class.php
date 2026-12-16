@@ -408,7 +408,7 @@ class PurchaseInvoice extends \finance\accounting\invoice\Invoice {
         $result = [];
         $self->read(['status']);
         foreach($self as $id => $invoice) {
-            if($invoice['status' !== 'posted']) {
+            if($invoice['status'] !== 'posted') {
                 $result[$id] = [
                     'invalid_invoice_status' => 'Invoice must be posted.'
                 ];
@@ -421,7 +421,7 @@ class PurchaseInvoice extends \finance\accounting\invoice\Invoice {
         $result = [];
         $self->read(['status']);
         foreach($self as $id => $invoice) {
-            if($invoice['status' !== 'proforma']) {
+            if($invoice['status'] !== 'proforma') {
                 $result[$id] = [
                     'invalid_invoice_status' => 'Invoice must be a proforma.'
                 ];

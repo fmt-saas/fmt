@@ -3,6 +3,7 @@ parameters:
         DB_DBMS: string
         EQ_REPORT_ERROR: int
         ENV_MODE: string
+        FMT_EMAIL_DOMAIN_FILTER_ENABLED: bool
         FMT_INSTANCE_TYPE: string
     paths:
         - ../packages/automation

@@ -222,7 +222,7 @@ $getPaymentReference = function($prefix, $suffix) {
     return sprintf("%03d%04d%03d%02d", $a, $b / 1000, $b % 1000, $control);
 };
 
-/** @var \realestate\funding\FundRequestExecution $fundRequestExecution */
+/** @var \realestate\funding\FundRequestExecution|null $fundRequestExecution */
 $fundRequestExecution = FundRequestExecution::id($params['fund_request_execution_id'])
     ->read([
         'fund_request_id',
