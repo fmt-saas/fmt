@@ -1,4 +1,9 @@
 parameters:
+    dynamicConstantNames:
+        DB_DBMS: string
+        EQ_REPORT_ERROR: int
+        ENV_MODE: string
+        FMT_INSTANCE_TYPE: string
     paths:
         - ../packages/automation
         - ../packages/communication
