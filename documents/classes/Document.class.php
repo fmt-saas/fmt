@@ -704,7 +704,7 @@ class Document extends Model {
             if(isset($document['document_subtype_id'], $document['condo_id'])) {
                 // assign the folder
                 $documentSubtype = DocumentSubtype::id($document['document_subtype_id'])->read(['folder_code'])->first();
-                if($documentSubtype) {
+                if(!$documentSubtype) {
                     continue;
                 }
                 if($documentSubtype['folder_code'] || strlen($documentSubtype['folder_code']) <= 0) {

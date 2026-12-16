@@ -928,14 +928,16 @@ class ExpenseStatement extends \realestate\sale\accounting\invoice\SaleInvoice {
     protected static function doGenerateExpenseStatementDocuments($self) {
         $documentDefinitions = [
             'balance_sheet' => [
-                'controller'    => 'finance_accounting_balanceSheet_render-pdf',
-                'period_prefix' => 'Bilan du ',
-                'annual_prefix' => 'Bilan du '
+                'controller'        => 'finance_accounting_balanceSheet_render-pdf',
+                'period_prefix'     => 'Bilan du ',
+                'annual_prefix'     => 'Bilan du ',
+                'document_type_id'  => null
             ],
             'expense_summary' => [
-                'controller'    => 'finance_accounting_expenseSummary_render-pdf',
-                'period_prefix' => 'Dépenses courantes au ',
-                'annual_prefix' => 'Dépenses courantes du '
+                'controller'        => 'finance_accounting_expenseSummary_render-pdf',
+                'period_prefix'     => 'Dépenses courantes au ',
+                'annual_prefix'     => 'Dépenses courantes du ',
+                'document_type_id'  => null
             ]
         ];
 
