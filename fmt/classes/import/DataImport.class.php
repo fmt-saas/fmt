@@ -70,14 +70,6 @@ class DataImport extends \equal\orm\Model {
                 'description'       => 'Human readable descriptor of the processing result.'
             ],
 
-            // #todo - is this still needed ?
-            'ownership_id' => [
-                'type'              => 'many2one',
-                'description'       => "The Ownership the property is being transferred to.",
-                'foreign_object'    => 'realestate\ownership\Ownership',
-                'visible'           => ['import_type', '=', 'ownership_import']
-            ],
-
             'ownership_transfer_id' => [
                 'type'              => 'many2one',
                 'foreign_object'    => 'realestate\property\OwnershipTransfer',
@@ -85,10 +77,17 @@ class DataImport extends \equal\orm\Model {
                 'visible'           => ['import_type', '=', 'ownership_import']
             ],
 
-            'property_lot_id' => [
+            'ownership_id' => [
                 'type'              => 'many2one',
-                'description'       => "Property Lot to apply the charge to.",
-                'foreign_object'    => 'realestate\property\PropertyLot',
+                'description'       => "Optional ownership for which the import is made.",
+                'foreign_object'    => 'realestate\ownership\Ownership',
+                'visible'           => ['import_type', '=', 'ownership_import']
+            ],
+
+            'tenancy_id' => [
+                'type'              => 'many2one',
+                'description'       => "Optional tenancy for which the import is made.",
+                'foreign_object'    => 'realestate\property\Tenancy',
                 'visible'           => ['import_type', '=', 'tenancy_import']
             ],
 

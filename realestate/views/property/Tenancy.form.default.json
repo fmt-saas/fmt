@@ -1,6 +1,25 @@
 {
     "name": "Tenancy",
     "description": "Tenancy form.",
+    "routes": [
+        {
+            "id": "route.import.new_tenancy",
+            "type": "entry",
+            "label": "Import Tenant",
+            "icon": "drive_folder_upload",
+            "description": "Import tenancy data from XLS file.",
+            "context": {
+                "view": "form.import",
+                "entity": "fmt\\import\\DataImport",
+                "purpose": "create",
+                "domain": [
+                    ["import_type", "=", "tenancy_import"],
+                    ["condo_id", "=", "object.condo_id"],
+                    ["tenancy_id", "=", "object.id"]
+                ]
+            }
+        }
+    ],
     "layout": {
         "groups": [
             {
