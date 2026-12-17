@@ -206,6 +206,7 @@ $cleanupOwnershipImport = function(string $import_name) use($orm) {
 };
 
 $tests = [
+    // SUPPLIERS IMPORT
     '0101' => [
         'description'       => "Tests that check data import works for suppliers_import.",
         'help'              => "
@@ -289,6 +290,7 @@ $tests = [
             Identity::search(['registration_number', 'in', ['0743926184', '0618459037', '0581742962', '0937604158', '0826091475']])->delete(true);
         }
     ],
+    // BANKS IMPORT
     '0201' => [
         'description'       => "Tests that check data import works for banks_import.",
         'help'              => "
@@ -372,6 +374,7 @@ $tests = [
             Identity::search(['registration_number', 'in', ['0869211432', '0443859893', '0446220001', '0454506981', '0153596651']])->delete(true);
         }
     ],
+    // CONDOMINIUM IMPORT
     '0301' => [
         'description'       => "Tests that check data import works for condominium_import.",
         'help'              => "
