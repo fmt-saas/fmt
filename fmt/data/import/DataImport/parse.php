@@ -162,31 +162,73 @@ catch(Exception $e) {
 }
 
 //3) parse XLSX data into JSON structure
-$map = [
-    'condominium_import' => [
-        'Condominium'               => ['code', 'name', 'registration_number', 'cadastral_number', 'has_vat', 'vat_number', 'street', 'zip', 'city', 'country', 'lang', 'manager_code', 'accountant_code', 'fiscal_year_start', 'fiscal_year_end', 'fiscal_period', 'expense_mode', 'chart_accounts_code'],
-        'Bank_accounts'             => ['description', 'type', 'iban', 'is_primary'],
-        'External_representatives'  => ['code', 'type', 'lastname', 'firstname', 'title', 'street', 'zip', 'city', 'country', 'lang', 'phone_1', 'phone_2', 'mobile_1', 'mobile_2', 'email_1', 'email_2', 'iban_1', 'iban_2', 'iban_3', 'date_of_birth', 'citizen_identification', 'vat_number', 'registration_number'],
-        'Owners'                    => ['code', 'type', 'lastname', 'firstname', 'title', 'street', 'zip', 'city', 'country', 'lang', 'phone_1', 'phone_2', 'mobile_1', 'mobile_2', 'email_1', 'email_2', 'iban_1', 'iban_2', 'iban_3', 'date_of_birth', 'citizen_identification', 'vat_number', 'registration_number'],
-        'Ownerships'                => ['code', 'owner_code', 'shares_full_property', 'shares_bare_property', 'shares_usufruct', 'shares_total', 'representative_owner_code', 'external_representative_code', 'extref'],
-        'Ownerships_com_prefs'      => ['ownership_code', 'general_assembly_call', 'general_assembly_minutes', 'expense_statement', 'fund_request', 'technical_communication', 'ownership_title'],
-        'Entrances'                 => ['code', 'name', 'street', 'zip', 'city', 'country'],
-        'Lots'                      => ['code', 'ref', 'nature', 'entrance_code', 'floor', 'column', 'letterbox', 'area', 'primary_lot_code', 'cadastral_number'],
-        'Ownerships_history'        => ['lot_code', 'ownership_code', 'date_from', 'date_to'],
-        'Apport_keys'               => ['code', 'description', 'total_shares'],
-        'Apport_shares'             => ['apport_key_code', 'lot_code', 'lot_shares'],
-        'Supplierships'             => ['supplier_code']
-    ],
-    'suppliers_import' => [
-        'suppliers' => ['legal_name', 'short_name', 'street', 'zip', 'city', 'country', 'phone_1', 'phone_2', 'mobile_1', 'email_1', 'email_2', 'iban_1', 'iban_2', 'iban_3', 'vat_number', 'registration_number']
-    ],
-    'ownership_import' => [
-        'ownerships' => ['condo_code', 'type', 'lastname', 'firstname', 'title', 'street', 'zip', 'city', 'country', 'lang', 'phone_1', 'phone_2', 'mobile_1', 'email_1', 'email_2', 'iban_1', 'iban_2', 'iban_3', 'date_of_birth', 'citizen_identification', 'vat_number', 'registration_number', 'shares_full_property', 'shares_bare_property', 'shares_usufruct', 'shares_total', 'is_representative_owner']
-    ],
-    'banks_import' => [
-        'bank'      => ['legal_name', 'short_name', 'street', 'zip', 'city', 'country', 'phone_1', 'phone_2', 'email_1', 'email_2', 'website', 'vat_number', 'registration_number', 'bic']
-    ]
+$schema_controllers = [
+    'banks_import'       => 'fmt_import_DataImport_schema_banks',
+    'suppliers_import'   => 'fmt_import_DataImport_schema_suppliers',
+    'ownership_import'   => 'fmt_import_DataImport_schema_ownership',
+    'condominium_import' => 'fmt_import_DataImport_schema_condominium'
 ];
+
+$schema_controller = $schema_controllers[$dataImport['import_type']] ?? null;
+if(!$schema_controller) {
+    throw new Exception('unknown_data_import_type', EQ_ERROR_INVALID_PARAM);
+}
+
+$schema = eQual::run('get', $schema_controller);
+$map = $schema['sheets'];
+$normalizers = $schema['normalizers'] ?? [];
+
+$normalizeValue = static function($value, ?string $normalizer) {
+    if($value === null || $normalizer === null) {
+        return $value;
+    }
+
+    switch($normalizer) {
+        case 'string':
+            if(is_scalar($value)) {
+                return (string) $value;
+            }
+            break;
+
+        case 'integer':
+            if(is_int($value)) {
+                return $value;
+            }
+            if(
+                is_float($value)
+                && is_finite($value)
+                && $value >= PHP_INT_MIN
+                && $value <= PHP_INT_MAX
+                && floor($value) === $value
+            ) {
+                return (int) $value;
+            }
+            break;
+
+        case 'boolean':
+            if(is_bool($value)) {
+                return $value;
+            }
+            if(is_int($value) && ($value === 0 || $value === 1)) {
+                return (bool) $value;
+            }
+            if(is_float($value) && ($value === 0.0 || $value === 1.0)) {
+                return (bool) $value;
+            }
+            if(is_string($value)) {
+                $normalized = strtolower(trim($value));
+                if(in_array($normalized, ['1', 'true', 'yes', 'y', 'oui', 'o', 'x'], true)) {
+                    return true;
+                }
+                if(in_array($normalized, ['0', 'false', 'no', 'n', 'non'], true)) {
+                    return false;
+                }
+            }
+            break;
+    }
+
+    return $value;
+};
 
 
 $result = [];
@@ -195,11 +237,11 @@ foreach($spreadsheet->getWorksheetIterator() as $worksheet) {
 
     $sheet_name = trim($worksheet->getTitle());
 
-    if(count($map[$dataImport['import_type']]) > 1 && !isset($map[$dataImport['import_type']][$sheet_name])) {
+    if(count($map) > 1 && !isset($map[$sheet_name])) {
         continue;
     }
 
-    $sheet_headers = $map[$dataImport['import_type']];
+    $sheet_headers = $map;
     $expected_sheet_name = isset($sheet_headers[$sheet_name]) ? $sheet_name : array_key_first($sheet_headers);
     $headers = $sheet_headers[$expected_sheet_name];
     $rows = $worksheet->toArray(null, true, true, true);
@@ -229,7 +271,9 @@ foreach($spreadsheet->getWorksheetIterator() as $worksheet) {
         foreach($headers as $index => $key_name) {
             $col = Coordinate::stringFromColumnIndex($index + 1);
             $value = $row[$col] ?? null;
-            $record[$key_name] = $mapXlsToJson($dataImport['import_type'], $sheet_name, $key_name, $value);
+            $value = $mapXlsToJson($dataImport['import_type'], $sheet_name, $key_name, $value);
+            $normalizer = $normalizers[$expected_sheet_name][$key_name] ?? null;
+            $record[$key_name] = $normalizeValue($value, $normalizer);
         }
         // ignore empty rows
         if(array_filter($record)) {

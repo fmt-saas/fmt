@@ -19,6 +19,7 @@ use fmt\import\DataImport;
 use hr\role\RoleAssignment;
 use identity\Identity;
 use PhpOffice\PhpSpreadsheet\IOFactory;
+use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use purchase\supplier\Supplier;
 use purchase\supplier\Suppliership;
 use realestate\finance\accounting\CondoFund;
@@ -117,6 +118,91 @@ $cleanupCondominiumImportEmployees = function() {
     foreach($identityIds as $identityId) {
         Identity::id($identityId)->delete(true);
     }
+};
+
+$prepareOwnershipImport = function(array $overrides = []) {
+    $headers = [
+        'condo_code', 'type', 'lastname', 'firstname', 'title', 'street',
+        'zip', 'city', 'country', 'lang', 'phone_1', 'phone_2', 'mobile_1',
+        'email_1', 'email_2', 'iban_1', 'iban_2', 'iban_3', 'date_of_birth',
+        'citizen_identification', 'vat_number', 'registration_number',
+        'shares_full_property', 'shares_bare_property', 'shares_usufruct',
+        'shares_total', 'is_representative_owner'
+    ];
+
+    $values = array_replace([
+        'condo_code'             => 'IMPORT-OWNERSHIP-TEST',
+        'type'                   => 'CO',
+        'lastname'               => 'Ownership Import Test',
+        'firstname'              => null,
+        'title'                  => null,
+        'street'                 => 'Test street 1',
+        'zip'                    => 1000,
+        'city'                   => 'Brussels',
+        'country'                => 'BE',
+        'lang'                   => 'en',
+        'phone_1'                => null,
+        'phone_2'                => null,
+        'mobile_1'               => null,
+        'email_1'                => 'ownership-import@example.test',
+        'email_2'                => null,
+        'iban_1'                 => null,
+        'iban_2'                 => null,
+        'iban_3'                 => null,
+        'date_of_birth'          => null,
+        'citizen_identification' => null,
+        'vat_number'             => null,
+        'registration_number'    => '0999999999',
+        'shares_full_property'   => 1.0,
+        'shares_bare_property'   => 0.0,
+        'shares_usufruct'        => 0.0,
+        'shares_total'           => 1.0,
+        'is_representative_owner' => 1
+    ], $overrides);
+
+    $row = array_map(
+        static fn($header) => $values[$header] ?? null,
+        $headers
+    );
+
+    $spreadsheet = new Spreadsheet();
+    $worksheet = $spreadsheet->getActiveSheet();
+    $worksheet->setTitle('ownerships');
+    $worksheet->fromArray([$headers, $row], '__NULL__', 'A1');
+
+    $tmpFile = tempnam(sys_get_temp_dir(), 'ownership_import_test_');
+    if($tmpFile === false) {
+        throw new Exception('unable_to_create_temporary_import_file', EQ_ERROR_UNKNOWN);
+    }
+
+    try {
+        IOFactory::createWriter($spreadsheet, 'Xlsx')->save($tmpFile);
+        return file_get_contents($tmpFile);
+    }
+    finally {
+        $spreadsheet->disconnectWorksheets();
+        unlink($tmpFile);
+    }
+};
+
+$cleanupOwnershipImport = function(string $import_name) use($orm) {
+    DataImport::search(['name', '=', $import_name])->delete(true);
+    Document::search(['name', '=', $import_name])->delete(true);
+
+    $condominium = Condominium::search(['code', '=', 'IMPORT-OWNERSHIP-TEST'])
+        ->read(['id'])
+        ->first();
+
+    if($condominium) {
+        $owner_ids = Owner::search(['condo_id', '=', $condominium['id']])->ids();
+        $ownership_ids = Ownership::search(['condo_id', '=', $condominium['id']])->ids();
+
+        $orm->delete(Owner::getType(), $owner_ids, true);
+        $orm->delete(Ownership::getType(), $ownership_ids, true);
+        Condominium::id($condominium['id'])->delete(true);
+    }
+
+    Identity::search(['registration_number', '=', '0999999999'])->delete(true);
 };
 
 $tests = [
@@ -687,6 +773,209 @@ $tests = [
         'rollback'          => function() {
             DataImport::search(['name', '=', 'Condominium import invalid headers test'])->delete(true);
             Document::search(['name', '=', 'Condominium import invalid headers test'])->delete(true);
+        }
+    ],
+    '0401' => [
+        'description' => "Tests ownership import target type validation and normalization.",
+        'help' => "
+            Creates an ownership import containing integral XLSX numeric values.
+            Checks that target integer values are normalized before ORM compatibility validation.
+            Removes the created data import, document and condominium.
+        ",
+        'return' => ['boolean'],
+        'arrange' => function() use($prepareOwnershipImport, $cleanupOwnershipImport) {
+            $cleanupOwnershipImport('Ownership import validation test');
+
+            Condominium::create(['code' => 'IMPORT-OWNERSHIP-TEST']);
+            $document = Document::create(['name' => 'Ownership import validation test'])
+                ->update(['data' => $prepareOwnershipImport()])
+                ->read(['id'])
+                ->first();
+
+            return DataImport::create([
+                    'name'        => 'Ownership import validation test',
+                    'document_id' => $document['id'],
+                    'import_type' => 'ownership_import'
+                ])
+                ->read(['id'])
+                ->first();
+        },
+        'act' => function($data_import) {
+            $check_result = eQual::run(
+                'do',
+                'fmt_import_DataImport_check',
+                ['id' => $data_import['id']]
+            )['result'];
+            $parsed = eQual::run(
+                'get',
+                'fmt_import_DataImport_parse',
+                ['id' => $data_import['id']]
+            );
+
+            return [
+                'check' => $check_result,
+                'types' => [
+                    'shares_full_property' => gettype(current($parsed)[0]['shares_full_property']),
+                    'shares_bare_property' => gettype(current($parsed)[0]['shares_bare_property']),
+                    'shares_usufruct'      => gettype(current($parsed)[0]['shares_usufruct']),
+                    'shares_total'         => gettype(current($parsed)[0]['shares_total']),
+                    'zip'                  => gettype(current($parsed)[0]['zip'])
+                ]
+            ];
+        },
+        'assert' => function($result) {
+            return $result['check']['errors'] === 0
+                && $result['types']['shares_full_property'] === 'integer'
+                && $result['types']['shares_bare_property'] === 'integer'
+                && $result['types']['shares_usufruct'] === 'integer'
+                && $result['types']['shares_total'] === 'integer'
+                && $result['types']['zip'] === 'string';
+        },
+        'rollback' => function() use($cleanupOwnershipImport) {
+            $cleanupOwnershipImport('Ownership import validation test');
+        }
+    ],
+    '0402' => [
+        'description' => "Tests ownership import processing after handler extraction.",
+        'help' => "
+            Imports one ownership and owner through the public controller.
+            Checks the persisted integer share values and imported status.
+            Removes all created records.
+        ",
+        'return' => ['boolean'],
+        'arrange' => function() use($prepareOwnershipImport, $cleanupOwnershipImport) {
+            $cleanupOwnershipImport('Ownership import processing test');
+
+            Condominium::create(['code' => 'IMPORT-OWNERSHIP-TEST']);
+            $document = Document::create(['name' => 'Ownership import processing test'])
+                ->update(['data' => $prepareOwnershipImport()])
+                ->read(['id'])
+                ->first();
+
+            return DataImport::create([
+                    'name'        => 'Ownership import processing test',
+                    'document_id' => $document['id'],
+                    'import_type' => 'ownership_import'
+                ])
+                ->update(['status' => 'ready'])
+                ->read(['id'])
+                ->first();
+        },
+        'act' => function($data_import) {
+            eQual::run('do', 'fmt_import_DataImport_import', ['id' => $data_import['id']]);
+
+            $data_import = DataImport::search(['name', '=', 'Ownership import processing test'])
+                ->read(['status', 'ownership_id', 'logs'])
+                ->first();
+
+            if(!$data_import || $data_import['status'] !== 'imported' || !$data_import['ownership_id']) {
+                return [
+                    'data_import' => $data_import ? [
+                        'status'       => $data_import['status'],
+                        'ownership_id' => $data_import['ownership_id'],
+                        'logs'         => $data_import['logs']
+                    ] : null
+                ];
+            }
+
+            $ownership = Ownership::id($data_import['ownership_id'])
+                ->read(['shares_total', 'owners_ids' => [
+                    'shares_full_property',
+                    'shares_bare_property',
+                    'shares_usufruct'
+                ]])
+                ->first();
+
+            if(!$ownership || $ownership['owners_ids']->count() !== 1) {
+                return [
+                    'data_import' => [
+                        'status'       => $data_import['status'],
+                        'ownership_id' => $data_import['ownership_id'],
+                        'logs'         => $data_import['logs']
+                    ],
+                    'ownership' => $ownership ? [
+                        'shares_total' => $ownership['shares_total'],
+                        'owner_count'  => $ownership['owners_ids']->count()
+                    ] : null
+                ];
+            }
+
+            $owner = $ownership['owners_ids']->first();
+
+            return [
+                'data_import' => [
+                    'status'       => $data_import['status'],
+                    'ownership_id' => $data_import['ownership_id']
+                ],
+                'ownership'   => [
+                    'shares_total' => $ownership['shares_total']
+                ],
+                'owner' => [
+                    'shares_full_property' => $owner['shares_full_property'],
+                    'shares_bare_property' => $owner['shares_bare_property'],
+                    'shares_usufruct'      => $owner['shares_usufruct']
+                ]
+            ];
+        },
+        'assert' => function($result) {
+            return ($result['data_import']['status'] ?? null) === 'imported'
+                && ($result['ownership']['shares_total'] ?? null) == 1
+                && ($result['owner']['shares_full_property'] ?? null) == 1
+                && ($result['owner']['shares_bare_property'] ?? null) == 0
+                && ($result['owner']['shares_usufruct'] ?? null) == 0;
+        },
+        'rollback' => function() use($cleanupOwnershipImport) {
+            $cleanupOwnershipImport('Ownership import processing test');
+        }
+    ],
+    '0403' => [
+        'description' => "Tests ownership import rejects a value incompatible with its ORM target.",
+        'help' => "
+            Creates an ownership import with a fractional value targeting an integer field.
+            Checks that the generic target validator reports the type incompatibility.
+            Removes the created data import, document and condominium.
+        ",
+        'return' => ['boolean'],
+        'arrange' => function() use($prepareOwnershipImport, $cleanupOwnershipImport) {
+            $cleanupOwnershipImport('Ownership import invalid target type test');
+
+            Condominium::create(['code' => 'IMPORT-OWNERSHIP-TEST']);
+            $document = Document::create(['name' => 'Ownership import invalid target type test'])
+                ->update(['data' => $prepareOwnershipImport([
+                    'shares_full_property' => 1.5
+                ])])
+                ->read(['id'])
+                ->first();
+
+            return DataImport::create([
+                    'name'        => 'Ownership import invalid target type test',
+                    'document_id' => $document['id'],
+                    'import_type' => 'ownership_import'
+                ])
+                ->read(['id'])
+                ->first();
+        },
+        'act' => function($data_import) {
+            return eQual::run(
+                'do',
+                'fmt_import_DataImport_check',
+                ['id' => $data_import['id']]
+            )['result'];
+        },
+        'assert' => function($result) {
+            foreach($result['logs'] as $log) {
+                if(str_contains(
+                    $log,
+                    'invalid type for `shares_full_property` targeting `shares_full_property` (expected `integer`)'
+                )) {
+                    return true;
+                }
+            }
+
+            return false;
+        },
+        'rollback' => function() use($cleanupOwnershipImport) {
+            $cleanupOwnershipImport('Ownership import invalid target type test');
         }
     ],
 ];
