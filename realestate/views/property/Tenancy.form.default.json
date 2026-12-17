@@ -43,11 +43,6 @@
                                                         }
                                                     }
                                                 }
-                                            },
-                                            {
-                                                "type": "field",
-                                                "value": "property_lot_id",
-                                                "width": "50%"
                                             }
                                         ]
                                     },
@@ -94,6 +89,39 @@
                                                         "actions": {
                                                             "ACTION.SELECT": false,
                                                             "ACTION.CREATE": true
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        ]
+                                    }
+                                ]
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                "sections": [
+                    {
+                        "id": "section.property_lots",
+                        "label": "Property Lots",
+                        "visible": ["state", "<>", "draft"],
+                        "rows": [
+                            {
+                                "columns": [
+                                    {
+                                        "width": "100%",
+                                        "items": [
+                                            {
+                                                "type": "field",
+                                                "value": "property_lots_ids",
+                                                "width": "100%",
+                                                "widget": {
+                                                    "header": {
+                                                        "actions": {
+                                                            "ACTION.SELECT": true,
+                                                            "ACTION.CREATE": false
                                                         }
                                                     }
                                                 }
