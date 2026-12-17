@@ -63,7 +63,8 @@
                                             {
                                                 "type": "field",
                                                 "value": "active_tenancy_id",
-                                                "width": "50%"
+                                                "width": "50%",
+                                                "readonly": true
                                             }
                                         ]
                                     },

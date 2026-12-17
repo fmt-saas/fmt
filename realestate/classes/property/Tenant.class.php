@@ -52,9 +52,12 @@ class Tenant extends Identity {
             ],
 
             'property_lot_id' => [
-                'type'              => 'many2one',
+                'type'              => 'computed',
+                'result_type'       => 'many2one',
                 'foreign_object'    => 'realestate\property\PropertyLot',
                 'description'       => "The Property Lot the tenancy relates to.",
+                'relation'          => ['tenancy_id' => 'property_lot_id'],
+                'store'             => false
             ],
 
             'tenancy_id' => [

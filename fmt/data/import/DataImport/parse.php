@@ -15,7 +15,7 @@ use PhpOffice\PhpSpreadsheet\IOFactory;
         'id' =>  [
             'type'              => 'many2one',
             'description'       => "Identifier of the targeted DataImport object.",
-            'foreign_object'    => 'fmt\governance\DataImport',
+            'foreign_object'    => 'fmt\import\DataImport',
             'required'          => true
         ],
     ],

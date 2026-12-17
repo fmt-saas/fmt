@@ -51,11 +51,6 @@ $consumptionStatement = ConsumptionStatement::id($params['id'])
         'hot_water_unit_price',
         'hot_water_unit',
         'submission_description',
-        'consumption_file_id' => [
-            'id',
-            'code',
-            'description'
-        ],
         'consumption_statement_submission_lines_ids' => [
             'label',
             'consumption_type',
@@ -77,6 +72,113 @@ if(!$consumptionStatement) {
     throw new Exception('unknown_consumption_statement', EQ_ERROR_UNKNOWN_OBJECT);
 }
 
+$consumptionTypeLabels = [
+    'heating'               => 'Chauffage',
+    'heating_and_hot_water' => 'Chauffage et eau chaude',
+    'hot_water'             => 'Eau chaude',
+    'cold_water'            => 'Eau froide'
+];
+$costTypeLabels = [
+    'maintenance'                       => 'Entretien',
+    'heating_provision'                 => 'Provision de chauffage',
+    'miscellaneous'                     => 'Frais divers',
+    'heating'                           => 'Chauffage',
+    'electricity'                       => 'Électricité',
+    'miscellaneous_management_fees'     => 'Frais de gestion divers',
+    'water_heating'                     => "Réchauffement de l'eau",
+    'hot_water'                         => 'Eau chaude',
+    'miscellaneous_hot_water_fees'      => "Frais divers d'eau chaude",
+    'water_softener'                    => "Adoucisseur d'eau",
+    'fixed_water_fees'                  => "Frais fixes d'eau",
+    'water_provision'                   => "Provision d'eau",
+    'cold_water'                        => 'Eau froide',
+    'water_cost_reduction'              => "Réduction sur les frais d'eau",
+    'cold_water_fees'                   => "Frais d'eau froide"
+];
+$energySourceLabels = [
+    'gas'         => 'Gaz',
+    'fuel_oil'    => 'Mazout',
+    'electricity' => 'Électricité',
+    'other'       => 'Autre énergie'
+];
+$unitLabels = [
+    'm3'  => 'm³',
+    'hl'  => 'HL',
+    'l'   => 'L',
+    'kWh' => 'kWh'
+];
+$allocationMethodLabels = [
+    'consumption'     => 'Selon les consommations',
+    'property_shares' => 'Selon les quotes-parts de propriété'
+];
+
+$hasColdWater = false;
+$submissionLines = [];
+foreach($consumptionStatement['consumption_statement_submission_lines_ids'] as $submissionLine) {
+    $consumptionType = $submissionLine['consumption_type'];
+    $costType = $submissionLine['cost_type'];
+    $unit = $submissionLine['units'];
+
+    $hasColdWater = $hasColdWater || $consumptionType === 'cold_water';
+
+    $label = $submissionLine['label'] ?? '';
+    if(!$label) {
+        $label = $costType === 'heating'
+            ? ($energySourceLabels[$submissionLine['energy_source']] ?? 'Énergie')
+            : ($costTypeLabels[$costType] ?? 'Frais divers');
+    }
+
+    $hotWaterSharePercent = null;
+    if(
+        $consumptionStatement['has_collective_hot_water']
+        && $consumptionStatement['hot_water_cost_method'] === 'energy_share'
+        && $costType === 'heating'
+        && $consumptionType === 'heating_and_hot_water'
+        && $submissionLine['hot_water_share'] !== null
+    ) {
+        $hotWaterSharePercent = $submissionLine['hot_water_share'] * 100;
+    }
+
+    $submissionLines[] = [
+        'label'                   => $label,
+        'category_label'          => $consumptionTypeLabels[$consumptionType] ?? '',
+        'unit_label'              => $unitLabels[$unit] ?? $unit,
+        'calculation_method'      => $submissionLine['calculation_method'],
+        'amount'                  => $submissionLine['amount'],
+        'quantity'                => $submissionLine['quantity'],
+        'unit_price'              => $submissionLine['unit_price'],
+        'allocation_method_label' => $allocationMethodLabels[$submissionLine['allocation_method']] ?? '',
+        'hot_water_share_percent' => $hotWaterSharePercent,
+        'description'             => $submissionLine['description'] ?? ''
+    ];
+}
+
+$allocationRules = [];
+if($consumptionStatement['has_collective_heating']) {
+    $fixedShare = $consumptionStatement['fixed_share_heating'] * 100;
+    $allocationRules[] = [
+        'label'          => 'Chauffage',
+        'fixed_share'    => $fixedShare,
+        'variable_share' => 100 - $fixedShare
+    ];
+}
+if($consumptionStatement['has_collective_hot_water']) {
+    $fixedShare = $consumptionStatement['fixed_share_hot_water'] * 100;
+    $allocationRules[] = [
+        'label'          => 'Eau chaude',
+        'fixed_share'    => $fixedShare,
+        'variable_share' => 100 - $fixedShare
+    ];
+}
+if($hasColdWater) {
+    $fixedShare = $consumptionStatement['fixed_share_cold_water'] * 100;
+    $allocationRules[] = [
+        'label'          => 'Eau froide',
+        'fixed_share'    => $fixedShare,
+        'variable_share' => 100 - $fixedShare
+    ];
+}
+
 $user = User::id($auth->userId())
     ->read(['name'])
     ->first();
@@ -94,8 +196,10 @@ try {
     $template = $twig->load('ConsumptionStatement.allocation-provider-information.html.twig');
     $html = $template->render([
         'consumption_statement' => $consumptionStatement,
-        'consumption_file'      => $consumptionStatement['consumption_file_id'],
-        'percent_factor'        => 100,
+        'allocation_rules'      => $allocationRules,
+        'submission_lines'      => $submissionLines,
+        'hot_water_unit_label'  => $unitLabels[$consumptionStatement['hot_water_unit']]
+            ?? $consumptionStatement['hot_water_unit'],
         'sender_name'           => $user['name'] ?? '',
         'sender_company'        => $organisation['name'] ?? ''
     ]);

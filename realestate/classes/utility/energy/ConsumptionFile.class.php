@@ -71,6 +71,12 @@ class ConsumptionFile extends \equal\orm\Model {
                 'default'     => false
             ],
 
+            'has_collective_cold_water' => [
+                'type'        => 'boolean',
+                'description' => 'Indicates whether the condominium has collective hot-water production for this statement.',
+                'default'     => false
+            ],
+
             'fixed_share_heating' => [
                 'type'        => 'float',
                 'usage'       => 'amount/percent',

@@ -59,6 +59,7 @@
                     {
                         "id": "section.tenants",
                         "label": "Tenants",
+                        "visible": ["state", "<>", "draft"],
                         "rows": [
                             {
                                 "columns": [
@@ -72,7 +73,7 @@
                                                 "widget": {
                                                     "header": {
                                                         "actions": {
-                                                            "ACTION.SELECT": true,
+                                                            "ACTION.SELECT": false,
                                                             "ACTION.CREATE": true
                                                         }
                                                     }

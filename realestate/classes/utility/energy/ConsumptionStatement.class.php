@@ -1521,6 +1521,7 @@ class ConsumptionStatement extends \equal\orm\Model {
         $fields = [
             'has_collective_heating',
             'has_collective_hot_water',
+            'has_collective_cold_water',
             'fixed_share_heating',
             'fixed_share_hot_water',
             'fixed_share_cold_water',
