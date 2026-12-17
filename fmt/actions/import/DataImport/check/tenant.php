@@ -9,7 +9,7 @@ use realestate\property\Condominium;
 use realestate\property\Tenant;
 
 [$params, $providers] = eQual::announce([
-    'description'   => "Checks a tenancy data import.",
+    'description'   => "Checks a tenant data import.",
     'params'        => [
         'id' => [
             'type'           => 'many2one',
@@ -47,7 +47,7 @@ if(!$dataImport) {
     throw new Exception('unknown_data_import', EQ_ERROR_UNKNOWN_OBJECT);
 }
 
-if($dataImport['import_type'] !== 'tenancy_import') {
+if($dataImport['import_type'] !== 'tenant_import') {
     throw new Exception('invalid_data_import_type', EQ_ERROR_INVALID_PARAM);
 }
 
@@ -201,10 +201,10 @@ $validate_target_map = static function(
 };
 
 $tenancies_data = current($data) ?: [];
-$tenancy_sheet_name = array_key_first($data);
+$tenant_sheet_name = array_key_first($data);
 
 $target_validation_map = [
-    $tenancy_sheet_name => [
+    $tenant_sheet_name => [
         [
             'entity' => Condominium::class,
             'fields' => [
@@ -243,9 +243,9 @@ if(count($tenancies_data) <= 0) {
     $result['logs'][] = "ERR - empty tenancy import sheet";
 }
 
-foreach($tenancies_data as $index => $tenancy_row) {
+foreach($tenancies_data as $index => $tenant_row) {
     $row_index = $index + 2;
-    $row_condo_code = trim((string) ($tenancy_row['condo_code'] ?? ''));
+    $row_condo_code = trim((string) ($tenant_row['condo_code'] ?? ''));
     $condominium = null;
 
     if($row_condo_code === '') {
@@ -262,7 +262,7 @@ foreach($tenancies_data as $index => $tenancy_row) {
         }
     }
 
-    $type_code = strtoupper(trim((string) ($tenancy_row['type'] ?? '')));
+    $type_code = strtoupper(trim((string) ($tenant_row['type'] ?? '')));
     $type = null;
 
     if($type_code === '') {
@@ -275,60 +275,60 @@ foreach($tenancies_data as $index => $tenancy_row) {
             ->first();
         if(!$type) {
             ++$result['errors'];
-            $result['logs'][] = "ERR - unknown `type` ({$tenancy_row['type']}) in tenancy import sheet at row $row_index";
+            $result['logs'][] = "ERR - unknown `type` ({$tenant_row['type']}) in tenancy import sheet at row $row_index";
         }
     }
 
-    $firstname = trim((string) ($tenancy_row['firstname'] ?? ''));
+    $firstname = trim((string) ($tenant_row['firstname'] ?? ''));
     if($type_code === 'IN' && $firstname !== '' && !preg_match('/^[\p{L}\'\- ]+$/u', $firstname)) {
         ++$result['errors'];
-        $result['logs'][] = "ERR - invalid chars for `firstname` ({$tenancy_row['firstname']}) in tenancy import sheet at row $row_index";
+        $result['logs'][] = "ERR - invalid chars for `firstname` ({$tenant_row['firstname']}) in tenancy import sheet at row $row_index";
     }
     if($type_code === 'IN' && $firstname !== '' && strlen($firstname) < 2) {
         ++$result['errors'];
-        $result['logs'][] = "ERR - invalid length (<2) for `firstname` ({$tenancy_row['firstname']}) in tenancy import sheet at row $row_index";
+        $result['logs'][] = "ERR - invalid length (<2) for `firstname` ({$tenant_row['firstname']}) in tenancy import sheet at row $row_index";
     }
 
-    $lastname = trim((string) ($tenancy_row['lastname'] ?? ''));
+    $lastname = trim((string) ($tenant_row['lastname'] ?? ''));
     if($lastname === '') {
         ++$result['errors'];
         $result['logs'][] = "ERR - missing `lastname` in tenancy import sheet at row $row_index";
     }
     elseif($type_code === 'IN' && !preg_match('/^[\p{L}\'\- ]+$/u', $lastname)) {
         ++$result['errors'];
-        $result['logs'][] = "ERR - invalid chars for `lastname` ({$tenancy_row['lastname']}) in tenancy import sheet at row $row_index";
+        $result['logs'][] = "ERR - invalid chars for `lastname` ({$tenant_row['lastname']}) in tenancy import sheet at row $row_index";
     }
 
-    if(!empty($tenancy_row['title']) && !in_array($tenancy_row['title'], ['Madame', 'Mme', 'Monsieur', 'M', 'Mr', 'Mrs', 'Ms', 'Dr', 'Pr'], true)) {
+    if(!empty($tenant_row['title']) && !in_array($tenant_row['title'], ['Madame', 'Mme', 'Monsieur', 'M', 'Mr', 'Mrs', 'Ms', 'Dr', 'Pr'], true)) {
         ++$result['errors'];
-        $result['logs'][] = "ERR - invalid `title` ({$tenancy_row['title']}) in tenancy import sheet at row $row_index";
+        $result['logs'][] = "ERR - invalid `title` ({$tenant_row['title']}) in tenancy import sheet at row $row_index";
     }
 
     $identity = null;
-    if(!empty($tenancy_row['citizen_identification'])) {
-        $identity = Identity::search(['citizen_identification', '=', $tenancy_row['citizen_identification']])
+    if(!empty($tenant_row['citizen_identification'])) {
+        $identity = Identity::search(['citizen_identification', '=', $tenant_row['citizen_identification']])
             ->read(['id'])
             ->first();
         if(!$identity) {
-            $identity = Identity::search(['registration_number', '=', $tenancy_row['citizen_identification']])
+            $identity = Identity::search(['registration_number', '=', $tenant_row['citizen_identification']])
                 ->read(['id'])
                 ->first();
         }
     }
-    if(!$identity && !empty($tenancy_row['registration_number'])) {
-        $identity = Identity::search(['registration_number', '=', $tenancy_row['registration_number']])
+    if(!$identity && !empty($tenant_row['registration_number'])) {
+        $identity = Identity::search(['registration_number', '=', $tenant_row['registration_number']])
             ->read(['id'])
             ->first();
     }
-    if(!$identity && !empty($tenancy_row['vat_number'])) {
-        $identity = Identity::search(['vat_number', '=', $tenancy_row['vat_number']])
+    if(!$identity && !empty($tenant_row['vat_number'])) {
+        $identity = Identity::search(['vat_number', '=', $tenant_row['vat_number']])
             ->read(['id'])
             ->first();
     }
 
     if(!$identity) {
-        $zip = trim((string) ($tenancy_row['zip'] ?? ''));
-        $country = strtoupper(trim((string) ($tenancy_row['country'] ?? '')));
+        $zip = trim((string) ($tenant_row['zip'] ?? ''));
+        $country = strtoupper(trim((string) ($tenant_row['country'] ?? '')));
         $legal_name = $type_code === 'IN'
             ? TextTransformer::toAscii(trim($firstname . ' ' . $lastname))
             : TextTransformer::toAscii($lastname);
@@ -345,7 +345,7 @@ foreach($tenancies_data as $index => $tenancy_row) {
         }
     }
 
-    if(!$identity && $type_code === 'CO' && empty($tenancy_row['registration_number'])) {
+    if(!$identity && $type_code === 'CO' && empty($tenant_row['registration_number'])) {
         ++$result['errors'];
         $result['logs'][] = "ERR - missing `registration_number` for company identity creation in tenancy import sheet at row $row_index";
     }
@@ -353,17 +353,17 @@ foreach($tenancies_data as $index => $tenancy_row) {
     if($identity) {
         $identity_key = 'identity:' . $identity['id'];
     }
-    elseif(!empty($tenancy_row['citizen_identification'])) {
-        $identity_key = 'citizen_identification:' . $tenancy_row['citizen_identification'];
+    elseif(!empty($tenant_row['citizen_identification'])) {
+        $identity_key = 'citizen_identification:' . $tenant_row['citizen_identification'];
     }
-    elseif(!empty($tenancy_row['registration_number'])) {
-        $identity_key = 'registration_number:' . $tenancy_row['registration_number'];
+    elseif(!empty($tenant_row['registration_number'])) {
+        $identity_key = 'registration_number:' . $tenant_row['registration_number'];
     }
-    elseif(!empty($tenancy_row['vat_number'])) {
-        $identity_key = 'vat_number:' . $tenancy_row['vat_number'];
+    elseif(!empty($tenant_row['vat_number'])) {
+        $identity_key = 'vat_number:' . $tenant_row['vat_number'];
     }
     else {
-        $identity_key = 'identity_row:' . $type_code . '|' . strtolower($firstname) . '|' . strtolower($lastname) . '|' . strtolower((string) ($tenancy_row['zip'] ?? '')) . '|' . strtoupper((string) ($tenancy_row['country'] ?? ''));
+        $identity_key = 'identity_row:' . $type_code . '|' . strtolower($firstname) . '|' . strtolower($lastname) . '|' . strtolower((string) ($tenant_row['zip'] ?? '')) . '|' . strtoupper((string) ($tenant_row['country'] ?? ''));
     }
 
     if(isset($identity_rows[$identity_key])) {
@@ -384,40 +384,40 @@ foreach($tenancies_data as $index => $tenancy_row) {
         }
     }
 
-    if(isset($tenancy_row['lang']) && $tenancy_row['lang'] !== null && $tenancy_row['lang'] !== '' && !in_array(strtolower($tenancy_row['lang']), ['en', 'fr', 'nl'], true)) {
+    if(isset($tenant_row['lang']) && $tenant_row['lang'] !== null && $tenant_row['lang'] !== '' && !in_array(strtolower($tenant_row['lang']), ['en', 'fr', 'nl'], true)) {
         ++$result['errors'];
-        $result['logs'][] = "ERR - invalid `lang` ({$tenancy_row['lang']}) in tenancy import sheet at row $row_index";
+        $result['logs'][] = "ERR - invalid `lang` ({$tenant_row['lang']}) in tenancy import sheet at row $row_index";
     }
 
-    if(isset($tenancy_row['country']) && $tenancy_row['country'] !== null && $tenancy_row['country'] !== '' && !preg_match('/^[A-Z]{2}$/', strtoupper($tenancy_row['country']))) {
+    if(isset($tenant_row['country']) && $tenant_row['country'] !== null && $tenant_row['country'] !== '' && !preg_match('/^[A-Z]{2}$/', strtoupper($tenant_row['country']))) {
         ++$result['errors'];
-        $result['logs'][] = "ERR - invalid `country` ({$tenancy_row['country']}) in tenancy import sheet at row $row_index";
+        $result['logs'][] = "ERR - invalid `country` ({$tenant_row['country']}) in tenancy import sheet at row $row_index";
     }
 
     foreach(['email_1', 'email_2'] as $email_field) {
-        if(!empty($tenancy_row[$email_field]) && !filter_var($tenancy_row[$email_field], FILTER_VALIDATE_EMAIL)) {
+        if(!empty($tenant_row[$email_field]) && !filter_var($tenant_row[$email_field], FILTER_VALIDATE_EMAIL)) {
             ++$result['errors'];
-            $result['logs'][] = "ERR - invalid `$email_field` ({$tenancy_row[$email_field]}) in tenancy import sheet at row $row_index";
+            $result['logs'][] = "ERR - invalid `$email_field` ({$tenant_row[$email_field]}) in tenancy import sheet at row $row_index";
         }
     }
 
     foreach(['phone_1', 'phone_2', 'mobile_1'] as $phone_field) {
-        if(!empty($tenancy_row[$phone_field]) && !preg_match('/^\+?[0-9]*$/', $tenancy_row[$phone_field])) {
+        if(!empty($tenant_row[$phone_field]) && !preg_match('/^\+?[0-9]*$/', $tenant_row[$phone_field])) {
             ++$result['errors'];
-            $result['logs'][] = "ERR - invalid `$phone_field` ({$tenancy_row[$phone_field]}) in tenancy import sheet at row $row_index";
+            $result['logs'][] = "ERR - invalid `$phone_field` ({$tenant_row[$phone_field]}) in tenancy import sheet at row $row_index";
         }
     }
 
     foreach(['iban_1', 'iban_2', 'iban_3'] as $iban_field) {
-        if(isset($tenancy_row[$iban_field]) && !$is_valid_iban($tenancy_row[$iban_field])) {
+        if(isset($tenant_row[$iban_field]) && !$is_valid_iban($tenant_row[$iban_field])) {
             ++$result['errors'];
-            $result['logs'][] = "ERR - invalid `$iban_field` ({$tenancy_row[$iban_field]}) in tenancy import sheet at row $row_index";
+            $result['logs'][] = "ERR - invalid `$iban_field` ({$tenant_row[$iban_field]}) in tenancy import sheet at row $row_index";
         }
     }
 
-    if(!empty($tenancy_row['date_of_birth']) && strtotime($tenancy_row['date_of_birth']) === false) {
+    if(!empty($tenant_row['date_of_birth']) && strtotime($tenant_row['date_of_birth']) === false) {
         ++$result['errors'];
-        $result['logs'][] = "ERR - invalid `date_of_birth` ({$tenancy_row['date_of_birth']}) in tenancy import sheet at row $row_index";
+        $result['logs'][] = "ERR - invalid `date_of_birth` ({$tenant_row['date_of_birth']}) in tenancy import sheet at row $row_index";
     }
 }
 

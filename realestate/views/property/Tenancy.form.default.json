@@ -3,7 +3,7 @@
     "description": "Tenancy form.",
     "routes": [
         {
-            "id": "route.import.new_tenancy",
+            "id": "route.import.tenants",
             "type": "entry",
             "label": "Import Tenant",
             "icon": "drive_folder_upload",
@@ -13,7 +13,7 @@
                 "entity": "fmt\\import\\DataImport",
                 "purpose": "create",
                 "domain": [
-                    ["import_type", "=", "tenancy_import"],
+                    ["import_type", "=", "tenant_import"],
                     ["condo_id", "=", "object.condo_id"],
                     ["tenancy_id", "=", "object.id"]
                 ]

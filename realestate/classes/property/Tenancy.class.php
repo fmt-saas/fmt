@@ -34,6 +34,14 @@ class Tenancy extends \equal\orm\Model {
                 'description'       => "The Property Lot the tenancy relates to.",
             ],
 
+            'property_lots_ids' => [
+                'type'              => 'one2many',
+                'foreign_object'    => 'realestate\property\PropertyLot',
+                'foreign_field'     => 'active_tenancy_id',
+                'description'       => 'Property lots that are currently assigned to this tenancy.',
+                'domain'            => ['condo_id', '=', 'object.condo_id']
+            ],
+
             'tenants_ids' => [
                 'type'              => 'one2many',
                 'description'       => "The identity of the person holding the tenant.",

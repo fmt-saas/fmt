@@ -41,14 +41,14 @@ $result = [
 ];
 
 $dataImport = DataImport::id($params['id'])
-    ->read(['name', 'status', 'import_type', 'logs'])
+    ->read(['name', 'status', 'import_type', 'logs', 'tenancy_id'])
     ->first();
 
 if(!$dataImport) {
     throw new Exception('unknown_data_import', EQ_ERROR_UNKNOWN_OBJECT);
 }
 
-if($dataImport['import_type'] !== 'tenancy_import') {
+if($dataImport['import_type'] !== 'tenant_import') {
     throw new Exception('invalid_data_import_type', EQ_ERROR_INVALID_PARAM);
 }
 
@@ -69,15 +69,15 @@ try {
 
     if(count($tenancies_data) <= 0) {
         ++$result['errors'];
-        $result['logs'][] = "ERR - empty tenancy import sheet";
+        $result['logs'][] = "ERR - empty tenant import sheet";
     }
 
-    foreach($tenancies_data as $index => $tenancy_row) {
+    foreach($tenancies_data as $index => $tenant_row) {
         $row_index = $index + 2;
         ++$result['processed'];
 
         try {
-            $condo_code = trim((string) ($tenancy_row['condo_code'] ?? ''));
+            $condo_code = trim((string) ($tenant_row['condo_code'] ?? ''));
             $condominium = Condominium::search(['code', '=', $condo_code])
                 ->read(['id'])
                 ->first();
@@ -87,7 +87,7 @@ try {
                 continue;
             }
 
-            $type_code = strtoupper(trim((string) ($tenancy_row['type'] ?? '')));
+            $type_code = strtoupper(trim((string) ($tenant_row['type'] ?? '')));
             $type = IdentityType::search(['code', '=', $type_code])
                 ->read(['id'])
                 ->first();
@@ -98,35 +98,35 @@ try {
             }
 
             $identity = null;
-            if(!empty($tenancy_row['citizen_identification'])) {
-                $identity = Identity::search(['citizen_identification', '=', $tenancy_row['citizen_identification']])
+            if(!empty($tenant_row['citizen_identification'])) {
+                $identity = Identity::search(['citizen_identification', '=', $tenant_row['citizen_identification']])
                     ->read(['id'])
                     ->first();
                 if(!$identity) {
-                    $identity = Identity::search(['registration_number', '=', $tenancy_row['citizen_identification']])
+                    $identity = Identity::search(['registration_number', '=', $tenant_row['citizen_identification']])
                         ->read(['id'])
                         ->first();
                 }
             }
-            if(!$identity && !empty($tenancy_row['registration_number'])) {
-                $identity = Identity::search(['registration_number', '=', $tenancy_row['registration_number']])
+            if(!$identity && !empty($tenant_row['registration_number'])) {
+                $identity = Identity::search(['registration_number', '=', $tenant_row['registration_number']])
                     ->read(['id'])
                     ->first();
             }
-            if(!$identity && !empty($tenancy_row['vat_number'])) {
-                $identity = Identity::search(['vat_number', '=', $tenancy_row['vat_number']])
+            if(!$identity && !empty($tenant_row['vat_number'])) {
+                $identity = Identity::search(['vat_number', '=', $tenant_row['vat_number']])
                     ->read(['id'])
                     ->first();
             }
 
             if(!$identity) {
-                $zip = trim((string) ($tenancy_row['zip'] ?? ''));
-                $country = strtoupper(trim((string) ($tenancy_row['country'] ?? '')));
+                $zip = trim((string) ($tenant_row['zip'] ?? ''));
+                $country = strtoupper(trim((string) ($tenant_row['country'] ?? '')));
                 if($type_code === 'IN') {
-                    $legal_name = TextTransformer::toAscii(trim((string) ($tenancy_row['firstname'] ?? '') . ' ' . (string) ($tenancy_row['lastname'] ?? '')));
+                    $legal_name = TextTransformer::toAscii(trim((string) ($tenant_row['firstname'] ?? '') . ' ' . (string) ($tenant_row['lastname'] ?? '')));
                 }
                 else {
-                    $legal_name = TextTransformer::toAscii(trim((string) ($tenancy_row['lastname'] ?? '')));
+                    $legal_name = TextTransformer::toAscii(trim((string) ($tenant_row['lastname'] ?? '')));
                 }
                 $legal_name = str_replace(["'", ' '], '-', $legal_name);
 
@@ -179,14 +179,14 @@ try {
             ];
 
             foreach($identity_fields_map as $source_field => $target_field) {
-                if(array_key_exists($source_field, $tenancy_row) && $tenancy_row[$source_field] !== null) {
-                    $identity_values[$target_field] = $tenancy_row[$source_field];
+                if(array_key_exists($source_field, $tenant_row) && $tenant_row[$source_field] !== null) {
+                    $identity_values[$target_field] = $tenant_row[$source_field];
                 }
             }
 
             $identity_values['type_id'] = $type['id'];
-            if($type_code !== 'IN' && !empty($tenancy_row['lastname'])) {
-                $identity_values['legal_name'] = $tenancy_row['lastname'];
+            if($type_code !== 'IN' && !empty($tenant_row['lastname'])) {
+                $identity_values['legal_name'] = $tenant_row['lastname'];
                 unset($identity_values['firstname'], $identity_values['lastname']);
             }
 
@@ -194,17 +194,17 @@ try {
                 $identity_values['date_of_birth'] = strtotime($identity_values['date_of_birth']) ?: null;
             }
 
-            if(array_key_exists('country', $tenancy_row) && $tenancy_row['country'] !== null) {
-                $identity_values['address_country'] = strtoupper($tenancy_row['country']);
-                $identity_values['nationality'] = strtoupper($tenancy_row['country']);
+            if(array_key_exists('country', $tenant_row) && $tenant_row['country'] !== null) {
+                $identity_values['address_country'] = strtoupper($tenant_row['country']);
+                $identity_values['nationality'] = strtoupper($tenant_row['country']);
             }
 
-            if(array_key_exists('lang', $tenancy_row) && $tenancy_row['lang'] !== null) {
-                $lang = strtolower($tenancy_row['lang']);
+            if(array_key_exists('lang', $tenant_row) && $tenant_row['lang'] !== null) {
+                $lang = strtolower($tenant_row['lang']);
                 $identity_values['lang_id'] = ['en' => 1, 'fr' => 2, 'nl' => 3][$lang] ?? null;
             }
 
-            if(!empty($tenancy_row['title'])) {
+            if(!empty($tenant_row['title'])) {
                 $identity_values['title'] = [
                         'Madame'   => 'Mrs',
                         'Mme'      => 'Mrs',
@@ -215,7 +215,7 @@ try {
                         'Ms'       => 'Ms',
                         'Dr'       => 'Dr',
                         'Pr'       => 'Pr'
-                    ][$tenancy_row['title']] ?? $tenancy_row['title'];
+                    ][$tenant_row['title']] ?? $tenant_row['title'];
                 $gender = [
                         'Madame'   => 'F',
                         'Mme'      => 'F',
@@ -224,7 +224,7 @@ try {
                         'Mr'       => 'M',
                         'Mrs'      => 'F',
                         'Ms'       => 'F'
-                    ][$tenancy_row['title']] ?? null;
+                    ][$tenant_row['title']] ?? null;
                 if($gender !== null) {
                     $identity_values['gender'] = $gender;
                 }
@@ -258,11 +258,11 @@ try {
             }
 
             foreach(['iban_2', 'iban_3'] as $iban_field) {
-                if(empty($tenancy_row[$iban_field])) {
+                if(empty($tenant_row[$iban_field])) {
                     continue;
                 }
 
-                $iban = preg_replace('/[^A-Z0-9]/i', '', $tenancy_row[$iban_field]);
+                $iban = preg_replace('/[^A-Z0-9]/i', '', $tenant_row[$iban_field]);
                 if(!$iban) {
                     continue;
                 }
@@ -284,7 +284,8 @@ try {
             if(!$tenant) {
                 $tenant = Tenant::create([
                         'condo_id'    => $condominium['id'],
-                        'identity_id' => $identity['id']
+                        'identity_id' => $identity['id'],
+                        'tenancy_id'  => $dataImport['tenancy_id']
                     ])
                     ->read(['id'])
                     ->first();
