@@ -26,7 +26,8 @@ $schema = [
     ],
     'normalizers' => [
         'suppliers' => [
-            'zip' => 'string'
+            'zip'                       => 'string',
+            'registration_number'       => 'string'
         ]
     ]
 ];

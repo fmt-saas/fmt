@@ -98,11 +98,7 @@
                                 ]
                             }
                         ]
-                    }
-                ]
-            },
-            {
-                "sections": [
+                    },
                     {
                         "id": "section.property_lots",
                         "label": "Property Lots",

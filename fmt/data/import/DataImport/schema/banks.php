@@ -26,7 +26,8 @@ $schema = [
     ],
     'normalizers' => [
         'bank' => [
-            'zip' => 'string'
+            'zip'                       => 'string',
+            'registration_number'       => 'string'
         ]
     ]
 ];

@@ -27,7 +27,9 @@ $schema = [
     ],
     'normalizers' => [
         'tenants' => [
-            'zip'                  => 'string'
+            'zip'                       => 'string',
+            'citizen_identification'    => 'string',
+            'registration_number'       => 'string'
         ]
     ]
 ];

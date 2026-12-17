@@ -28,12 +28,13 @@ $schema = [
         ]
     ],
     'normalizers' => [
-        'ownerships' => [
-            'zip'                    => 'string',
-            'shares_full_property' => 'integer',
-            'shares_bare_property' => 'integer',
-            'shares_usufruct'      => 'integer',
-            'shares_total'         => 'integer'
+        'owners' => [
+            'zip'                       => 'string',
+            'citizen_identification'    => 'string',
+            'shares_full_property'      => 'integer',
+            'shares_bare_property'      => 'integer',
+            'shares_usufruct'           => 'integer',
+            'shares_total'              => 'integer'
         ]
     ]
 ];

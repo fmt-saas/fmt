@@ -62,26 +62,27 @@ $schema = [
     ],
     'normalizers' => [
         'Condominium' => [
-            'has_vat' => 'boolean',
-            'zip'     => 'string'
+            'has_vat'                   => 'boolean',
+            'zip'                       => 'string'
         ],
         'Bank_accounts' => [
-            'is_primary' => 'boolean'
+            'is_primary'                => 'boolean'
         ],
         'Ownerships' => [
-            'shares_full_property' => 'integer',
-            'shares_bare_property' => 'integer',
-            'shares_usufruct'      => 'integer',
-            'shares_total'         => 'integer'
+            'shares_full_property'      => 'integer',
+            'shares_bare_property'      => 'integer',
+            'shares_usufruct'           => 'integer',
+            'shares_total'              => 'integer'
         ],
         'Owners' => [
-            'zip' => 'string'
+            'zip'                       => 'string',
+            'citizen_identification'    => 'string'
         ],
         'External_representatives' => [
-            'zip' => 'string'
+            'zip'                       => 'string'
         ],
         'Entrances' => [
-            'zip' => 'string'
+            'zip'                       => 'string'
         ]
     ]
 ];
