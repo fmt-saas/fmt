@@ -75,6 +75,8 @@
                                             {"type": "field", "value": "has_collective_hot_water", "width": "50%"},
                                             {"type": "field", "value": "hot_water_cost_method", "width": "50%", "visible": ["has_collective_hot_water", "=", true]},
                                             {"type": "label", "value": "", "width": "50%", "visible": ["has_collective_hot_water", "=", false]},
+                                            {"type": "field", "value": "has_collective_cold_water", "width": "50%"},
+                                            {"type": "label", "value": "", "width": "50%", "visible": ["has_collective_cold_water", "=", true]},
                                             {"type": "field", "value": "has_deduct_advances", "width": "100%"},
                                             {"type": "field", "value": "status", "width": "25%", "visible": false}
                                         ]

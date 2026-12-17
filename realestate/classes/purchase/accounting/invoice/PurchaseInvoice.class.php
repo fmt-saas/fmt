@@ -702,12 +702,12 @@ class PurchaseInvoice extends \purchase\accounting\invoice\PurchaseInvoice {
                 $result[$id] = [
                     'duplicate_document' => 'A document with the same content has already been imported.'
                 ];
-                continue;
             }
-
-            $dispatch->cancel('documents.import.duplicate_document', static::class, $id);
-            if($purchaseInvoice['document_process_id']) {
-                $dispatch->cancel('documents.import.duplicate_document', DocumentProcess::getType(), $purchaseInvoice['document_process_id']);
+            else {
+                $dispatch->cancel('documents.import.duplicate_document', static::class, $id);
+                if($purchaseInvoice['document_process_id']) {
+                    $dispatch->cancel('documents.import.duplicate_document', DocumentProcess::getType(), $purchaseInvoice['document_process_id']);
+                }
             }
         }
 

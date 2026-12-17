@@ -391,7 +391,7 @@ $model = MessageModel::create([
 
 MessageModel::id($model['id'])->update([
         'label'         => 'Document déjà importé',
-        'description'   => "Ce document a déjà été importée.",
+        'description'   => "Ce document a déjà été importé.",
     ], 'fr');
 
 
