@@ -18,7 +18,7 @@
 
 $schema = [
     'sheets' => [
-        'ownerships' => [
+        'owners' => [
             'condo_code', 'type', 'lastname', 'firstname', 'title', 'street',
             'zip', 'city', 'country', 'lang', 'phone_1', 'phone_2', 'mobile_1',
             'email_1', 'email_2', 'iban_1', 'iban_2', 'iban_3', 'date_of_birth',
