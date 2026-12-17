@@ -7,6 +7,8 @@
 
 use identity\Organisation;
 use identity\User;
+use realestate\property\OwnershipTransfer;
+use realestate\property\PropertyLot;
 use realestate\utility\energy\ConsumptionStatement;
 use Twig\Environment as TwigEnvironment;
 use Twig\Loader\FilesystemLoader as TwigFilesystemLoader;
@@ -39,6 +41,7 @@ $auth = $providers['auth'];
 
 $consumptionStatement = ConsumptionStatement::id($params['id'])
     ->read([
+        'condo_id',
         'date_from',
         'date_to',
         'has_collective_heating',
@@ -51,6 +54,12 @@ $consumptionStatement = ConsumptionStatement::id($params['id'])
         'hot_water_unit_price',
         'hot_water_unit',
         'submission_description',
+        'consumption_file_id' => [
+            'consumption_file_lots_ids' => [
+                'property_lot_id',
+                'property_lot_extref'
+            ]
+        ],
         'consumption_statement_submission_lines_ids' => [
             'label',
             'consumption_type',
@@ -71,6 +80,8 @@ $consumptionStatement = ConsumptionStatement::id($params['id'])
 if(!$consumptionStatement) {
     throw new Exception('unknown_consumption_statement', EQ_ERROR_UNKNOWN_OBJECT);
 }
+
+$consumptionFile = $consumptionStatement['consumption_file_id'];
 
 $consumptionTypeLabels = [
     'heating'               => 'Chauffage',
@@ -178,6 +189,58 @@ if($hasColdWater) {
         'variable_share' => 100 - $fixedShare
     ];
 }
+
+// Pour les lots concernés par ConsumptionFileLot, on regarde si des lots sont concernés par des changements
+$map_property_lots_ids = [];
+
+foreach($consumptionFile['consumption_file_lots_ids'] ?? [] as $consumptionFileLot) {
+    if(!$consumptionFileLot['property_lot_id']) {
+        continue;
+    }
+    $map_property_lots_ids[$consumptionFileLot['property_lot_id']] = [
+        'extref' => $consumptionFileLot['property_lot_extref']
+    ];
+}
+
+$propertyLots = PropertyLot::ids(array_keys($map_property_lots_ids))
+    ->read([
+        'name',
+        'property_lot_ownerships_ids' => ['date_from', 'date_to', 'ownership_id' => ['name']],
+        'property_lot_tenancies_ids'  => ['date_from', 'date_to', 'name']
+    ]);
+
+// il faut une section "mutations" dans le template pour reprendre ces informations
+
+$map_property_lot_ownership_transfers = [];
+$map_property_lot_tenancy_transfers = [];
+
+foreach($propertyLots as $property_lot_id => $propertyLot) {
+    $map_property_lots_ids[$property_lot_id]['name'] = $propertyLot['name'];
+    foreach($lot['property_lot_ownerships_ids'] ?? [] as $propertyLotOwnership) {
+        if($propertyLotOwnership['date_from'] >= $consumptionStatement['date_from']
+            && $propertyLotOwnership['date_from'] <= $consumptionStatement['date_to']
+        ) {
+            // realestate\property\PropertyLotOwnership
+            $map_property_lot_ownership_transfers[$property_lot_id] = [
+                'name' => $propertyLotOwnership['ownership_id']['name'],
+                'date' => $propertyLotOwnership['date_from']
+            ];
+        }
+    }
+
+    foreach($lot['property_lot_tenancies_ids'] ?? [] as $propertyLotTenancy) {
+        if($propertyLotTenancy['date_from'] >= $consumptionStatement['date_from']
+            && $propertyLotTenancy['date_from'] <= $consumptionStatement['date_to']
+        ) {
+            // realestate\property\Tenancy
+            $map_property_lot_tenancy_transfers[$property_lot_id] = [
+                'name' => $propertyLotOwnership['ownership_id']['name'],
+                'date' => $propertyLotOwnership['date_from']
+            ];
+        }
+    }
+}
+
 
 $user = User::id($auth->userId())
     ->read(['name'])

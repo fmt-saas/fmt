@@ -55,13 +55,15 @@ class Tenancy extends \equal\orm\Model {
 
             'date_from' => [
                 'type'              => 'date',
-                'description'       => "The date from which the tenancy is valid.",
+                'description'       => 'The date from which the tenancy is valid.',
+                'help'              => "Unlike Ownership, a tenancy cannot be updated with different lots. It is fixed for a given tenant and set of lots.",
                 'required'          => true
             ],
 
             'date_to' => [
                 'type'              => 'date',
-                'description'       => "The date from which the tenancy is valid.",
+                'description'       => 'The date from which the tenancy is valid.',
+                'help'              => "Unlike Ownership, a tenancy cannot be updated with different lots. It is fixed for a given tenant and set of lots.",
             ],
 
             'prev_tenancy_id' => [
@@ -74,6 +76,16 @@ class Tenancy extends \equal\orm\Model {
                 'type'              => 'many2one',
                 'description'       => "The next tenancy.",
                 'foreign_object'    => 'realestate\property\Tenancy'
+            ],
+
+            'status' => [
+                'type'              => 'string',
+                'description'       => 'Current status of the Tenancy.',
+                'selection'         => [
+                    'pending',
+                    'validated'
+                ],
+                'default'           => 'pending'
             ]
 
         ];
@@ -82,6 +94,33 @@ class Tenancy extends \equal\orm\Model {
     public function getIndexes(): array {
         return [
             ['condo_id']
+        ];
+    }
+
+    public static function getWorkflow() {
+        return [
+            'pending' => [
+                'description' => 'Tenancy being completed, waiting to be validated.',
+                'icon'        => 'edit',
+                'transitions' => [
+                    'validate' => [
+                        'description' => 'Update the Tenancy to `validated`.',
+                        'policies'    => [/* #todo */],
+                        'status'      => 'validated'
+                    ]
+                ]
+            ],
+            'validated' => [
+                'description' => 'Validated Tenancy, ready to be used.',
+                'icon'        => 'done',
+                'transitions' => [
+                    'revert' => [
+                        'description' => 'Revert to `pending` to allow changes.',
+                        'policies'    => [/* #todo */],
+                        'status'      => 'pending'
+                    ]
+                ]
+            ]
         ];
     }
 

@@ -1,11 +1,24 @@
 {
     "name": "Data Import",
+    "order": "created",
+    "sort": "desc",
     "layout": {
         "items": [
             {
                 "type": "field",
                 "value": "condo_id",
-                "width": "16%"
+                "label": "Condominium",
+                "width": "16%",
+                "readonly": true
+            },
+            {
+                "type": "field",
+                "value": "created",
+                "width": "15%",
+                "readonly": true,
+                "widget": {
+                    "usage": "date"
+                }
             },
             {
                 "type": "field",
@@ -15,17 +28,21 @@
             {
                 "type": "field",
                 "value": "document_id",
-                "width": "16%"
+                "label": "Document",
+                "width": "16%",
+                "readonly": true
             },
             {
                 "type": "field",
                 "value": "import_type",
-                "width": "16%"
+                "width": "16%",
+                "readonly": true
             },
             {
                 "type": "field",
                 "value": "status",
-                "width": "16%"
+                "width": "16%",
+                "readonly": true
             }
         ]
     }
