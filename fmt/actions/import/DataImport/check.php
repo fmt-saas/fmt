@@ -11,6 +11,7 @@ use hr\employee\Employee;
 use identity\Identity;
 use identity\IdentityType;
 use purchase\supplier\Supplier;
+use realestate\ownership\Ownership;
 use realestate\property\Condominium;
 use realestate\property\PropertyLotNature;
 
@@ -107,6 +108,14 @@ $is_natural_integer = static function($value): bool {
 
 
 if($dataImport['import_type'] == 'condominium_import') {
+    // #todo use a broader approach with an improved descriptive $target_validation_map
+    $addressRecipientField = $orm
+        ->getModel(Ownership::class)
+        ->getField('address_recipient');
+    $address_recipient_max_length = $addressRecipientField
+        ->getUsage()
+        ->getLength();
+
     /*
     if(preg_match_all('/\d+/', $dataImport['name'], $matches)) {
         $condo_code = $matches[0];
@@ -520,6 +529,7 @@ if($dataImport['import_type'] == 'condominium_import') {
 
     foreach($data['Ownerships_com_prefs'] as $index => $ownership_communication) {
         $ownership_code = $ownership_communication['ownership_code'] ?? null;
+        $ownership_title = (string) ($ownership_communication['ownership_title'] ?? '');
 
         if(!isset($ownership_communication['ownership_code'])) {
             ++$result['errors'];
@@ -529,9 +539,13 @@ if($dataImport['import_type'] == 'condominium_import') {
             ++$result['errors'];
             $result['logs'][] = "ERR - unknown `ownership_code` '" . $ownership_code . "' in Ownership_com sheet at row " . ($index + 2);
         }
-        if(!isset($ownership_communication['ownership_title']) || strlen($ownership_communication['ownership_title']) <= 0) {
+        if($ownership_title === '') {
             ++$result['errors'];
             $result['logs'][] = "ERR - missing `ownership_title` '" . $ownership_code . "' in Ownership_com sheet at row " . ($index + 2);
+        }
+        elseif(strlen($ownership_title) > $address_recipient_max_length) {
+            ++$result['errors'];
+            $result['logs'][] = "ERR - invalid length (>" . $address_recipient_max_length . ") for `ownership_title` in Ownership_com sheet at row " . ($index + 2);
         }
 
         $preferences = ['general_assembly_call', 'general_assembly_minutes', 'expense_statement', 'fund_request', 'technical_communication'];

@@ -30,7 +30,7 @@
             "id": "filter.validated",
             "label": "Validated",
             "description": "Show validated entries only",
-            "clause": ["status", "=", "validated"]
+            "domain": ["status", "=", "validated"]
         }
     ],
     "layout": {

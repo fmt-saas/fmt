@@ -20,7 +20,7 @@
             "id": "filter.active",
             "label": "Active",
             "description": "Show active entries only",
-            "clause": ["status", "=", "active"],
+            "domain": ["status", "=", "active"],
             "default": true
         }
     ],
