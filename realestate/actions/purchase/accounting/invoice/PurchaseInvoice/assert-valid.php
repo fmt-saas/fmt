@@ -132,7 +132,7 @@ else {
     $dispatch->cancel('purchase.accounting.invoice.missing_supplier_invoice_number', $class, $id);
 }
 
-if(round($purchaseInvoice['payable_amount']) == 0) {
+if(round($purchaseInvoice['payable_amount'], 2) == 0) {
     $dispatch->dispatch('purchase.accounting.invoice.missing_payable_amount', $class, $id, 'important', $script, ['id' => $id]);
     throw new Exception("missing_payable_amount", EQ_ERROR_INVALID_PARAM);
 }
