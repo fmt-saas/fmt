@@ -461,13 +461,13 @@ class PurchaseInvoice extends \purchase\accounting\invoice\PurchaseInvoice {
             'mark_completed' => [
                 'description'   => 'Mark the (proforma) invoice as complete and ready to be validated.',
                 'help'          => 'Checks that required information are present and consistent, and relay to next person in charge, through related Document Process.',
-                'policies'      => ['can_mark_completed'],
+                'policies'      => ['can_mark_completed', 'has_no_duplicate'],
                 'function'      => 'doMarkCompleted'
             ],
             'mark_validated' => [
                 'description'   => 'Mark the (proforma) invoice as validated and ready to be posted (integrated).',
                 'help'          => 'Invoice has been reviewed, and Employee with required role requests the invoice to be marked as validated.',
-                'policies'      => ['can_mark_validated'],
+                'policies'      => ['can_mark_validated', 'has_no_duplicate'],
                 'function'      => 'doMarkValidated'
             ],
             'mark_cancelled' => [
@@ -662,6 +662,55 @@ class PurchaseInvoice extends \purchase\accounting\invoice\PurchaseInvoice {
         $result = [];
         foreach($self as $id => $purchaseInvoice) {
         }
+        return $result;
+    }
+
+    protected static function policyHasNoDuplicate($self, $dispatch): array {
+        $result = [];
+        $self->read([
+            'document_process_id',
+            'document_id' => ['id', 'hash_sha256']
+        ]);
+
+        foreach($self as $id => $purchaseInvoice) {
+            $has_duplicate = false;
+
+            if($purchaseInvoice['document_id'] && $purchaseInvoice['document_id']['hash_sha256']) {
+                $existingDocuments = Document::search([
+                        ['id', '<>', $purchaseInvoice['document_id']['id']],
+                        ['hash_sha256', '=', $purchaseInvoice['document_id']['hash_sha256']]
+                    ])
+                    ->read(['document_process_id' => ['status']]);
+
+                foreach($existingDocuments as $existingDocument) {
+                    if(
+                        isset($existingDocument['document_process_id']['status'])
+                        && !in_array($existingDocument['document_process_id']['status'], ['cancelled', 'removed'], true)
+                    ) {
+                        $has_duplicate = true;
+                        break;
+                    }
+                }
+            }
+
+            if($has_duplicate) {
+                $dispatch->dispatch('documents.import.duplicate_document', static::class, $id, 'important');
+                if($purchaseInvoice['document_process_id']) {
+                    $dispatch->dispatch('documents.import.duplicate_document', DocumentProcess::getType(), $purchaseInvoice['document_process_id'], 'important');
+                }
+
+                $result[$id] = [
+                    'duplicate_document' => 'A document with the same content has already been imported.'
+                ];
+                continue;
+            }
+
+            $dispatch->cancel('documents.import.duplicate_document', static::class, $id);
+            if($purchaseInvoice['document_process_id']) {
+                $dispatch->cancel('documents.import.duplicate_document', DocumentProcess::getType(), $purchaseInvoice['document_process_id']);
+            }
+        }
+
         return $result;
     }
 
@@ -1026,6 +1075,10 @@ class PurchaseInvoice extends \purchase\accounting\invoice\PurchaseInvoice {
                 'description' => 'Checks if the invoice can be removed.',
                 'help'        => 'Ensures the invoice is still a draft (proforma).',
                 'function'    => 'policyCanRemove'
+            ],
+            'has_no_duplicate' => [
+                'description' => 'Checks that no active document process uses a document with the same content.',
+                'function'    => 'policyHasNoDuplicate'
             ],
             // policies relating to Document Process
             'can_mark_cancelled' => [
