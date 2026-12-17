@@ -63,7 +63,8 @@ $schema = [
     'normalizers' => [
         'Condominium' => [
             'has_vat'                   => 'boolean',
-            'zip'                       => 'string'
+            'zip'                       => 'string',
+            'registration_number'       => 'string'
         ],
         'Bank_accounts' => [
             'is_primary'                => 'boolean'
