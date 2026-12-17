@@ -87,97 +87,97 @@ Setting::set_value('fmt', 'organization', 'user.condo_id', null, ['user_id' => $
 $data = eQual::run('get', 'fmt_import_DataImport_parse', ['id' => $params['id']]);
 
 try {
-        $suppliers_data = current($data);
-        $events = $orm->disableEvents();
-        foreach($suppliers_data as $index => $supplier_row) {
+    $suppliers_data = current($data);
+    $events = $orm->disableEvents();
+    foreach($suppliers_data as $index => $supplier_row) {
+        try {
+            $values = $mapSupplierRowToJson($supplier_row);
+
+            $identity = null;
+            $supplier = null;
+
+            // #memo - we use only registration_number (in case of identity, the citizen_identification is copied into registration_number
+            if($values['registration_number']) {
+                $identity = Identity::search(['registration_number', '=', $values['registration_number']])->first();
+                $supplier = Supplier::search(['registration_number', '=', $values['registration_number']])->first();
+            }
+
+            if(!$identity) {
+                $identity = Identity::create($values)
+                    ->do('refresh_addresses')
+                    ->first();
+
+                $result['logs'][] = "INFO- created identity id {$identity['id']} for supplier with registration number `{$values['registration_number']}`";
+            }
+            else {
+                $result['logs'][] = "INFO- retrieved identity id {$identity['id']} for supplier with registration number `{$values['registration_number']}`";
+            }
+
+            if(!$supplier) {
+                $supplier = Supplier::create([
+                        'identity_id'       => $identity['id'],
+                        'address_street'    => $values['address_street'],
+                        'address_city'      => $values['address_city'],
+                        'address_zip'       => $values['address_zip'],
+                        'address_country'   => $values['address_country']
+                    ])
+                    ->do('sync_from_identity')
+                    ->first();
+
+                Identity::id($identity['id'])->update(['supplier_id' => $supplier['id']]);
+
+                $result['logs'][] = "INFO- created new supplier with id {$supplier['id']} with registration number `{$values['registration_number']}`";
+            }
+            else {
+                Identity::id($identity['id'])->update(['supplier_id' => $supplier['id']]);
+            }
+
+            Identity::id($identity['id'])->do('refresh_bank_accounts');
+
             try {
-                $values = $mapSupplierRowToJson($supplier_row);
-
-                $identity = null;
-                $supplier = null;
-
-                // #memo - we use only registration_number (in case of identity, the citizen_identification is copied into registration_number
-                if($values['registration_number']) {
-                    $identity = Identity::search(['registration_number', '=', $values['registration_number']])->first();
-                    $supplier = Supplier::search(['registration_number', '=', $values['registration_number']])->first();
-                }
-
-                if(!$identity) {
-                    $identity = Identity::create($values)
-                        ->do('refresh_addresses')
-                        ->first();
-
-                    $result['logs'][] = "INFO- created identity id {$identity['id']} for supplier with registration number `{$values['registration_number']}`";
-                }
-                else {
-                    $result['logs'][] = "INFO- retrieved identity id {$identity['id']} for supplier with registration number `{$values['registration_number']}`";
-                }
-
-                if(!$supplier) {
-                    $supplier = Supplier::create([
-                            'identity_id'       => $identity['id'],
-                            'address_street'    => $values['address_street'],
-                            'address_city'      => $values['address_city'],
-                            'address_zip'       => $values['address_zip'],
-                            'address_country'   => $values['address_country']
-                        ])
-                        ->do('sync_from_identity')
-                        ->first();
-
-                    Identity::id($identity['id'])->update(['supplier_id' => $supplier['id']]);
-
-                    $result['logs'][] = "INFO- created new supplier with id {$supplier['id']} with registration number `{$values['registration_number']}`";
-                }
-                else {
-                    Identity::id($identity['id'])->update(['supplier_id' => $supplier['id']]);
-                }
-
-                Identity::id($identity['id'])->do('refresh_bank_accounts');
-
-                try {
-                    foreach(['iban_2', 'iban_3'] as $iban_field) {
-                        if(!($supplier_row[$iban_field] ?? false)) {
-                            continue;
-                        }
-
-                        $iban = preg_replace('/[^A-Z0-9]/i', '', $supplier_row[$iban_field]);
-                        if(!$iban) {
-                            continue;
-                        }
-
-                        $bankAccount = BankAccount::search([
-                                ['owner_identity_id', '=', $identity['id']],
-                                ['bank_account_iban', '=', $iban]
-                            ])
-                            ->first();
-
-                        if($bankAccount) {
-                            BankAccount::id($bankAccount['id'])->update(['supplier_id' => $supplier['id']]);
-                        }
-                        else {
-                            BankAccount::create([
-                                'owner_identity_id' => $identity['id'],
-                                'bank_account_iban' => $iban,
-                                'supplier_id'       => $supplier['id']
-                            ]);
-                        }
+                foreach(['iban_2', 'iban_3'] as $iban_field) {
+                    if(!($supplier_row[$iban_field] ?? false)) {
+                        continue;
                     }
-                }
-                catch(Exception $e) {
-                    // do nothing
+
+                    $iban = preg_replace('/[^A-Z0-9]/i', '', $supplier_row[$iban_field]);
+                    if(!$iban) {
+                        continue;
+                    }
+
+                    $bankAccount = BankAccount::search([
+                            ['owner_identity_id', '=', $identity['id']],
+                            ['bank_account_iban', '=', $iban]
+                        ])
+                        ->first();
+
+                    if($bankAccount) {
+                        BankAccount::id($bankAccount['id'])->update(['supplier_id' => $supplier['id']]);
+                    }
+                    else {
+                        BankAccount::create([
+                            'owner_identity_id' => $identity['id'],
+                            'bank_account_iban' => $iban,
+                            'supplier_id'       => $supplier['id']
+                        ]);
+                    }
                 }
             }
             catch(Exception $e) {
-                // something went wrong for line $i
-                trigger_error("APP::error while importing supplier from import file at index $index.", EQ_REPORT_WARNING);
+                // do nothing
             }
         }
-        $orm->enableEvents($events);
+        catch(Exception $e) {
+            // something went wrong for line $i
+            trigger_error("APP::error while importing supplier from import file at index $index.", EQ_REPORT_WARNING);
+        }
+    }
+    $orm->enableEvents($events);
 
-        $result['logs'][] = "---";
-        $result['logs'][] = "INFO- Suppliers imported successfully";
+    $result['logs'][] = "---";
+    $result['logs'][] = "INFO- Suppliers imported successfully";
 
-        $is_success = true;
+    $is_success = true;
 }
 catch(Exception $e) {
     trigger_error(

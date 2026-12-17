@@ -26,7 +26,9 @@ class DataImport extends \equal\orm\Model {
                 'description'       => "The condominium the document belongs to.",
                 'help'              => "At first, this value can be left to null (might be assigned manually or retrieved from document filename).",
                 'foreign_object'    => 'realestate\property\Condominium',
-                'visible'           => ['import_type', '=', 'condominium_import']
+                'visible'           => [
+                    ['import_type', 'in', ['condominium_import', 'tenancy_import']]
+                ]
             ],
 
             'name' => [
@@ -55,7 +57,8 @@ class DataImport extends \equal\orm\Model {
                     'banks_import',
                     'suppliers_import',
                     'condominium_import',
-                    'ownership_import'
+                    'ownership_import',
+                    'tenancy_import'
                 ],
                 'description'       => 'Targeted type of the import.',
                 'required'          => true
@@ -67,6 +70,7 @@ class DataImport extends \equal\orm\Model {
                 'description'       => 'Human readable descriptor of the processing result.'
             ],
 
+            // #todo - is this still needed ?
             'ownership_id' => [
                 'type'              => 'many2one',
                 'description'       => "The Ownership the property is being transferred to.",
@@ -77,8 +81,15 @@ class DataImport extends \equal\orm\Model {
             'ownership_transfer_id' => [
                 'type'              => 'many2one',
                 'foreign_object'    => 'realestate\property\OwnershipTransfer',
-                'description'       => 'Optional link to the related bank statement.',
+                'description'       => 'Optional transfer for which the ownership import is made.',
                 'visible'           => ['import_type', '=', 'ownership_import']
+            ],
+
+            'property_lot_id' => [
+                'type'              => 'many2one',
+                'description'       => "Property Lot to apply the charge to.",
+                'foreign_object'    => 'realestate\property\PropertyLot',
+                'visible'           => ['import_type', '=', 'tenancy_import']
             ],
 
             'status' => [

@@ -196,76 +196,76 @@ $validate_target_map = static function(
     }
 };
 
-    $suppliers_data = current($data);
-    $supplier_sheet_name = array_key_first($data);
-    $target_validation_map = [
-        $supplier_sheet_name => [
-            [
-                'entity' => Identity::class,
-                'fields' => [
-                    'legal_name'         => 'legal_name',
-                    'short_name'         => 'short_name',
-                    'street'             => 'address_street',
-                    'zip'                => 'address_zip',
-                    'city'               => 'address_city',
-                    'country'            => 'address_country',
-                    'phone_1'            => 'phone',
-                    'phone_2'            => 'phone_alt',
-                    'mobile_1'           => 'mobile',
-                    'email_1'            => 'email',
-                    'email_2'            => 'email_alt',
-                    'iban_1'             => 'bank_account_iban',
-                    'vat_number'         => 'vat_number',
-                    'registration_number' => 'registration_number'
-                ]
+$suppliers_data = current($data);
+$supplier_sheet_name = array_key_first($data);
+$target_validation_map = [
+    $supplier_sheet_name => [
+        [
+            'entity' => Identity::class,
+            'fields' => [
+                'legal_name'         => 'legal_name',
+                'short_name'         => 'short_name',
+                'street'             => 'address_street',
+                'zip'                => 'address_zip',
+                'city'               => 'address_city',
+                'country'            => 'address_country',
+                'phone_1'            => 'phone',
+                'phone_2'            => 'phone_alt',
+                'mobile_1'           => 'mobile',
+                'email_1'            => 'email',
+                'email_2'            => 'email_alt',
+                'iban_1'             => 'bank_account_iban',
+                'vat_number'         => 'vat_number',
+                'registration_number' => 'registration_number'
             ]
         ]
-    ];
+    ]
+];
 
-    $validate_target_map($data, $target_validation_map, $result);
+$validate_target_map($data, $target_validation_map, $result);
 
-    foreach($suppliers_data as $index => $supplier) {
-        if(!$supplier['legal_name']) {
-            ++$result['errors'];
-            $result['logs'][] = "ERR - missing mandatory `legal_name` in suppliers sheet at row " . ($index + 2);
-        }
-        if(!$supplier['registration_number']) {
-            ++$result['errors'];
-            $result['logs'][] = "ERR - missing mandatory `registration_number` in suppliers sheet at row " . ($index + 2);
-        }
-        if(!$supplier['street']) {
-            ++$result['errors'];
-            $result['logs'][] = "ERR - missing mandatory `street` in suppliers sheet at row " . ($index + 2);
-        }
-        if(!$supplier['zip']) {
-            ++$result['errors'];
-            $result['logs'][] = "ERR - missing mandatory `zip` in suppliers sheet at row " . ($index + 2);
-        }
-        if(!$supplier['city']) {
-            ++$result['errors'];
-            $result['logs'][] = "ERR - missing mandatory `city` in suppliers sheet at row " . ($index + 2);
-        }
-        if(!$supplier['country']) {
-            ++$result['errors'];
-            $result['logs'][] = "ERR - missing mandatory `country` in suppliers sheet at row " . ($index + 2);
-        }
-
-        foreach(['iban_1', 'iban_2', 'iban_3'] as $iban_field) {
-            if(isset($supplier[$iban_field]) && !$is_valid_iban($supplier[$iban_field])) {
-                ++$result['errors'];
-                $result['logs'][] = "ERR - invalid `$iban_field` ({$supplier[$iban_field]}) in suppliers sheet at row " . ($index + 2);
-            }
-        }
-
-        // attempt to find existing identity by registration number
-        $identity = Identity::search(['registration_number', '=', $supplier['registration_number']])->first();
-
-        if($identity) {
-            ++$result['errors'];
-            $result['logs'][] = "ERR - duplicated `{$supplier['registration_number']}` already assigned to identity id {$identity['id']} in suppliers sheet at row " . ($index + 2);
-        }
-
+foreach($suppliers_data as $index => $supplier) {
+    if(!$supplier['legal_name']) {
+        ++$result['errors'];
+        $result['logs'][] = "ERR - missing mandatory `legal_name` in suppliers sheet at row " . ($index + 2);
     }
+    if(!$supplier['registration_number']) {
+        ++$result['errors'];
+        $result['logs'][] = "ERR - missing mandatory `registration_number` in suppliers sheet at row " . ($index + 2);
+    }
+    if(!$supplier['street']) {
+        ++$result['errors'];
+        $result['logs'][] = "ERR - missing mandatory `street` in suppliers sheet at row " . ($index + 2);
+    }
+    if(!$supplier['zip']) {
+        ++$result['errors'];
+        $result['logs'][] = "ERR - missing mandatory `zip` in suppliers sheet at row " . ($index + 2);
+    }
+    if(!$supplier['city']) {
+        ++$result['errors'];
+        $result['logs'][] = "ERR - missing mandatory `city` in suppliers sheet at row " . ($index + 2);
+    }
+    if(!$supplier['country']) {
+        ++$result['errors'];
+        $result['logs'][] = "ERR - missing mandatory `country` in suppliers sheet at row " . ($index + 2);
+    }
+
+    foreach(['iban_1', 'iban_2', 'iban_3'] as $iban_field) {
+        if(isset($supplier[$iban_field]) && !$is_valid_iban($supplier[$iban_field])) {
+            ++$result['errors'];
+            $result['logs'][] = "ERR - invalid `$iban_field` ({$supplier[$iban_field]}) in suppliers sheet at row " . ($index + 2);
+        }
+    }
+
+    // attempt to find existing identity by registration number
+    $identity = Identity::search(['registration_number', '=', $supplier['registration_number']])->first();
+
+    if($identity) {
+        ++$result['errors'];
+        $result['logs'][] = "ERR - duplicated `{$supplier['registration_number']}` already assigned to identity id {$identity['id']} in suppliers sheet at row " . ($index + 2);
+    }
+
+}
 
 if(count($result['logs']) <= 0) {
     $result['logs'][] = "INFO- file is valid (no errors found).";

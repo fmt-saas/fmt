@@ -196,47 +196,47 @@ $validate_target_map = static function(
     }
 };
 
-    $banks_data = current($data);
-    $bank_sheet_name = array_key_first($data);
-    $target_validation_map = [
-        $bank_sheet_name => [
-            [
-                'entity' => Identity::class,
-                'fields' => [
-                    'legal_name'          => 'legal_name',
-                    'short_name'          => 'short_name',
-                    'street'              => 'address_street',
-                    'zip'                 => 'address_zip',
-                    'city'                => 'address_city',
-                    'country'             => 'address_country',
-                    'phone_1'             => 'phone',
-                    'phone_2'             => 'phone_alt',
-                    'email_1'             => 'email',
-                    'email_2'             => 'email_alt',
-                    'website'             => 'website',
-                    'vat_number'          => 'vat_number',
-                    'registration_number' => 'registration_number'
-                ]
+$banks_data = current($data);
+$bank_sheet_name = array_key_first($data);
+$target_validation_map = [
+    $bank_sheet_name => [
+        [
+            'entity' => Identity::class,
+            'fields' => [
+                'legal_name'          => 'legal_name',
+                'short_name'          => 'short_name',
+                'street'              => 'address_street',
+                'zip'                 => 'address_zip',
+                'city'                => 'address_city',
+                'country'             => 'address_country',
+                'phone_1'             => 'phone',
+                'phone_2'             => 'phone_alt',
+                'email_1'             => 'email',
+                'email_2'             => 'email_alt',
+                'website'             => 'website',
+                'vat_number'          => 'vat_number',
+                'registration_number' => 'registration_number'
             ]
         ]
-    ];
+    ]
+];
 
-    $validate_target_map($data, $target_validation_map, $result);
+$validate_target_map($data, $target_validation_map, $result);
 
-    foreach($banks_data as $index => $bank) {
-        if(!$bank['legal_name']) {
-            ++$result['errors'];
-            $result['logs'][] = "ERR - missing mandatory `legal_name` in banks sheet at row " . ($index + 2);
-        }
-        if(!$bank['registration_number']) {
-            ++$result['errors'];
-            $result['logs'][] = "ERR - missing mandatory `registration_number` in banks sheet at row " . ($index + 2);
-        }
-        if(!$bank['bic']) {
-            ++$result['errors'];
-            $result['logs'][] = "ERR - missing mandatory `bic` in banks sheet at row " . ($index + 2);
-        }
+foreach($banks_data as $index => $bank) {
+    if(!$bank['legal_name']) {
+        ++$result['errors'];
+        $result['logs'][] = "ERR - missing mandatory `legal_name` in banks sheet at row " . ($index + 2);
     }
+    if(!$bank['registration_number']) {
+        ++$result['errors'];
+        $result['logs'][] = "ERR - missing mandatory `registration_number` in banks sheet at row " . ($index + 2);
+    }
+    if(!$bank['bic']) {
+        ++$result['errors'];
+        $result['logs'][] = "ERR - missing mandatory `bic` in banks sheet at row " . ($index + 2);
+    }
+}
 
 if(count($result['logs']) <= 0) {
     $result['logs'][] = "INFO- file is valid (no errors found).";

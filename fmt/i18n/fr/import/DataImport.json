@@ -16,7 +16,8 @@
                 "banks_import": "Import banques",
                 "suppliers_import": "Import fournisseurs",
                 "condominium_import": "Import copropriété",
-                "ownership_import": "Import propriétaires"
+                "ownership_import": "Import propriétaires",
+                "tenancy_import": "Import locataires"
             }
         }
     },

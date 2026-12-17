@@ -87,64 +87,64 @@ Setting::set_value('fmt', 'organization', 'user.condo_id', null, ['user_id' => $
 $data = eQual::run('get', 'fmt_import_DataImport_parse', ['id' => $params['id']]);
 
 try {
-        $banks_data = current($data);
-        $events = $orm->disableEvents();
-        foreach($banks_data as $index => $bank) {
-            try {
-                $values = $mapBankRowToJson($bank);
+    $banks_data = current($data);
+    $events = $orm->disableEvents();
+    foreach($banks_data as $index => $bank) {
+        try {
+            $values = $mapBankRowToJson($bank);
 
-                $identity = null;
-                $bank = null;
+            $identity = null;
+            $bank = null;
 
-                // #memo - we use only registration_number (in case of identity, the citizen_identification is copied into registration_number
-                if($values['registration_number']) {
-                    $identity = Identity::search(['registration_number', '=', $values['registration_number']])->first();
-                    $bank = Bank::search(['registration_number', '=', $values['registration_number']])->first();
-                }
-
-                if(!$identity) {
-                    $identity = Identity::create($values)
-                        ->do('refresh_bank_accounts')
-                        ->do('refresh_addresses')
-                        ->first();
-
-                    $result['logs'][] = "INFO- created identity id {$identity['id']} for bank with registration number `{$values['registration_number']}`";
-                }
-                else {
-                    $result['logs'][] = "INFO- retrieved identity id {$identity['id']} for bank with registration number `{$values['registration_number']}`";
-                }
-
-                if(!$bank) {
-                    $bank = Bank::create([
-                            'identity_id'       => $identity['id'],
-                            'address_street'    => $values['address_street'],
-                            'address_city'      => $values['address_city'],
-                            'address_zip'       => $values['address_zip'],
-                            'address_country'   => $values['address_country'],
-                            'bic'               => $values['bic'],
-                            'bank_account_bic'  => $values['bic']
-                        ])
-                        ->do('sync_from_identity')
-                        ->first();
-
-                    $result['logs'][] = "INFO- created new bank with id {$bank['id']} with registration number `{$values['registration_number']}`";
-                }
-                else {
-                    $result['logs'][] = "INFO- retrieved bank id {$bank['id']} for bank with registration number `{$values['registration_number']}`";
-                }
+            // #memo - we use only registration_number (in case of identity, the citizen_identification is copied into registration_number
+            if($values['registration_number']) {
+                $identity = Identity::search(['registration_number', '=', $values['registration_number']])->first();
+                $bank = Bank::search(['registration_number', '=', $values['registration_number']])->first();
             }
-            catch(Exception $e) {
-                // something went wrong for line $i
-                trigger_error("APP::error while importing bank from import file at index $index: " . $e->getMessage(), EQ_REPORT_WARNING);
-                $result['logs'][] = "ERR - error while importing bank from import file at index `$index`.";
+
+            if(!$identity) {
+                $identity = Identity::create($values)
+                    ->do('refresh_bank_accounts')
+                    ->do('refresh_addresses')
+                    ->first();
+
+                $result['logs'][] = "INFO- created identity id {$identity['id']} for bank with registration number `{$values['registration_number']}`";
+            }
+            else {
+                $result['logs'][] = "INFO- retrieved identity id {$identity['id']} for bank with registration number `{$values['registration_number']}`";
+            }
+
+            if(!$bank) {
+                $bank = Bank::create([
+                        'identity_id'       => $identity['id'],
+                        'address_street'    => $values['address_street'],
+                        'address_city'      => $values['address_city'],
+                        'address_zip'       => $values['address_zip'],
+                        'address_country'   => $values['address_country'],
+                        'bic'               => $values['bic'],
+                        'bank_account_bic'  => $values['bic']
+                    ])
+                    ->do('sync_from_identity')
+                    ->first();
+
+                $result['logs'][] = "INFO- created new bank with id {$bank['id']} with registration number `{$values['registration_number']}`";
+            }
+            else {
+                $result['logs'][] = "INFO- retrieved bank id {$bank['id']} for bank with registration number `{$values['registration_number']}`";
             }
         }
-        $orm->enableEvents($events);
+        catch(Exception $e) {
+            // something went wrong for line $i
+            trigger_error("APP::error while importing bank from import file at index $index: " . $e->getMessage(), EQ_REPORT_WARNING);
+            $result['logs'][] = "ERR - error while importing bank from import file at index `$index`.";
+        }
+    }
+    $orm->enableEvents($events);
 
-        $result['logs'][] = "---";
-        $result['logs'][] = "INFO- Banks imported successfully";
+    $result['logs'][] = "---";
+    $result['logs'][] = "INFO- Banks imported successfully";
 
-        $is_success = true;
+    $is_success = true;
 }
 catch(Exception $e) {
     trigger_error(
