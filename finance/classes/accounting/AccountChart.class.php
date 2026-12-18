@@ -216,7 +216,7 @@ class AccountChart extends Model {
                     if(!isset($map_account_template_account[$account_template_id])) {
                         continue;
                     }
-                    if(!isset($accountTemplate['description']) || $accountTemplate['description'] === null) {
+                    if(!isset($accountTemplate['description'])) {
                         continue;
                     }
                     Account::id($map_account_template_account[$account_template_id])

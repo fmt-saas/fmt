@@ -100,7 +100,7 @@ $attachment_documents_ids[] = $document['id'];
 $recipients_emails = array_map(function ($a) { return $a['email']; }, $ownershipTransfer['contacts_ids']);
 $recipient_email = array_shift($recipients_emails);
 
-if(!$recipient_email || $recipient_email === '') {
+if(empty($recipient_email)) {
     throw new \Exception('missing_mandatory_email', EQ_ERROR_INVALID_CONFIG);
 }
 
