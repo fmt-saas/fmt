@@ -205,37 +205,89 @@ foreach($consumptionFile['consumption_file_lots_ids'] ?? [] as $consumptionFileL
 $propertyLots = PropertyLot::ids(array_keys($map_property_lots_ids))
     ->read([
         'name',
-        'property_lot_ownerships_ids' => ['date_from', 'date_to', 'ownership_id' => ['name']],
-        'property_lot_tenancies_ids'  => ['date_from', 'date_to', 'name']
+        'property_lot_ownerships_ids' => [
+            'date_from',
+            'date_to',
+            'ownership_id' => [
+                'name',
+                'owners_ids' => ['name', 'address', 'display_email', 'phone', 'phone_alt', 'mobile']
+            ]
+        ],
+        'property_lot_tenancies_ids' => [
+            'date_from',
+            'date_to',
+            'name',
+            'tenants_ids' => ['name', 'address', 'display_email', 'phone', 'phone_alt', 'mobile']
+        ]
     ]);
-
-// il faut une section "mutations" dans le template pour reprendre ces informations
 
 $map_property_lot_ownership_transfers = [];
 $map_property_lot_tenancy_transfers = [];
 
+$formatContactDetails = static function($contacts) {
+    $result = [];
+
+    foreach($contacts ?? [] as $contact) {
+        $phones = array_values(array_unique(array_filter([
+            $contact['phone'] ?? null,
+            $contact['phone_alt'] ?? null,
+            $contact['mobile'] ?? null
+        ])));
+        $details = array_filter([
+            $contact['name'] ?? null,
+            $contact['address'] ?? null,
+            $contact['display_email'] ?? null,
+            implode(' / ', $phones)
+        ]);
+
+        if(count($details)) {
+            $result[] = implode(' — ', $details);
+        }
+    }
+
+    return $result;
+};
+
 foreach($propertyLots as $property_lot_id => $propertyLot) {
     $map_property_lots_ids[$property_lot_id]['name'] = $propertyLot['name'];
-    foreach($lot['property_lot_ownerships_ids'] ?? [] as $propertyLotOwnership) {
+
+    foreach($propertyLot['property_lot_ownerships_ids'] ?? [] as $propertyLotOwnership) {
         if($propertyLotOwnership['date_from'] >= $consumptionStatement['date_from']
             && $propertyLotOwnership['date_from'] <= $consumptionStatement['date_to']
         ) {
-            // realestate\property\PropertyLotOwnership
+            $ownership = $propertyLotOwnership['ownership_id'];
             $map_property_lot_ownership_transfers[$property_lot_id] = [
-                'name' => $propertyLotOwnership['ownership_id']['name'],
-                'date' => $propertyLotOwnership['date_from']
+                'name'     => $ownership['name'],
+                'date'     => $propertyLotOwnership['date_from'],
+                'contacts' => $formatContactDetails($ownership['owners_ids'] ?? [])
             ];
         }
     }
 
-    foreach($lot['property_lot_tenancies_ids'] ?? [] as $propertyLotTenancy) {
+    foreach($propertyLot['property_lot_tenancies_ids'] ?? [] as $propertyLotTenancy) {
         if($propertyLotTenancy['date_from'] >= $consumptionStatement['date_from']
             && $propertyLotTenancy['date_from'] <= $consumptionStatement['date_to']
         ) {
-            // realestate\property\Tenancy
+            $ownershipName = '';
+            foreach($propertyLot['property_lot_ownerships_ids'] ?? [] as $propertyLotOwnership) {
+                if($propertyLotOwnership['date_from'] > $propertyLotTenancy['date_from']) {
+                    continue;
+                }
+                if($propertyLotOwnership['date_to']
+                    && $propertyLotOwnership['date_to'] < $propertyLotTenancy['date_from']
+                ) {
+                    continue;
+                }
+
+                $ownershipName = $propertyLotOwnership['ownership_id']['name'];
+                break;
+            }
+
             $map_property_lot_tenancy_transfers[$property_lot_id] = [
-                'name' => $propertyLotOwnership['ownership_id']['name'],
-                'date' => $propertyLotOwnership['date_from']
+                'name'           => $propertyLotTenancy['name'],
+                'date'           => $propertyLotTenancy['date_from'],
+                'ownership_name' => $ownershipName,
+                'contacts'       => $formatContactDetails($propertyLotTenancy['tenants_ids'] ?? [])
             ];
         }
     }
@@ -261,6 +313,9 @@ try {
         'consumption_statement' => $consumptionStatement,
         'allocation_rules'      => $allocationRules,
         'submission_lines'      => $submissionLines,
+        'property_lots'         => $map_property_lots_ids,
+        'ownership_transfers'   => $map_property_lot_ownership_transfers,
+        'tenancy_transfers'     => $map_property_lot_tenancy_transfers,
         'hot_water_unit_label'  => $unitLabels[$consumptionStatement['hot_water_unit']]
             ?? $consumptionStatement['hot_water_unit'],
         'sender_name'           => $user['name'] ?? '',

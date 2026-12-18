@@ -122,6 +122,56 @@
 
 {% endif %}
 
+{% if ownership_transfers or tenancy_transfers %}
+
+    {% set lines = lines|merge([
+        '',
+        'MUTATIONS'
+    ]) %}
+
+    {% for property_lot_id, transfer in ownership_transfers %}
+        {% set lot = property_lots[property_lot_id] %}
+        {% set lines = lines|merge([
+            '- Changement de propriétaire au ' ~ transfer.date|date('d/m/Y'),
+            '  Lot : ' ~ lot.name,
+            '  Votre référence : ' ~ lot.extref,
+            '  Notre référence : ' ~ transfer.name
+        ]) %}
+
+        {% for contact in transfer.contacts %}
+            {% set lines = lines|merge([
+                '  Coordonnées : ' ~ contact
+            ]) %}
+        {% endfor %}
+    {% endfor %}
+
+    {% for property_lot_id, transfer in tenancy_transfers %}
+        {% set lot = property_lots[property_lot_id] %}
+        {% set lines = lines|merge([
+            '- Changement de locataire au ' ~ transfer.date|date('d/m/Y'),
+            '  Lot : ' ~ lot.name,
+            '  Votre référence : ' ~ lot.extref
+        ]) %}
+
+        {% if transfer.ownership_name %}
+            {% set lines = lines|merge([
+                '  Notre référence : ' ~ transfer.ownership_name
+            ]) %}
+        {% endif %}
+
+        {% set lines = lines|merge([
+            '  Locataire(s) : ' ~ transfer.name
+        ]) %}
+
+        {% for contact in transfer.contacts %}
+            {% set lines = lines|merge([
+                '  Coordonnées : ' ~ contact
+            ]) %}
+        {% endfor %}
+    {% endfor %}
+
+{% endif %}
+
 {% if statement.submission_description|default('') %}
 
     {% set lines = lines|merge([
