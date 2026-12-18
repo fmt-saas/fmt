@@ -32,6 +32,7 @@ use realestate\property\PropertyEntrance;
 use realestate\property\PropertyLot;
 use realestate\property\PropertyLotApportionmentShare;
 use realestate\property\PropertyLotOwnership;
+use realestate\property\Tenant;
 
 /**
  * @var \equal\orm\ObjectManager $orm
@@ -203,6 +204,55 @@ $cleanupOwnershipImport = function(string $import_name) use($orm) {
     }
 
     Identity::search(['registration_number', '=', '0999999999'])->delete(true);
+};
+
+$cleanupOwnershipFixtureImport = function() use($orm) {
+    DataImport::search(['name', '=', 'Ownership fixture import test'])->delete(true);
+    Document::search(['name', '=', 'Ownership fixture import test'])->delete(true);
+
+    $identity = Identity::search(['email', '=', 'john.doe@example.com'])
+        ->read(['id'])
+        ->first();
+    if(!$identity) {
+        return;
+    }
+
+    $owners = Owner::search(['identity_id', '=', $identity['id']])
+        ->read(['ownership_id']);
+    $ownership_ids = [];
+    foreach($owners as $owner) {
+        if($owner['ownership_id']) {
+            $ownership_ids[] = $owner['ownership_id'];
+        }
+    }
+    $ownership_ids = array_values(array_unique($ownership_ids));
+
+    $orm->delete(Owner::getType(), $owners->ids(), true);
+    if(count($ownership_ids)) {
+        OwnershipBankAccount::search(['ownership_id', 'in', $ownership_ids])->delete(true);
+        $orm->delete(Ownership::getType(), $ownership_ids, true);
+    }
+
+    $bank_account_ids = BankAccount::search(['owner_identity_id', '=', $identity['id']])->ids();
+    $orm->delete(BankAccount::getType(), $bank_account_ids, true);
+    Identity::id($identity['id'])->delete(true);
+};
+
+$cleanupTenantFixtureImport = function() use($orm) {
+    DataImport::search(['name', '=', 'Tenant fixture import test'])->delete(true);
+    Document::search(['name', '=', 'Tenant fixture import test'])->delete(true);
+
+    $identity = Identity::search(['email', '=', 'john.fitzpatrick@example.com'])
+        ->read(['id'])
+        ->first();
+    if(!$identity) {
+        return;
+    }
+
+    Tenant::search(['identity_id', '=', $identity['id']])->delete(true);
+    $bank_account_ids = BankAccount::search(['owner_identity_id', '=', $identity['id']])->ids();
+    $orm->delete(BankAccount::getType(), $bank_account_ids, true);
+    Identity::id($identity['id'])->delete(true);
 };
 
 $tests = [
@@ -979,6 +1029,160 @@ $tests = [
         },
         'rollback' => function() use($cleanupOwnershipImport) {
             $cleanupOwnershipImport('Ownership import invalid target type test');
+        }
+    ],
+    '0404' => [
+        'description' => "Tests ownership import using the owners_import.xlsx fixture.",
+        'help' => "
+            Creates a data import from the owners_import.xlsx fixture.
+            Checks and imports the fixture through the public controllers.
+            Asserts that its ownership, owner and identity are created, then removes them.
+        ",
+        'return' => ['boolean'],
+        'arrange' => function() use($cleanupOwnershipFixtureImport) {
+            $cleanupOwnershipFixtureImport();
+
+            $document = Document::create(['name' => 'Ownership fixture import test'])
+                ->update(['data' => file_get_contents(EQ_BASEDIR . '/packages/fmt/tests/owners_import.xlsx')])
+                ->read(['id'])
+                ->first();
+
+            return DataImport::create([
+                    'name'        => 'Ownership fixture import test',
+                    'document_id' => $document['id'],
+                    'import_type' => 'ownership_import'
+                ])
+                ->read(['id'])
+                ->first();
+        },
+        'act' => function($data_import) {
+            $check_result = eQual::run(
+                'do',
+                'fmt_import_DataImport_check',
+                ['id' => $data_import['id']]
+            )['result'];
+
+            if($check_result['errors'] === 0) {
+                eQual::run('do', 'fmt_import_DataImport_import', ['id' => $data_import['id']]);
+            }
+
+            $data_import = DataImport::id($data_import['id'])
+                ->read(['status', 'ownership_id', 'logs'])
+                ->first();
+            $identity = Identity::search(['email', '=', 'john.doe@example.com'])
+                ->read(['id', 'firstname', 'lastname'])
+                ->first();
+
+            $ownership = null;
+            $owner = null;
+            if($data_import && $data_import['ownership_id']) {
+                $ownership = Ownership::id($data_import['ownership_id'])
+                    ->read(['shares_total'])
+                    ->first();
+                if($identity) {
+                    $owner = Owner::search([
+                            ['ownership_id', '=', $data_import['ownership_id']],
+                            ['identity_id', '=', $identity['id']]
+                        ])
+                        ->read([
+                            'shares_full_property',
+                            'shares_bare_property',
+                            'shares_usufruct'
+                        ])
+                        ->first();
+                }
+            }
+
+            return [
+                'check'       => $check_result,
+                'data_import' => $data_import,
+                'identity'    => $identity,
+                'ownership'   => $ownership,
+                'owner'       => $owner
+            ];
+        },
+        'assert' => function($result) {
+            return ($result['check']['errors'] ?? null) === 0
+                && ($result['data_import']['status'] ?? null) === 'imported'
+                && ($result['identity']['firstname'] ?? null) === 'John'
+                && ($result['identity']['lastname'] ?? null) === 'DOE'
+                && ($result['ownership']['shares_total'] ?? null) == 1
+                && ($result['owner']['shares_full_property'] ?? null) == 1;
+        },
+        'rollback' => function() use($cleanupOwnershipFixtureImport) {
+            $cleanupOwnershipFixtureImport();
+        }
+    ],
+    // TENANT IMPORT
+    '0501' => [
+        'description' => "Tests tenant import using the tenants_import.xlsx fixture.",
+        'help' => "
+            Creates a data import from the tenants_import.xlsx fixture.
+            Checks and imports the fixture through the public controllers.
+            Asserts that its tenant and identity are created, then removes them.
+        ",
+        'return' => ['boolean'],
+        'arrange' => function() use($cleanupTenantFixtureImport) {
+            $cleanupTenantFixtureImport();
+
+            $document = Document::create(['name' => 'Tenant fixture import test'])
+                ->update(['data' => file_get_contents(EQ_BASEDIR . '/packages/fmt/tests/tenants_import.xlsx')])
+                ->read(['id'])
+                ->first();
+
+            return DataImport::create([
+                    'name'        => 'Tenant fixture import test',
+                    'document_id' => $document['id'],
+                    'import_type' => 'tenant_import'
+                ])
+                ->read(['id'])
+                ->first();
+        },
+        'act' => function($data_import) {
+            $check_result = eQual::run(
+                'do',
+                'fmt_import_DataImport_check',
+                ['id' => $data_import['id']]
+            )['result'];
+
+            if($check_result['errors'] === 0) {
+                eQual::run('do', 'fmt_import_DataImport_import', ['id' => $data_import['id']]);
+            }
+
+            $data_import = DataImport::id($data_import['id'])
+                ->read(['status', 'logs'])
+                ->first();
+            $identity = Identity::search(['email', '=', 'john.fitzpatrick@example.com'])
+                ->read(['id', 'firstname', 'lastname'])
+                ->first();
+            $tenant = null;
+            if($identity) {
+                $tenant = Tenant::search(['identity_id', '=', $identity['id']])
+                    ->read(['id', 'condo_id'])
+                    ->first();
+            }
+            $condominium = Condominium::search(['code', '=', '000001'])
+                ->read(['id'])
+                ->first();
+
+            return [
+                'check'       => $check_result,
+                'data_import' => $data_import,
+                'identity'    => $identity,
+                'tenant'      => $tenant,
+                'condominium' => $condominium
+            ];
+        },
+        'assert' => function($result) {
+            return ($result['check']['errors'] ?? null) === 0
+                && ($result['data_import']['status'] ?? null) === 'imported'
+                && ($result['identity']['firstname'] ?? null) === 'John'
+                && ($result['identity']['lastname'] ?? null) === 'FITZPATRICK'
+                && !empty($result['tenant']['id'])
+                && ($result['tenant']['condo_id'] ?? null) === ($result['condominium']['id'] ?? null);
+        },
+        'rollback' => function() use($cleanupTenantFixtureImport) {
+            $cleanupTenantFixtureImport();
         }
     ],
 ];
