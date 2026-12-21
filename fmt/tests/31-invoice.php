@@ -28,6 +28,123 @@ use realestate\sale\pay\Funding;
 
 $providers = eQual::inject(['context', 'orm', 'auth', 'access']);
 
+$prepareDocumentValidation = function(string $test_id, string $role_code, ?int $process_condo_id, ?int $assignment_condo_id) use ($providers) {
+    $document_type = DocumentType::search(['code', '=', 'supplier_invoice'])
+        ->read(['id'])
+        ->first();
+
+    $role = Role::search(['code', '=', $role_code])
+        ->read(['id'])
+        ->first();
+
+    if(!$document_type || !$role) {
+        throw new Exception('document_validation_fixture_missing_reference', EQ_ERROR_UNKNOWN);
+    }
+
+    $login = "document_validation_{$test_id}@example.com";
+    $user = User::create([
+            'login'    => $login,
+            'password' => 'abcd1234'
+        ])
+        ->read(['id'])
+        ->first();
+
+    $role_assignment = RoleAssignment::create([
+            'user_id'  => $user['id'],
+            'role_id'  => $role['id'],
+            'condo_id' => $assignment_condo_id
+        ])
+        ->read(['id'])
+        ->first();
+
+    $document = Document::create([
+            'name'             => "Document validation test {$test_id}",
+            'document_type_id' => $document_type['id'],
+            'document_json'    => file_get_contents(EQ_BASEDIR.'/packages/fmt/tests/invoice_purchase.json')
+        ])
+        ->read(['id'])
+        ->first();
+
+    $document_process = DocumentProcess::create([
+            'name' => "Document validation test {$test_id}"
+        ])
+        ->read(['id'])
+        ->first();
+
+    /* @var \equal\orm\ObjectManager $orm */
+    $orm = $providers['orm'];
+
+    // Prepare the workflow state without triggering assignment or drafting hooks.
+    $events = $orm->disableEvents();
+    try {
+        $orm->update(
+            DocumentProcess::getType(),
+            $document_process['id'],
+            [
+                'condo_id'         => $process_condo_id,
+                'document_id'      => $document['id'],
+                'document_type_id' => $document_type['id'],
+                'status'           => 'completed'
+            ]
+        );
+    }
+    finally {
+        $orm->enableEvents($events);
+    }
+
+    return [
+        'document_id'          => $document['id'],
+        'document_process_id'  => $document_process['id'],
+        'login'                => $login,
+        'role_assignment_id'   => $role_assignment['id'],
+        'user_id'              => $user['id']
+    ];
+};
+
+$attemptDocumentValidation = function(array $fixture) use ($providers) {
+    /** @var \equal\auth\AuthenticationManager $auth */
+    $auth = $providers['auth'];
+
+    $errors = [];
+    $previous_user_id = $auth->userId();
+    $auth->su($fixture['user_id']);
+    try {
+        DocumentProcess::id($fixture['document_process_id'])->transition('validate');
+    }
+    catch(Exception $e) {
+        $details = @unserialize($e->getMessage());
+        $errors = is_array($details) ? $details : ['exception' => $e->getMessage()];
+    }
+    finally {
+        $auth->su($previous_user_id);
+    }
+
+    $document_process = DocumentProcess::id($fixture['document_process_id'])
+        ->read(['status'])
+        ->first();
+
+    return [
+        'errors'  => $errors,
+        'fixture' => $fixture,
+        'status'  => $document_process['status']
+    ];
+};
+
+$cleanupDocumentValidation = function($result) use ($providers) {
+    if(!is_array($result) || !isset($result['fixture'])) {
+        return;
+    }
+
+    $fixture = $result['fixture'];
+
+    /* @var \equal\orm\ObjectManager $orm */
+    $orm = $providers['orm'];
+    $orm->delete(DocumentProcess::getType(), $fixture['document_process_id'], true);
+    $orm->delete(Document::getType(), $fixture['document_id'], true);
+    $orm->delete(RoleAssignment::getType(), $fixture['role_assignment_id'], true);
+    $orm->delete(User::getType(), $fixture['user_id'], true);
+};
+
 $tests = [
 
     '3101' => [
@@ -302,6 +419,111 @@ $tests = [
             $orm->delete(AccountingEntryLine::getType(), $accounting_entries_lines_ids, true);
 
             $orm->delete(Funding::getType(), $purchaseInvoiceDocument['document_process_id']['document_invoice_id']['funding_id']);
+        }
+    ],
+
+    '3104' => [
+        'description' => "Test that DocumentProcess validate works for user without a condo_id.",
+        'arrange'     => function () use ($prepareDocumentValidation) {
+            return $prepareDocumentValidation('3104', 'manager', null, null);
+        },
+        'act'         => function ($fixture) use ($attemptDocumentValidation) {
+            return $attemptDocumentValidation($fixture);
+        },
+        'assert'      => function ($result) {
+            return $result['status'] === 'validated'
+                && empty($result['errors']);
+        },
+        'rollback'    => function ($result) use ($cleanupDocumentValidation) {
+            $cleanupDocumentValidation($result);
+        }
+    ],
+
+    '3105' => [
+        'description' => "Test that DocumentProcess validate works for condominium manager.",
+        'arrange'     => function () use ($prepareDocumentValidation) {
+            $condo_id = Condominium::search()->ids()[0] ?? null;
+            if(!$condo_id) {
+                throw new Exception('document_validation_fixture_missing_condominium', EQ_ERROR_UNKNOWN);
+            }
+
+            return $prepareDocumentValidation('3105', 'manager', $condo_id, $condo_id);
+        },
+        'act'         => function ($fixture) use ($attemptDocumentValidation) {
+            return $attemptDocumentValidation($fixture);
+        },
+        'assert'      => function ($result) {
+            return $result['status'] === 'validated'
+                && empty($result['errors']);
+        },
+        'rollback'    => function ($result) use ($cleanupDocumentValidation) {
+            $cleanupDocumentValidation($result);
+        }
+    ],
+
+    '3106' => [
+        'description' => "Test that DocumentProcess validate rejects a manager assigned to another condominium.",
+        'arrange'     => function () use ($prepareDocumentValidation) {
+            $condo_ids = array_slice(Condominium::search()->ids(), 0, 2);
+            if(count($condo_ids) < 2) {
+                throw new Exception('document_validation_fixture_missing_condominiums', EQ_ERROR_UNKNOWN);
+            }
+
+            return $prepareDocumentValidation('3106', 'manager', $condo_ids[0], $condo_ids[1]);
+        },
+        'act'         => function ($fixture) use ($attemptDocumentValidation) {
+            return $attemptDocumentValidation($fixture);
+        },
+        'assert'      => function ($result) {
+            return $result['status'] === 'completed'
+                && isset($result['errors']['can_validate'][$result['fixture']['document_process_id']]['not_allowed']);
+        },
+        'rollback'    => function ($result) use ($cleanupDocumentValidation) {
+            $cleanupDocumentValidation($result);
+        }
+    ],
+
+    '3107' => [
+        'description' => "Test that DocumentProcess validate works for user with role `director`.",
+        'arrange'     => function () use ($prepareDocumentValidation) {
+            $condo_id = Condominium::search()->ids()[0] ?? null;
+            if(!$condo_id) {
+                throw new Exception('document_validation_fixture_missing_condominium', EQ_ERROR_UNKNOWN);
+            }
+
+            return $prepareDocumentValidation('3107', 'director', $condo_id, $condo_id);
+        },
+        'act'         => function ($fixture) use ($attemptDocumentValidation) {
+            return $attemptDocumentValidation($fixture);
+        },
+        'assert'      => function ($result) {
+            return $result['status'] === 'validated'
+                && empty($result['errors']);
+        },
+        'rollback'    => function ($result) use ($cleanupDocumentValidation) {
+            $cleanupDocumentValidation($result);
+        }
+    ],
+
+    '3108' => [
+        'description' => "Test that DocumentProcess validate works for user with role `manager`.",
+        'arrange'     => function () use ($prepareDocumentValidation) {
+            $condo_id = Condominium::search()->ids()[0] ?? null;
+            if(!$condo_id) {
+                throw new Exception('document_validation_fixture_missing_condominium', EQ_ERROR_UNKNOWN);
+            }
+
+            return $prepareDocumentValidation('3108', 'manager', $condo_id, $condo_id);
+        },
+        'act'         => function ($fixture) use ($attemptDocumentValidation) {
+            return $attemptDocumentValidation($fixture);
+        },
+        'assert'      => function ($result) {
+            return $result['status'] === 'validated'
+                && empty($result['errors']);
+        },
+        'rollback'    => function ($result) use ($cleanupDocumentValidation) {
+            $cleanupDocumentValidation($result);
         }
     ]
 ];
