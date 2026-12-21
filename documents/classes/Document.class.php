@@ -685,25 +685,36 @@ class Document extends Model {
     }
 
     protected static function onupdateDocumentTypeId($self) {
-        $self->read(['condo_id', 'document_type_id']);
+        $self->read(['condo_id', 'document_type_id', 'parent_node_id']);
         foreach($self as $id => $document) {
-            if(isset($document['document_type_id'], $document['condo_id'])) {
-                // assign the folder
-                $documentType = DocumentType::id($document['document_type_id'])->read(['folder_code'])->first();
-                $node = Node::search([['condo_id', '=', $document['condo_id']], ['code', '=', $documentType['folder_code']]])->first();
-                if($node) {
-                    self::id($id)->update(['parent_node_id' => $node['id']]);
-                }
+            // try to assign the folder
+
+            if(!isset($document['condo_id'], $document['document_type_id'])) {
+                continue;
+            }
+
+            $documentType = DocumentType::id($document['document_type_id'])
+                ->read(['folder_code'])
+                ->first();
+
+            $node = Node::search([
+                ['condo_id', '=', $document['condo_id']],
+                ['code', '=', $documentType['folder_code']]
+            ])
+                ->first();
+
+            if($node && $document['parent_node_id'] !== $node['id']) {
+                self::id($id)->update(['parent_node_id' => $node['id']]);
             }
         }
     }
 
     protected static function onupdateDocumentSubtypeId($self) {
-        $self->read(['condo_id', 'document_subtype_id']);
+        $self->read(['condo_id', 'document_subtype_id', 'parent_node_id']);
         foreach($self as $id => $document) {
             // try to assign the folder
 
-            if(!isset($document['document_subtype_id'], $document['condo_id'])) {
+            if(!isset($document['condo_id'], $document['document_subtype_id'])) {
                 continue;
             }
 
@@ -721,7 +732,7 @@ class Document extends Model {
             ])
                 ->first();
 
-            if($node) {
+            if($node && $document['parent_node_id'] !== $node['id']) {
                 self::id($id)->update(['parent_node_id' => $node['id']]);
             }
         }
