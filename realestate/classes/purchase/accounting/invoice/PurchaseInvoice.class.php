@@ -2511,7 +2511,7 @@ class PurchaseInvoice extends \purchase\accounting\invoice\PurchaseInvoice {
 
     private static function computeDocumentLink($document_id) {
         $document = Document::id($document_id)->read(['hash'])->first();
-        return '/document/' . $document['hash'] ?? '';
+        return '/document/' . ($document['hash'] ?? '');
     }
 
     protected static function calcDocumentLink($self) {
