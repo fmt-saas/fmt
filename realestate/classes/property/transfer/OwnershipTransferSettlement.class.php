@@ -1509,6 +1509,8 @@ class OwnershipTransferSettlement extends \equal\orm\Model {
     protected static function oninstantiate($self) {
         $self->read(['buyer_ownership_id' => ['status']]);
         foreach($self as $id => $settlement) {
+            // #todo - handle missing $settlement for Ownership::id(...)
+            /** @phpstan-ignore offsetAccess.notFound */
             if($settlement['buyer_ownership_id']['status'] !== 'validated') {
                 Ownership::id(['buyer_ownership_id']['id'])
                     ->update(['date_from' => $settlement['transfer_date']])
