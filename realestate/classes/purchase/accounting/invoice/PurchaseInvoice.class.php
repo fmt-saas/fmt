@@ -851,7 +851,7 @@ class PurchaseInvoice extends \purchase\accounting\invoice\PurchaseInvoice {
                 $result[$id]['missing_name'] = 'The invoice name is mandatory for creating fundings.';
             }
             if(!isset($purchaseInvoice['price']) || abs((float) $purchaseInvoice['price']) < 0.01) {
-                $result[$id]['invalid_price'] = 'The invoice price must be a non-zero amount.';
+                $result[$id]['missing_invoice_price'] = 'The invoice price must be a non-zero amount.';
             }
             if(!$purchaseInvoice['supplier_invoice_number']) {
                 $result[$id]['missing_supplier_invoice_number'] = 'The supplier invoice number is mandatory for creating fundings.';
@@ -902,10 +902,9 @@ class PurchaseInvoice extends \purchase\accounting\invoice\PurchaseInvoice {
                 }
             }
 
-            if(!$purchaseInvoice['accounting_entry_id']) {
-                $result[$id]['missing_accounting_entry'] = 'The invoice accounting entry is mandatory for creating fundings.';
-            }
-            elseif($suppliershipAccount) {
+            // During the post transition preflight, the accounting entry does not exist yet.
+            // The same policy runs again from create_fundings after onbeforePost generated it.
+            if($purchaseInvoice['accounting_entry_id'] && $suppliershipAccount) {
                 $accountingEntryLine = AccountingEntryLine::search([
                         ['condo_id', '=', $purchaseInvoice['condo_id']],
                         ['account_id', '=', $suppliershipAccount['id']],
@@ -914,7 +913,7 @@ class PurchaseInvoice extends \purchase\accounting\invoice\PurchaseInvoice {
                     ->first();
 
                 if(!$accountingEntryLine) {
-                    $result[$id]['missing_accounting_entry_line'] = 'The supplier accounting entry line is mandatory for creating fundings.';
+                    $result[$id]['missing_suppliership_accounting_entry_line'] = 'The supplier accounting entry line is mandatory for creating fundings.';
                 }
             }
         }
