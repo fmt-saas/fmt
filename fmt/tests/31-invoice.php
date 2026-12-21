@@ -59,11 +59,15 @@ $prepareDocumentValidation = function(string $test_id, string $role_code, ?int $
 
     $document = Document::create([
             'name'             => "Document validation test {$test_id}",
-            'document_type_id' => $document_type['id'],
-            'document_json'    => file_get_contents(EQ_BASEDIR.'/packages/fmt/tests/invoice_purchase.json')
+            'document_type_id' => $document_type['id']
         ])
         ->read(['id'])
         ->first();
+
+    // document_json is populated after creation, consistently with the invoice workflow fixture.
+    Document::id($document['id'])->update([
+        'document_json' => file_get_contents(EQ_BASEDIR.'/packages/fmt/tests/invoice_purchase.json')
+    ]);
 
     $document_process = DocumentProcess::create([
             'name' => "Document validation test {$test_id}"
