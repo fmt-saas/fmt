@@ -41,18 +41,34 @@ $prepareDocumentValidation = function(string $test_id, string $role_code, ?int $
         throw new Exception('document_validation_fixture_missing_reference', EQ_ERROR_UNKNOWN);
     }
 
-    $login = "document_validation_{$test_id}@example.com";
-    $user = User::create([
-            'login'    => $login,
-            'password' => 'abcd1234'
+    $employee = Employee::create([
+            'firstname' => 'Document Validation',
+            'lastname'  => 'Test Validator'
         ])
-        ->read(['id'])
+        ->read(['id', 'identity_id'])
         ->first();
 
+    $groups_ids = Group::search(['name', 'in', ['employees', 'users']])->ids();
+
+    $login = "document_validation_{$test_id}@example.com";
+    $user = User::create([
+            'login'       => $login,
+            'password'    => 'abcd1234',
+            'identity_id' => $employee['identity_id'],
+            'groups_ids'  => $groups_ids
+        ])
+        ->read(['id', 'employee_id'])
+        ->first();
+
+    if(!$user || !$user['employee_id']) {
+        throw new Exception('employee_user_fixture_creation_failed', EQ_ERROR_UNKNOWN);
+    }
+
     $role_assignment = RoleAssignment::create([
-            'user_id'  => $user['id'],
-            'role_id'  => $role['id'],
-            'condo_id' => $assignment_condo_id
+            'user_id'     => $user['id'],
+            'employee_id' => $employee['id'],
+            'role_id'     => $role['id'],
+            'condo_id'    => $assignment_condo_id
         ])
         ->read(['id'])
         ->first();
@@ -97,11 +113,13 @@ $prepareDocumentValidation = function(string $test_id, string $role_code, ?int $
     }
 
     return [
-        'document_id'          => $document['id'],
-        'document_process_id'  => $document_process['id'],
-        'login'                => $login,
-        'role_assignment_id'   => $role_assignment['id'],
-        'user_id'              => $user['id']
+        'document_id'         => $document['id'],
+        'document_process_id' => $document_process['id'],
+        'employee_id'         => $employee['id'],
+        'identity_id'         => $employee['identity_id'],
+        'login'               => $login,
+        'role_assignment_id'  => $role_assignment['id'],
+        'user_id'             => $user['id']
     ];
 };
 
@@ -147,6 +165,8 @@ $cleanupDocumentValidation = function($result) use ($providers) {
     $orm->delete(Document::getType(), $fixture['document_id'], true);
     $orm->delete(RoleAssignment::getType(), $fixture['role_assignment_id'], true);
     $orm->delete(User::getType(), $fixture['user_id'], true);
+    $orm->delete(Employee::getType(), $fixture['employee_id'], true);
+    $orm->delete(Identity::getType(), $fixture['identity_id'], true);
 };
 
 $tests = [
@@ -480,7 +500,7 @@ $tests = [
         },
         'assert'      => function ($result) {
             return $result['status'] === 'completed'
-                && isset($result['errors']['can_validate'][$result['fixture']['document_process_id']]['not_allowed']);
+                && isset($result['errors']['can_validate']['not_allowed']);
         },
         'rollback'    => function ($result) use ($cleanupDocumentValidation) {
             $cleanupDocumentValidation($result);
