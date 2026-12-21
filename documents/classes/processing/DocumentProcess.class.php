@@ -639,14 +639,15 @@ class DocumentProcess extends Model {
     }
 
     /**
-     * #todo - vérifier que l'utilisateur a le rôle requis, basé sur les rôles définis pour le DocumentType sur l'étape "validation"
+     * #todo - vérifier que l'utilisateur a le rôle requis, basé sur 
+     * les rôles définis pour le DocumentType sur l'étape "validation"
      *
      */
     protected static function policyCanValidate($self, $auth): array {
         $result = [];
         $user_id = $auth->userId();
 
-        $authorized_roles = ['director', 'manager'];
+        $authorized_roles = ['director', 'manager', 'accountant', 'condo_manager'];
         $roles_ids = Role::search(['code', 'in', $authorized_roles])->ids();
 
         $self->read(['condo_id']);
@@ -658,6 +659,11 @@ class DocumentProcess extends Model {
                     ['user_id', '=', $user_id],
                     ['role_id', 'in', $roles_ids],
                     ['condo_id', '=', $documentProcess['condo_id']]
+                ],
+                [
+                    ['user_id', '=', $user_id],
+                    ['role_id', 'in', $roles_ids],
+                    ['condo_id', '=', null]
                 ])
                 ->ids();
             if(!count($assignments_ids)) {
@@ -674,7 +680,7 @@ class DocumentProcess extends Model {
      */
     protected static function policyCanComplete($self): array {
         $result = [];
-        $authorized_roles = ['director', 'accountant'];
+        $authorized_roles = ['director', 'accountant', 'condo_manager'];
 
         return $result;
     }
