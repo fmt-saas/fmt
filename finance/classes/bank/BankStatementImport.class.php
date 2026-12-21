@@ -20,7 +20,7 @@ use identity\User;
 class BankStatementImport extends Model {
 
     protected const ALLOWED_EXTENSIONS = ['cod', 'coda', 'txt', 'csv', 'xls', 'xlsx'];
-    private const BANK_STATEMENT_SCHEMA = 'urn:fmt:json-schema:finance:bank-statement';
+    protected const BANK_STATEMENT_SCHEMA = 'urn:fmt:json-schema:finance:bank-statement';
 
     public static function getName() {
         return 'Bank statement import';
