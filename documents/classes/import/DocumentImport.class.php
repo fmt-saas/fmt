@@ -142,7 +142,7 @@ class DocumentImport extends Model {
         ]);
 
         foreach($self as $id => $documentImport) {
-            if(!isset($documentImport['data']) || $documentImport['data'] === null || $documentImport['data'] === '') {
+            if(!isset($documentImport['data']) || $documentImport['data'] === '') {
                 continue;
             }
 

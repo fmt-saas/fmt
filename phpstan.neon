@@ -1,4 +1,10 @@
 parameters:
+    dynamicConstantNames:
+        DB_DBMS: mixed
+        EQ_REPORT_ERROR: mixed
+        ENV_MODE: mixed
+        FMT_EMAIL_DOMAIN_FILTER_ENABLED: mixed
+        FMT_INSTANCE_TYPE: mixed
     paths:
         - ../packages/automation
         - ../packages/communication

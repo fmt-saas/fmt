@@ -443,8 +443,9 @@ $tests = [
                     $response_id = 'resp_fake_' . count($this->continuations);
 
                     return [
-                        'text'     => 'Answer ' . count($this->continuations),
-                        'metadata' => [
+                        'text'          => 'Answer ' . count($this->continuations),
+                        'tool_calls'    => [],
+                        'metadata'      => [
                             'provider'             => 'fake',
                             'response_id'          => $response_id,
                             'previous_response_id' => $previous_response_id

@@ -783,9 +783,9 @@ class SaleInvoice extends \finance\accounting\invoice\Invoice {
     /**
      * Check whether the invoice can be deleted.
      *
-     * @param  \equal\orm\ObjectManager    $om         ObjectManager instance.
-     * @param  array                       $ids       List of objects identifiers.
-     * @return array                       Returns an associative array mapping fields with their error messages. An empty array means that object has been successfully processed and can be deleted.
+     * @param \equal\orm\Collection $self
+     * @return array|array[]
+     * @throws \Exception
      */
     public static function candelete($self) {
         $self->read(['status']);
