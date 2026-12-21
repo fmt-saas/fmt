@@ -699,21 +699,30 @@ class Document extends Model {
     }
 
     protected static function onupdateDocumentSubtypeId($self) {
-        $self->read(['condo_id', 'document_type_id', 'document_subtype_id']);
+        $self->read(['condo_id', 'document_subtype_id']);
         foreach($self as $id => $document) {
-            if(isset($document['document_subtype_id'], $document['condo_id'])) {
-                // assign the folder
-                $documentSubtype = DocumentSubtype::id($document['document_subtype_id'])->read(['folder_code'])->first();
-                if($documentSubtype) {
-                    continue;
-                }
-                if($documentSubtype['folder_code'] || strlen($documentSubtype['folder_code']) <= 0) {
-                    continue;
-                }
-                $node = Node::search([['condo_id', '=', $document['condo_id']], ['code', '=', $documentSubtype['folder_code']]])->first();
-                if($node) {
-                    self::id($id)->update(['parent_node_id' => $node['id']]);
-                }
+            // try to assign the folder
+
+            if(!isset($document['document_subtype_id'], $document['condo_id'])) {
+                continue;
+            }
+
+            $documentSubtype = DocumentSubtype::id($document['document_subtype_id'])
+                ->read(['folder_code'])
+                ->first();
+
+            if(empty($documentSubtype['folder_code'])) {
+                continue;
+            }
+
+            $node = Node::search([
+                ['condo_id', '=', $document['condo_id']],
+                ['code', '=', $documentSubtype['folder_code']]
+            ])
+                ->first();
+
+            if($node) {
+                self::id($id)->update(['parent_node_id' => $node['id']]);
             }
         }
     }
