@@ -53,7 +53,7 @@ if(empty($params['ids'])) {
 $receivables_queues = ReceivablesQueue::ids($params['ids'])
     ->read(['id', 'customer_id']);
 
-if(!$receivables_queues) {
+if(!$receivables_queues->count()) {
     throw new Exception('unknown_receivables_queue', QN_ERROR_UNKNOWN_OBJECT);
 }
 

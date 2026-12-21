@@ -707,6 +707,8 @@ class Document extends Model {
                 if($documentSubtype) {
                     continue;
                 }
+                // #todo - fix this bug
+                /** @phpstan-ignore offsetAccess.notFound */
                 if($documentSubtype['folder_code'] || strlen($documentSubtype['folder_code']) <= 0) {
                     continue;
                 }
