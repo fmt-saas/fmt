@@ -8,6 +8,9 @@
 use sale\price\Price;
 use sale\price\PriceList;
 
+/**
+ * @var array{ id: int, indexation_rate: float } $params
+ */
 [$params, $providers] = eQual::announce([
     'description'   => "Index the prices of a given price list.",
     'params'        => [

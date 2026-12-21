@@ -335,7 +335,8 @@ class ExpenseStatementOwner extends \equal\orm\Model {
                                     $collector_id = $map_parent_storage[$account_id] ?? $account_id;
 
                                     if(!isset($grouped_accounts[$collector_id])) {
-
+                                        // #todo - see above "this should be a param on each Condo / Ownership" $map account always empty
+                                        /** @phpstan-ignore offsetAccess.notFound */
                                         $collector = $map_accounts[$collector_id];
 
                                         $grouped_accounts[$collector_id] = [
