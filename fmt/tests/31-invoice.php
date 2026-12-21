@@ -9,6 +9,12 @@ use documents\Document;
 use documents\DocumentSubtype;
 use documents\DocumentType;
 use documents\processing\DocumentProcess;
+use hr\employee\Employee;
+use hr\role\Role;
+use hr\role\RoleAssignment;
+use identity\Group;
+use identity\Identity;
+use identity\User;
 use purchase\accounting\invoice\PurchaseInvoiceLine;
 use purchase\supplier\Supplier;
 use purchase\supplier\Suppliership;
@@ -112,6 +118,40 @@ $tests = [
                 ->read(['id'])
                 ->first();
 
+            $authorizedRole = Role::search(['code', '=', 'manager'])
+                ->read(['id'])
+                ->first();
+
+            // Match the access groups assigned to employee user accounts.
+            $authorizedGroupsIds = Group::search(['name', 'in', ['employees', 'users']])->ids();
+
+            $authorizedEmployee = Employee::create([
+                'firstname' => 'Invoice Workflow',
+                'lastname'  => 'Test Validator'
+            ])
+                ->read(['id', 'identity_id'])
+                ->first();
+
+            $authorizedUser = User::create([
+                'login'       => 'invoice_workflow_test@example.com',
+                'password'    => 'abcd1234',
+                'identity_id' => $authorizedEmployee['identity_id'],
+                'groups_ids'  => $authorizedGroupsIds
+            ])
+                ->read(['id', 'employee_id'])
+                ->first();
+
+            if(!$authorizedUser || !$authorizedUser['employee_id']) {
+                throw new Exception('employee_user_fixture_creation_failed', EQ_ERROR_UNKNOWN);
+            }
+
+            RoleAssignment::create([
+                'user_id'     => $authorizedUser['id'],
+                'employee_id' => $authorizedEmployee['id'],
+                'role_id'     => $authorizedRole['id'],
+                'condo_id'    => $condo['id']
+            ]);
+
             $purchaseInvoiceImport = PurchaseInvoiceImport::create([
                 'name' => 'Test document processing of Purchase invoice document'
             ])
@@ -145,17 +185,21 @@ $tests = [
                 Supplier::id($supplier['id'])->update(['supplier_types_ids' => [$supplierType['id']]]);
             }
 
-            return compact('condo', 'documentType', 'documentSubtype', 'supplierType', 'purchaseInvoiceImport');
+            return compact('condo', 'documentType', 'documentSubtype', 'supplierType', 'purchaseInvoiceImport', 'authorizedUser');
         },
-        'act'         => function ($data) {
+        'act'         => function ($data) use ($providers) {
             [
                 'condo'                 => $condo,
                 'documentType'          => $documentType,
                 'documentSubtype'       => $documentSubtype,
                 'supplierType'          => $supplierType,
-                'purchaseInvoiceImport' => $purchaseInvoiceImport
+                'purchaseInvoiceImport' => $purchaseInvoiceImport,
+                'authorizedUser'        => $authorizedUser
             ]
                 = $data;
+
+            /** @var \equal\auth\AuthenticationManager $auth */
+            $auth = $providers['auth'];
 
             $documentProcess = DocumentProcess::search(['name', '=', 'Test document processing of Purchase invoice document'])
                 ->read(['id'])
@@ -174,7 +218,14 @@ $tests = [
 
             DocumentProcess::id($documentProcess['id'])->transition('complete');
 
-            DocumentProcess::id($documentProcess['id'])->transition('validate');
+            $previous_user_id = $auth->userId();
+            $auth->su($authorizedUser['id']);
+            try {
+                DocumentProcess::id($documentProcess['id'])->transition('validate');
+            }
+            finally {
+                $auth->su($previous_user_id);
+            }
 
             // create purchase invoice
             DocumentProcess::id($documentProcess['id'])->do('perform_drafting');
@@ -212,6 +263,19 @@ $tests = [
                 && !empty($documentProcess['document_invoice_id']['accounting_entries_ids'][0]['entry_lines_ids']);
         },
         'rollback'    => function () use ($providers) {
+            $authorizedUsers = User::search(['login', '=', 'invoice_workflow_test@example.com'])
+                ->read(['identity_id']);
+            $authorizedIdentityIds = [];
+            foreach($authorizedUsers as $authorizedUser) {
+                if($authorizedUser['identity_id']) {
+                    $authorizedIdentityIds[] = $authorizedUser['identity_id'];
+                }
+            }
+
+            User::search(['login', '=', 'invoice_workflow_test@example.com'])->delete(true);
+            Employee::search(['lastname', '=', 'Test Validator'])->delete(true);
+            Identity::ids($authorizedIdentityIds)->delete(true);
+
             $purchaseInvoiceDocument = Document::search(['name', '=', 'Test document processing of Purchase invoice document'])
                 ->read(['document_process_id' => ['document_invoice_id' => ['invoice_lines_ids', 'funding_id', 'accounting_entries_ids' => ['entry_lines_ids']]]])
                 ->first();
