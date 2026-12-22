@@ -524,7 +524,7 @@ class BankStatementLine extends Model {
                 'function'      => 'doAttemptReconcile'
             ],
             'assert_funding' => [
-                'description'   => 'Make sure a funding (non expeccted amount) exists for the Bank statement line.',
+                'description'   => 'Make sure a funding (non expected amount) exists for the Bank statement line.',
                 'policies'      => [],
                 'function'      => 'doAssertFunding'
             ],

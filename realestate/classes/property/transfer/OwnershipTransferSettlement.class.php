@@ -1507,10 +1507,10 @@ class OwnershipTransferSettlement extends \equal\orm\Model {
     }
 
     protected static function oninstantiate($self) {
-        $self->read(['buyer_ownership_id' => ['status']]);
+        $self->read(['buyer_ownership_id' => ['status'], 'transfer_date']);
         foreach($self as $id => $settlement) {
             if($settlement['buyer_ownership_id']['status'] !== 'validated') {
-                Ownership::id(['buyer_ownership_id']['id'])
+                Ownership::id($settlement['buyer_ownership_id']['id'])
                     ->update(['date_from' => $settlement['transfer_date']])
                     ->transition('validate');
             }

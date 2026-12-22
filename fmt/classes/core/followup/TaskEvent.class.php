@@ -92,7 +92,7 @@ class TaskEvent extends \core\followup\TaskEvent {
                         ];
 
                         $allowed_statuses = [];
-                        if($values['entity'] && $map_statutes[$values['entity']]) {
+                        if($values['entity'] && isset($map_statutes[$values['entity']])) {
                             $allowed_statuses = $map_statutes[$values['entity']];
                         }
 
@@ -115,7 +115,7 @@ class TaskEvent extends \core\followup\TaskEvent {
                         ];
 
                         $allowed_date_fields = [];
-                        if($values['entity'] && $map_date_fields[$values['entity']]) {
+                        if($values['entity'] && isset($map_date_fields[$values['entity']])) {
                             $allowed_date_fields = $map_date_fields[$values['entity']];
                         }
 
