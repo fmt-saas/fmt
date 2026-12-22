@@ -116,7 +116,10 @@ try {
 
     $orchestrator = new AgentOrchestrator(
         $provider,
-        "You are a helpful agent. Answer clearly and concisely in the user's language. Use the available tools whenever authenticated account data is required. If a tool reports that required information is unavailable, do not guess: clearly explain that you cannot determine the indispensable information needed for a reliable answer.",
+        "You are a helpful agent. Answer clearly and concisely in the user's language.
+        Use the available tools whenever authenticated account data is required.
+        If a tool reports that required information is unavailable, do not guess:
+        clearly explain that you cannot determine the indispensable information needed for a reliable answer.",
         $tools
     );
 
@@ -141,11 +144,11 @@ catch(Throwable $throwable) {
 $context->httpResponse()
     ->status(200)
     ->body([
-        'conversation_id'     => $result['conversation_id'],
-        'message_id'          => $result['message_id'],
-        'conversation_status' => $result['conversation_status'],
-        'message_status'      => $result['message_status'],
-        'content'             => $result['content'],
+        'conversation_id'       => $result['conversation_id'],
+        'message_id'            => $result['message_id'],
+        'conversation_status'   => $result['conversation_status'],
+        'message_status'        => $result['message_status'],
+        'content'               => $result['content'],
         'awaiting_continuation' => $result['awaiting_llm_continuation']
     ])
     ->send();
