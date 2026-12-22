@@ -392,7 +392,7 @@ class PurchaseInvoice extends \purchase\accounting\invoice\PurchaseInvoice {
                         'help'        => 'Assign invoice number, generate accounting entries and validate accounting entries.',
                         'policies'    => [
                             'can_post',
-                            'can_create_fundings',
+                            'can_prepare_fundings',
                             'can_assign_invoice_number',
                             'can_be_allocated'
                         ],
@@ -822,7 +822,7 @@ class PurchaseInvoice extends \purchase\accounting\invoice\PurchaseInvoice {
         return $result;
     }
 
-    protected static function policyCanCreateFundings($self): array {
+    protected static function policyCanPrepareFundings($self): array {
         $result = [];
         $self->read([
                 'condo_id',
@@ -831,7 +831,6 @@ class PurchaseInvoice extends \purchase\accounting\invoice\PurchaseInvoice {
                 'supplier_invoice_number',
                 'emission_date',
                 'due_date',
-                'accounting_entry_id',
                 'suppliership_id',
                 'suppliership_bank_account_id' => [
                     'condo_id',
@@ -901,20 +900,51 @@ class PurchaseInvoice extends \purchase\accounting\invoice\PurchaseInvoice {
                     $result[$id]['missing_suppliership_accounting_account'] = 'The supplier accounting account is mandatory for creating fundings.';
                 }
             }
+        }
 
-            // During the post transition preflight, the accounting entry does not exist yet.
-            // The same policy runs again from create_fundings after onbeforePost generated it.
-            if($purchaseInvoice['accounting_entry_id'] && $suppliershipAccount) {
-                $accountingEntryLine = AccountingEntryLine::search([
-                        ['condo_id', '=', $purchaseInvoice['condo_id']],
-                        ['account_id', '=', $suppliershipAccount['id']],
-                        ['accounting_entry_id', '=', $purchaseInvoice['accounting_entry_id']]
-                    ])
-                    ->first();
+        return $result;
+    }
 
-                if(!$accountingEntryLine) {
-                    $result[$id]['missing_suppliership_accounting_entry_line'] = 'The supplier accounting entry line is mandatory for creating fundings.';
-                }
+    protected static function policyCanCreateFundings($self): array {
+        $result = static::policyCanPrepareFundings($self);
+
+        $self->read([
+                'condo_id',
+                'accounting_entry_id',
+                'suppliership_id'
+            ]);
+
+        foreach($self as $id => $purchaseInvoice) {
+            if(isset($result[$id])) {
+                continue;
+            }
+
+            if(!$purchaseInvoice['accounting_entry_id']) {
+                $result[$id]['missing_accounting_entry'] = 'The accounting entry is mandatory for creating fundings.';
+                continue;
+            }
+
+            $suppliershipAccount = Account::search([
+                    ['condo_id', '=', $purchaseInvoice['condo_id']],
+                    ['suppliership_id', '=', $purchaseInvoice['suppliership_id']],
+                    ['operation_assignment', '=', 'suppliers_supplier']
+                ])
+                ->first();
+
+            if(!$suppliershipAccount) {
+                $result[$id]['missing_suppliership_accounting_account'] = 'The supplier accounting account is mandatory for creating fundings.';
+                continue;
+            }
+
+            $accountingEntryLine = AccountingEntryLine::search([
+                    ['condo_id', '=', $purchaseInvoice['condo_id']],
+                    ['account_id', '=', $suppliershipAccount['id']],
+                    ['accounting_entry_id', '=', $purchaseInvoice['accounting_entry_id']]
+                ])
+                ->first();
+
+            if(!$accountingEntryLine) {
+                $result[$id]['missing_suppliership_accounting_entry_line'] = 'The supplier accounting entry line is mandatory for creating fundings.';
             }
         }
 
@@ -1193,6 +1223,10 @@ class PurchaseInvoice extends \purchase\accounting\invoice\PurchaseInvoice {
                 'description' => 'Checks if the invoice processing can be marked as validated.',
                 'function'    => 'policyCanMarkValidated'
             ],
+            'can_prepare_fundings' => [
+                'description' => 'Checks that all prerequisites are available for preparing fundings.',
+                'function'    => 'policyCanPrepareFundings'
+            ],
             'can_create_fundings' => [
                 'description' => 'Checks that the fundings can be created.',
                 'function'    => 'policyCanCreateFundings'
@@ -1220,10 +1254,6 @@ class PurchaseInvoice extends \purchase\accounting\invoice\PurchaseInvoice {
                     ['operation_assignment', '=', 'suppliers_supplier']
                 ])
                 ->first();
-
-            if(!$suppliershipAccount) {
-                throw new \Exception('missing_suppliership_accounting_account', EQ_ERROR_INVALID_PARAM);
-            }
 
             $accountingEntryLine = AccountingEntryLine::search([
                     ['condo_id', '=', $purchaseInvoice['condo_id']],

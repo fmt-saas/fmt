@@ -9,13 +9,17 @@ use documents\Document;
 use documents\DocumentSubtype;
 use documents\DocumentType;
 use documents\processing\DocumentProcess;
+use documents\recording\RecordingRuleLine;
+use finance\accounting\Account;
+use finance\accounting\FiscalPeriod;
+use finance\bank\CondominiumBankAccount;
+use finance\bank\SuppliershipBankAccount;
 use hr\employee\Employee;
 use hr\role\Role;
 use hr\role\RoleAssignment;
 use identity\Group;
 use identity\Identity;
 use identity\User;
-use purchase\accounting\invoice\PurchaseInvoiceLine;
 use purchase\supplier\Supplier;
 use purchase\supplier\Suppliership;
 use purchase\supplier\SupplierType;
@@ -24,7 +28,9 @@ use realestate\finance\accounting\AccountingEntryLine;
 use realestate\property\Condominium;
 use realestate\purchase\accounting\invoice\PurchaseInvoice;
 use realestate\purchase\accounting\invoice\PurchaseInvoiceImport;
+use realestate\purchase\accounting\invoice\PurchaseInvoiceLine;
 use realestate\sale\pay\Funding;
+use realestate\sale\pay\FundingAllocation;
 
 $providers = eQual::inject(['context', 'orm', 'auth', 'access']);
 
@@ -177,6 +183,226 @@ $cleanupDocumentValidation = function($result) use ($providers) {
     $orm->delete(User::getType(), $fixture['user_id'], true);
     $orm->delete(Employee::getType(), $fixture['employee_id'], true);
     $orm->delete(Identity::getType(), $fixture['identity_id'], true);
+};
+
+$attemptInvoiceOperation = function(callable $operation): array {
+    try {
+        $operation();
+    }
+    catch(Exception $e) {
+        $details = @unserialize($e->getMessage());
+        return is_array($details) ? $details : ['exception' => $e->getMessage()];
+    }
+
+    return [];
+};
+
+$prepareFundingInvoice = function(string $test_id) use ($providers): array {
+    $condo = Condominium::search(['registration_number', '=', '0554791203'])
+        ->read(['id'])
+        ->first();
+
+    $supplier = Supplier::search(['name', '=', 'VIVAQUA'])
+        ->read(['id'])
+        ->first();
+
+    if(!$condo || !$supplier) {
+        throw new Exception('funding_policy_fixture_missing_business_partner', EQ_ERROR_UNKNOWN);
+    }
+
+    $suppliership = Suppliership::search([
+            ['condo_id', '=', $condo['id']],
+            ['supplier_id', '=', $supplier['id']]
+        ])
+        ->read(['id'])
+        ->first();
+
+    if(!$suppliership) {
+        throw new Exception('funding_policy_fixture_missing_suppliership', EQ_ERROR_UNKNOWN);
+    }
+
+    $suppliership_bank_account = SuppliershipBankAccount::search([
+            ['condo_id', '=', $condo['id']],
+            ['suppliership_id', '=', $suppliership['id']]
+        ])
+        ->read(['id', 'bank_account_id'])
+        ->first();
+
+    $condo_bank_account = CondominiumBankAccount::search([
+            ['condo_id', '=', $condo['id']],
+            ['bank_account_type', '=', 'bank_current']
+        ])
+        ->read(['id'])
+        ->first();
+
+    $suppliership_account = Account::search([
+            ['condo_id', '=', $condo['id']],
+            ['suppliership_id', '=', $suppliership['id']],
+            ['operation_assignment', '=', 'suppliers_supplier']
+        ])
+        ->read(['id'])
+        ->first();
+
+    $recording_rule_line = RecordingRuleLine::search([
+            ['condo_id', '=', $condo['id']],
+            ['account_id', '<>', null],
+            ['apportionment_id', '<>', null]
+        ])
+        ->read(['account_id', 'apportionment_id'])
+        ->first();
+
+    $fiscal_period = null;
+    $fiscal_periods = FiscalPeriod::search([
+            ['condo_id', '=', $condo['id']],
+            ['status', '<>', 'closed']
+        ])
+        ->read([
+            'date_from',
+            'date_to',
+            'fiscal_year_id' => ['status']
+        ]);
+
+    foreach($fiscal_periods as $candidate) {
+        if(
+            $candidate['fiscal_year_id']
+            && in_array($candidate['fiscal_year_id']['status'], ['preopen', 'open', 'preclosed'], true)
+        ) {
+            $fiscal_period = $candidate;
+            break;
+        }
+    }
+
+    if(
+        !$suppliership_bank_account
+        || !$suppliership_bank_account['bank_account_id']
+        || !$condo_bank_account
+        || !$suppliership_account
+        || !$recording_rule_line
+        || !$recording_rule_line['account_id']
+        || !$recording_rule_line['apportionment_id']
+        || !$fiscal_period
+    ) {
+        throw new Exception('funding_policy_fixture_missing_accounting_prerequisite', EQ_ERROR_UNKNOWN);
+    }
+
+    $posting_date = $fiscal_period['date_from'];
+    $amount = 125.00;
+
+    $invoice = PurchaseInvoice::create([
+            'condo_id'                     => $condo['id'],
+            'status'                       => 'proforma',
+            'invoice_type'                 => 'invoice',
+            'description'                  => "Funding policy test {$test_id}",
+            'supplier_invoice_number'      => "FUNDING-{$test_id}",
+            'suppliership_id'              => $suppliership['id'],
+            'suppliership_bank_account_id' => $suppliership_bank_account['id'],
+            'condo_bank_account_id'        => $condo_bank_account['id'],
+            'payable_amount'               => $amount,
+            'emission_date'                => $posting_date,
+            'due_date'                     => $posting_date + (30 * 86400),
+            'has_date_range'               => false,
+            'date_from'                    => $posting_date,
+            'date_to'                      => $posting_date,
+            'has_fund_usage'               => false,
+            'has_instant_reinvoice'        => false
+        ])
+        ->update(['posting_date' => $posting_date])
+        ->read(['id'])
+        ->first();
+
+    $invoice_line = PurchaseInvoiceLine::create([
+            'condo_id'              => $condo['id'],
+            'invoice_id'            => $invoice['id'],
+            'description'           => "Funding policy test line {$test_id}",
+            'expense_account_id'    => $recording_rule_line['account_id'],
+            'apportionment_id'      => $recording_rule_line['apportionment_id'],
+            'is_private_expense'    => false,
+            'has_instant_reinvoice' => false,
+            'has_date_range'        => false,
+            'date_from'             => $posting_date,
+            'date_to'               => $posting_date,
+            'owner_share'           => 100,
+            'tenant_share'          => 0,
+            'total'                 => $amount,
+            'price'                 => $amount,
+            'vat_rate'              => 0.0
+        ])
+        ->read(['id', 'price'])
+        ->first();
+
+    PurchaseInvoice::id($invoice['id'])->update(['payable_amount' => $invoice_line['price']]);
+
+    $invoice = PurchaseInvoice::id($invoice['id'])
+        ->read(['document_id', 'document_process_id'])
+        ->first();
+
+    /* @var \equal\orm\ObjectManager $orm */
+    $orm = $providers['orm'];
+    $events = $orm->disableEvents();
+    try {
+        $orm->update(
+            PurchaseInvoice::getType(),
+            $invoice['id'],
+            [
+                'document_id'         => null,
+                'document_process_id' => null
+            ]
+        );
+    }
+    finally {
+        $orm->enableEvents($events);
+    }
+
+    return [
+        'document_id'             => $invoice['document_id'],
+        'document_process_id'     => $invoice['document_process_id'],
+        'invoice_id'              => $invoice['id'],
+        'invoice_line_id'         => $invoice_line['id'],
+        'suppliership_account_id' => $suppliership_account['id'],
+        'suppliership_id'         => $suppliership['id']
+    ];
+};
+
+$cleanupFundingInvoice = function($result) use ($providers) {
+    if(!is_array($result) || !isset($result['fixture']['invoice_id'])) {
+        return;
+    }
+
+    $invoice_id = $result['fixture']['invoice_id'];
+
+    $funding_allocation_ids = FundingAllocation::search(['purchase_invoice_id', '=', $invoice_id])->ids();
+    $funding_ids = Funding::search(['purchase_invoice_id', '=', $invoice_id])->ids();
+    $accounting_entry_ids = AccountingEntry::search(['purchase_invoice_id', '=', $invoice_id])->ids();
+    $accounting_entry_line_ids = empty($accounting_entry_ids)
+        ? []
+        : AccountingEntryLine::search(['accounting_entry_id', 'in', $accounting_entry_ids])->ids();
+    $invoice_line_ids = PurchaseInvoiceLine::search(['invoice_id', '=', $invoice_id])->ids();
+
+    /* @var \equal\orm\ObjectManager $orm */
+    $orm = $providers['orm'];
+
+    if(!empty($funding_allocation_ids)) {
+        $orm->delete(FundingAllocation::getType(), $funding_allocation_ids, true);
+    }
+    if(!empty($funding_ids)) {
+        $orm->delete(Funding::getType(), $funding_ids, true);
+    }
+    if(!empty($accounting_entry_line_ids)) {
+        $orm->delete(AccountingEntryLine::getType(), $accounting_entry_line_ids, true);
+    }
+    if(!empty($accounting_entry_ids)) {
+        $orm->delete(AccountingEntry::getType(), $accounting_entry_ids, true);
+    }
+    if(!empty($invoice_line_ids)) {
+        $orm->delete(PurchaseInvoiceLine::getType(), $invoice_line_ids, true);
+    }
+    if($result['fixture']['document_process_id']) {
+        $orm->delete(DocumentProcess::getType(), $result['fixture']['document_process_id'], true);
+    }
+    if($result['fixture']['document_id']) {
+        $orm->delete(Document::getType(), $result['fixture']['document_id'], true);
+    }
+    $orm->delete(PurchaseInvoice::getType(), $invoice_id, true);
 };
 
 $tests = [
@@ -646,6 +872,191 @@ $tests = [
         },
         'rollback'    => function ($result) use ($cleanupDocumentValidation) {
             $cleanupDocumentValidation($result);
+        }
+    ],
+
+    '3113' => [
+        'description' => 'Test that posting rejects a missing suppliership before accounting side effects.',
+        'arrange'     => function () use ($prepareFundingInvoice, $providers) {
+            $fixture = $prepareFundingInvoice('3113');
+
+            /* @var \equal\orm\ObjectManager $orm */
+            $orm = $providers['orm'];
+            $events = $orm->disableEvents();
+            try {
+                $orm->update(
+                    PurchaseInvoice::getType(),
+                    $fixture['invoice_id'],
+                    ['suppliership_id' => null]
+                );
+            }
+            finally {
+                $orm->enableEvents($events);
+            }
+
+            return $fixture;
+        },
+        'act'         => function ($fixture) use ($attemptInvoiceOperation) {
+            $errors = $attemptInvoiceOperation(function () use ($fixture) {
+                PurchaseInvoice::id($fixture['invoice_id'])->transition('post');
+            });
+
+            $invoice = PurchaseInvoice::id($fixture['invoice_id'])
+                ->read(['status', 'accounting_entry_id'])
+                ->first();
+
+            return [
+                'accounting_entry_count' => count(AccountingEntry::search(['purchase_invoice_id', '=', $fixture['invoice_id']])->ids()),
+                'errors'                 => $errors,
+                'fixture'                => $fixture,
+                'funding_count'          => count(Funding::search(['purchase_invoice_id', '=', $fixture['invoice_id']])->ids()),
+                'invoice'                => $invoice
+            ];
+        },
+        'assert'      => function ($result) {
+            return isset($result['errors']['can_prepare_fundings']['missing_suppliership_id'])
+                && $result['invoice']['status'] === 'proforma'
+                && !$result['invoice']['accounting_entry_id']
+                && $result['accounting_entry_count'] === 0
+                && $result['funding_count'] === 0;
+        },
+        'rollback'    => function ($result) use ($cleanupFundingInvoice) {
+            $cleanupFundingInvoice($result);
+        }
+    ],
+
+    '3114' => [
+        'description' => 'Test that create_fundings rejects a purchase invoice without an accounting entry.',
+        'arrange'     => function () use ($prepareFundingInvoice) {
+            return $prepareFundingInvoice('3114');
+        },
+        'act'         => function ($fixture) use ($attemptInvoiceOperation) {
+            $errors = $attemptInvoiceOperation(function () use ($fixture) {
+                PurchaseInvoice::id($fixture['invoice_id'])->do('create_fundings');
+            });
+
+            return [
+                'errors'        => $errors,
+                'fixture'       => $fixture,
+                'funding_count' => count(Funding::search(['purchase_invoice_id', '=', $fixture['invoice_id']])->ids())
+            ];
+        },
+        'assert'      => function ($result) {
+            return isset($result['errors']['can_create_fundings']['missing_accounting_entry'])
+                && $result['funding_count'] === 0;
+        },
+        'rollback'    => function ($result) use ($cleanupFundingInvoice) {
+            $cleanupFundingInvoice($result);
+        }
+    ],
+
+    '3115' => [
+        'description' => 'Test that create_fundings rejects an accounting entry without its supplier line.',
+        'arrange'     => function () use ($prepareFundingInvoice) {
+            $fixture = $prepareFundingInvoice('3115');
+
+            PurchaseInvoice::id($fixture['invoice_id'])->do('generate_accounting_entries');
+
+            $invoice = PurchaseInvoice::id($fixture['invoice_id'])
+                ->read(['accounting_entry_id'])
+                ->first();
+
+            AccountingEntryLine::search([
+                    ['accounting_entry_id', '=', $invoice['accounting_entry_id']],
+                    ['account_id', '=', $fixture['suppliership_account_id']]
+                ])
+                ->delete(true);
+
+            return $fixture;
+        },
+        'act'         => function ($fixture) use ($attemptInvoiceOperation) {
+            $errors = $attemptInvoiceOperation(function () use ($fixture) {
+                PurchaseInvoice::id($fixture['invoice_id'])->do('create_fundings');
+            });
+
+            return [
+                'errors'        => $errors,
+                'fixture'       => $fixture,
+                'funding_count' => count(Funding::search(['purchase_invoice_id', '=', $fixture['invoice_id']])->ids())
+            ];
+        },
+        'assert'      => function ($result) {
+            return isset($result['errors']['can_create_fundings']['missing_suppliership_accounting_entry_line'])
+                && $result['funding_count'] === 0;
+        },
+        'rollback'    => function ($result) use ($cleanupFundingInvoice) {
+            $cleanupFundingInvoice($result);
+        }
+    ],
+
+    '3116' => [
+        'description' => 'Test that posting a valid purchase invoice creates its accounting entry and funding.',
+        'arrange'     => function () use ($prepareFundingInvoice) {
+            return $prepareFundingInvoice('3116');
+        },
+        'act'         => function ($fixture) use ($attemptInvoiceOperation) {
+            $errors = $attemptInvoiceOperation(function () use ($fixture) {
+                PurchaseInvoice::id($fixture['invoice_id'])->transition('post');
+            });
+
+            $invoice = PurchaseInvoice::id($fixture['invoice_id'])
+                ->read(['status', 'accounting_entry_id', 'invoice_number'])
+                ->first();
+
+            return [
+                'errors'        => $errors,
+                'fixture'       => $fixture,
+                'funding_count' => count(Funding::search(['purchase_invoice_id', '=', $fixture['invoice_id']])->ids()),
+                'invoice'       => $invoice
+            ];
+        },
+        'assert'      => function ($result) {
+            return empty($result['errors'])
+                && $result['invoice']['status'] === 'posted'
+                && $result['invoice']['accounting_entry_id']
+                && $result['invoice']['invoice_number']
+                && $result['funding_count'] === 1;
+        },
+        'rollback'    => function ($result) use ($cleanupFundingInvoice) {
+            $cleanupFundingInvoice($result);
+        }
+    ],
+
+    '3117' => [
+        'description' => 'Test that repeated create_fundings calls do not duplicate the purchase invoice funding.',
+        'arrange'     => function () use ($prepareFundingInvoice) {
+            $fixture = $prepareFundingInvoice('3117');
+            PurchaseInvoice::id($fixture['invoice_id'])->do('generate_accounting_entries');
+
+            return $fixture;
+        },
+        'act'         => function ($fixture) use ($attemptInvoiceOperation) {
+            $first_errors = $attemptInvoiceOperation(function () use ($fixture) {
+                PurchaseInvoice::id($fixture['invoice_id'])->do('create_fundings');
+            });
+            $first_count = count(Funding::search(['purchase_invoice_id', '=', $fixture['invoice_id']])->ids());
+
+            $second_errors = $attemptInvoiceOperation(function () use ($fixture) {
+                PurchaseInvoice::id($fixture['invoice_id'])->do('create_fundings');
+            });
+            $second_count = count(Funding::search(['purchase_invoice_id', '=', $fixture['invoice_id']])->ids());
+
+            return [
+                'first_count'   => $first_count,
+                'first_errors'  => $first_errors,
+                'fixture'       => $fixture,
+                'second_count'  => $second_count,
+                'second_errors' => $second_errors
+            ];
+        },
+        'assert'      => function ($result) {
+            return empty($result['first_errors'])
+                && empty($result['second_errors'])
+                && $result['first_count'] === 1
+                && $result['second_count'] === 1;
+        },
+        'rollback'    => function ($result) use ($cleanupFundingInvoice) {
+            $cleanupFundingInvoice($result);
         }
     ]
 ];
