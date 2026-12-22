@@ -639,8 +639,8 @@ class DocumentProcess extends Model {
     }
 
     /**
-     * #todo - vérifier que l'utilisateur a le rôle requis, basé sur 
-     * les rôles définis pour le DocumentType sur l'étape "validation"
+     * #todo - vérifier que l'utilisateur a le rôle requis (basé sur
+     * les rôles définis pour le DocumentType) pour l'étape "validation"
      *
      */
     protected static function policyCanValidate($self, $auth): array {
@@ -656,14 +656,16 @@ class DocumentProcess extends Model {
             // check if user has an assignment for this role on the targeted condo_id
             // #memo - if $condo_id is null, it will fetch global entry, if any (i.e. the user has the role for any condo)
             $assignments_ids = RoleAssignment::search([
-                    ['user_id', '=', $user_id],
-                    ['role_id', 'in', $roles_ids],
-                    ['condo_id', '=', $documentProcess['condo_id']]
-                ],
-                [
-                    ['user_id', '=', $user_id],
-                    ['role_id', 'in', $roles_ids],
-                    ['condo_id', '=', null]
+                    [
+                        ['user_id', '=', $user_id],
+                        ['role_id', 'in', $roles_ids],
+                        ['condo_id', '=', $documentProcess['condo_id']]
+                    ],
+                    [
+                        ['user_id', '=', $user_id],
+                        ['role_id', 'in', $roles_ids],
+                        ['condo_id', '=', null]
+                    ]
                 ])
                 ->ids();
             if(!count($assignments_ids)) {
