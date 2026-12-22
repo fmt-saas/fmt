@@ -685,37 +685,55 @@ class Document extends Model {
     }
 
     protected static function onupdateDocumentTypeId($self) {
-        $self->read(['condo_id', 'document_type_id']);
+        $self->read(['condo_id', 'document_type_id', 'parent_node_id']);
         foreach($self as $id => $document) {
-            if(isset($document['document_type_id'], $document['condo_id'])) {
-                // assign the folder
-                $documentType = DocumentType::id($document['document_type_id'])->read(['folder_code'])->first();
-                $node = Node::search([['condo_id', '=', $document['condo_id']], ['code', '=', $documentType['folder_code']]])->first();
-                if($node) {
-                    self::id($id)->update(['parent_node_id' => $node['id']]);
-                }
+            // try to assign the folder
+
+            if(!isset($document['condo_id'], $document['document_type_id'])) {
+                continue;
+            }
+
+            $documentType = DocumentType::id($document['document_type_id'])
+                ->read(['folder_code'])
+                ->first();
+
+            $node = Node::search([
+                ['condo_id', '=', $document['condo_id']],
+                ['code', '=', $documentType['folder_code']]
+            ])
+                ->first();
+
+            if($node && $document['parent_node_id'] !== $node['id']) {
+                self::id($id)->update(['parent_node_id' => $node['id']]);
             }
         }
     }
 
     protected static function onupdateDocumentSubtypeId($self) {
-        $self->read(['condo_id', 'document_type_id', 'document_subtype_id']);
+        $self->read(['condo_id', 'document_subtype_id', 'parent_node_id']);
         foreach($self as $id => $document) {
-            if(isset($document['document_subtype_id'], $document['condo_id'])) {
-                // assign the folder
-                $documentSubtype = DocumentSubtype::id($document['document_subtype_id'])->read(['folder_code'])->first();
-                if($documentSubtype) {
-                    continue;
-                }
-                // #todo - fix this bug
-                /** @phpstan-ignore offsetAccess.notFound */
-                if($documentSubtype['folder_code'] || strlen($documentSubtype['folder_code']) <= 0) {
-                    continue;
-                }
-                $node = Node::search([['condo_id', '=', $document['condo_id']], ['code', '=', $documentSubtype['folder_code']]])->first();
-                if($node) {
-                    self::id($id)->update(['parent_node_id' => $node['id']]);
-                }
+            // try to assign the folder
+
+            if(!isset($document['condo_id'], $document['document_subtype_id'])) {
+                continue;
+            }
+
+            $documentSubtype = DocumentSubtype::id($document['document_subtype_id'])
+                ->read(['folder_code'])
+                ->first();
+
+            if(empty($documentSubtype['folder_code'])) {
+                continue;
+            }
+
+            $node = Node::search([
+                ['condo_id', '=', $document['condo_id']],
+                ['code', '=', $documentSubtype['folder_code']]
+            ])
+                ->first();
+
+            if($node && $document['parent_node_id'] !== $node['id']) {
+                self::id($id)->update(['parent_node_id' => $node['id']]);
             }
         }
     }
