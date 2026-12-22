@@ -392,6 +392,7 @@ class PurchaseInvoice extends \purchase\accounting\invoice\PurchaseInvoice {
                         'help'        => 'Assign invoice number, generate accounting entries and validate accounting entries.',
                         'policies'    => [
                             'can_post',
+                            'can_create_fundings',
                             'can_assign_invoice_number',
                             'can_be_allocated'
                         ],
@@ -425,7 +426,7 @@ class PurchaseInvoice extends \purchase\accounting\invoice\PurchaseInvoice {
         return array_merge(parent::getActions(), [
             'create_fundings' => [
                 'description'   => 'Create the funding according to the invoice.',
-                'policies'      => ['is_posted'],
+                'policies'      => ['is_proforma', 'can_create_fundings'],
                 'function'      => 'doCreateFundings'
             ],
             'update_document_json' => [
@@ -821,6 +822,105 @@ class PurchaseInvoice extends \purchase\accounting\invoice\PurchaseInvoice {
         return $result;
     }
 
+    protected static function policyCanCreateFundings($self): array {
+        $result = [];
+        $self->read([
+                'condo_id',
+                'name',
+                'price',
+                'supplier_invoice_number',
+                'emission_date',
+                'due_date',
+                'accounting_entry_id',
+                'suppliership_id',
+                'suppliership_bank_account_id' => [
+                    'condo_id',
+                    'suppliership_id',
+                    'bank_account_id'
+                ]
+            ]);
+
+        foreach($self as $id => $purchaseInvoice) {
+            if(!$purchaseInvoice['condo_id']) {
+                $result[$id]['missing_condo_id'] = 'The condominium is mandatory for creating fundings.';
+            }
+            if(!$purchaseInvoice['suppliership_id']) {
+                $result[$id]['missing_suppliership_id'] = 'The suppliership is mandatory for creating fundings.';
+            }
+            if(!$purchaseInvoice['name']) {
+                $result[$id]['missing_name'] = 'The invoice name is mandatory for creating fundings.';
+            }
+            if(!isset($purchaseInvoice['price']) || abs((float) $purchaseInvoice['price']) < 0.01) {
+                $result[$id]['missing_invoice_price'] = 'The invoice price must be a non-zero amount.';
+            }
+            if(!$purchaseInvoice['supplier_invoice_number']) {
+                $result[$id]['missing_supplier_invoice_number'] = 'The supplier invoice number is mandatory for creating fundings.';
+            }
+            if(!$purchaseInvoice['emission_date']) {
+                $result[$id]['missing_emission_date'] = 'The invoice emission date is mandatory for creating fundings.';
+            }
+            if(!$purchaseInvoice['due_date']) {
+                $result[$id]['missing_due_date'] = 'The invoice due date is mandatory for creating fundings.';
+            }
+
+            $suppliershipBankAccount = $purchaseInvoice['suppliership_bank_account_id'];
+            if(!$suppliershipBankAccount || !$suppliershipBankAccount['bank_account_id']) {
+                $result[$id]['missing_suppliership_bank_account'] = 'The supplier bank account is mandatory for creating fundings.';
+            }
+            elseif(
+                $purchaseInvoice['condo_id']
+                && $purchaseInvoice['suppliership_id']
+                && (
+                    $suppliershipBankAccount['condo_id'] !== $purchaseInvoice['condo_id']
+                    || $suppliershipBankAccount['suppliership_id'] !== $purchaseInvoice['suppliership_id']
+                )
+            ) {
+                $result[$id]['invalid_suppliership_bank_account'] = 'The supplier bank account must belong to the invoice condominium and suppliership.';
+            }
+
+            if(
+                $purchaseInvoice['condo_id']
+                && !CondominiumBankAccount::search([
+                        ['condo_id', '=', $purchaseInvoice['condo_id']],
+                        ['bank_account_type', '=', 'bank_current']
+                    ])->first()
+            ) {
+                $result[$id]['missing_condominium_bank_account'] = 'A current condominium bank account is mandatory for creating fundings.';
+            }
+
+            $suppliershipAccount = null;
+            if($purchaseInvoice['condo_id'] && $purchaseInvoice['suppliership_id']) {
+                $suppliershipAccount = Account::search([
+                        ['condo_id', '=', $purchaseInvoice['condo_id']],
+                        ['suppliership_id', '=', $purchaseInvoice['suppliership_id']],
+                        ['operation_assignment', '=', 'suppliers_supplier']
+                    ])
+                    ->first();
+
+                if(!$suppliershipAccount) {
+                    $result[$id]['missing_suppliership_accounting_account'] = 'The supplier accounting account is mandatory for creating fundings.';
+                }
+            }
+
+            // During the post transition preflight, the accounting entry does not exist yet.
+            // The same policy runs again from create_fundings after onbeforePost generated it.
+            if($purchaseInvoice['accounting_entry_id'] && $suppliershipAccount) {
+                $accountingEntryLine = AccountingEntryLine::search([
+                        ['condo_id', '=', $purchaseInvoice['condo_id']],
+                        ['account_id', '=', $suppliershipAccount['id']],
+                        ['accounting_entry_id', '=', $purchaseInvoice['accounting_entry_id']]
+                    ])
+                    ->first();
+
+                if(!$accountingEntryLine) {
+                    $result[$id]['missing_suppliership_accounting_entry_line'] = 'The supplier accounting entry line is mandatory for creating fundings.';
+                }
+            }
+        }
+
+        return $result;
+    }
+
     protected static function doMarkValidated($self) {
         $self->read(['document_process_id']);
         foreach($self as $id => $purchaseInvoice) {
@@ -1092,6 +1192,10 @@ class PurchaseInvoice extends \purchase\accounting\invoice\PurchaseInvoice {
             'can_mark_validated' => [
                 'description' => 'Checks if the invoice processing can be marked as validated.',
                 'function'    => 'policyCanMarkValidated'
+            ],
+            'can_create_fundings' => [
+                'description' => 'Checks that the fundings can be created.',
+                'function'    => 'policyCanCreateFundings'
             ]
         ]);
     }
