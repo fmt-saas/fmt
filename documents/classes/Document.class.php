@@ -697,10 +697,14 @@ class Document extends Model {
                 ->read(['folder_code'])
                 ->first();
 
+            if(!$documentType || empty($documentType['folder_code'])) {
+                continue;
+            }
+
             $node = Node::search([
-                ['condo_id', '=', $document['condo_id']],
-                ['code', '=', $documentType['folder_code']]
-            ])
+                    ['condo_id', '=', $document['condo_id']],
+                    ['code', '=', $documentType['folder_code']]
+                ])
                 ->first();
 
             if($node && $document['parent_node_id'] !== $node['id']) {
@@ -710,26 +714,41 @@ class Document extends Model {
     }
 
     protected static function onupdateDocumentSubtypeId($self) {
-        $self->read(['condo_id', 'document_subtype_id', 'parent_node_id']);
+        $self->read(['condo_id', 'document_type_id', 'document_subtype_id', 'parent_node_id']);
         foreach($self as $id => $document) {
             // try to assign the folder
 
-            if(!isset($document['condo_id'], $document['document_subtype_id'])) {
+            if(!isset($document['condo_id'], $document['document_type_id'])) {
                 continue;
             }
 
-            $documentSubtype = DocumentSubtype::id($document['document_subtype_id'])
-                ->read(['folder_code'])
-                ->first();
+            $folder_code = null;
+            if(!empty($document['document_subtype_id'])) {
+                $documentSubtype = DocumentSubtype::id($document['document_subtype_id'])
+                    ->read(['folder_code'])
+                    ->first();
 
-            if(empty($documentSubtype['folder_code'])) {
-                continue;
+                if($documentSubtype && !empty($documentSubtype['folder_code'])) {
+                    $folder_code = $documentSubtype['folder_code'];
+                }
+            }
+
+            if(!$folder_code) {
+                $documentType = DocumentType::id($document['document_type_id'])
+                    ->read(['folder_code'])
+                    ->first();
+
+                if(!$documentType || empty($documentType['folder_code'])) {
+                    continue;
+                }
+
+                $folder_code = $documentType['folder_code'];
             }
 
             $node = Node::search([
-                ['condo_id', '=', $document['condo_id']],
-                ['code', '=', $documentSubtype['folder_code']]
-            ])
+                    ['condo_id', '=', $document['condo_id']],
+                    ['code', '=', $folder_code]
+                ])
                 ->first();
 
             if($node && $document['parent_node_id'] !== $node['id']) {
