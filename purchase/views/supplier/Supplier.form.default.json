@@ -71,19 +71,6 @@
                         }
                     ]
                 }
-            },
-            "item.bank_accounts_ids": {
-                "attributes": {
-                    "widget": {
-                        "header": {
-                            "actions": {
-                                "ACTION.CREATE": true
-                            },
-                            "layout": "inline",
-                            "selection": false
-                        }
-                    }
-                }
             }
         }
     }

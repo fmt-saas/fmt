@@ -273,7 +273,16 @@
                                                 "id": "item.bank_accounts_ids",
                                                 "type": "field",
                                                 "value": "bank_accounts_ids",
-                                                "width": "100%"
+                                                "width": "100%",
+                                                "widget": {
+                                                    "header": {
+                                                        "actions": {
+                                                            "ACTION.CREATE": true
+                                                        },
+                                                        "layout": "inline",
+                                                        "selection": false
+                                                    }
+                                                }
                                             }
                                         ]
                                     }
