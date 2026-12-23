@@ -74,7 +74,14 @@
                                             {
                                                 "type": "field",
                                                 "value": "ownership_id",
-                                                "width": "100%"
+                                                "width": "100%",
+                                                "widget": {
+                                                    "header": {
+                                                        "actions": {
+                                                            "ACTION.CREATE": false
+                                                        }
+                                                    }
+                                                }
                                             }
                                         ]
                                     },
