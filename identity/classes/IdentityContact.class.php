@@ -57,7 +57,8 @@ class IdentityContact extends Model {
                     'accounting',
                     'technical',
                     'customer_support'
-                ]
+                ],
+                'default'           => 'general'
             ],
 
             'owner_identity_id' => [

@@ -68,7 +68,13 @@
         },
         "list.default": {
             "name": "Identity contacts",
-            "description": "View contacts linked to identities."
+            "description": "View contacts linked to identities.",
+            "actions": {
+                "action.delete": {
+                    "label": "Delete",
+                    "description": "Delete this contact."
+                }
+            }
         }
     }
 }

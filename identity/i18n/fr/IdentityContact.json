@@ -68,7 +68,13 @@
         },
         "list.default": {
             "name": "Contacts d’identité",
-            "description": "Consulter les contacts rattachés aux identités."
+            "description": "Consulter les contacts rattachés aux identités.",
+            "actions": {
+                "action.delete": {
+                    "label": "Supprimer",
+                    "description": "Supprimer ce contact."
+                }
+            }
         }
     }
 }

@@ -12,6 +12,16 @@
                     "description": "Supprimer définitivement ce contact de la fiche fournisseur."
                 }
             }
+        },
+        "list.default": {
+            "name": "Contacts fournisseur",
+            "description": "Consulter les contacts rattachés à la fiche fournisseur.",
+            "actions": {
+                "action.remove": {
+                    "label": "Supprimer",
+                    "description": "Supprimer définitivement ce contact de la fiche fournisseur."
+                }
+            }
         }
     }
 }

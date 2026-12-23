@@ -1,6 +1,21 @@
 {
     "name": "Identity contacts",
     "description": "View contacts linked to identities.",
+    "actions": [
+        {
+            "id": "action.delete",
+            "inline": true,
+            "label": "Delete",
+            "icon": "delete",
+            "description": "Delete this contact.",
+            "controller": "core_model_delete",
+            "confirm": true,
+            "params": {
+                "entity": "identity\\IdentityContact",
+                "id": "object.id"
+            }
+        }
+    ],
     "layout": {
         "items": [
             {
