@@ -27,7 +27,17 @@ class SuppliershipContact extends IdentityContact {
                 'type'              => 'many2one',
                 'foreign_object'    => 'purchase\supplier\Suppliership',
                 'description'       => 'Suppliership the contact belongs to.',
-                'required'          => true
+                'required'          => true,
+                'dependents'        => ['supplier_id']
+            ],
+
+            'supplier_id' => [
+                'type'              => 'computed',
+                'result_type'       => 'many2one',
+                'foreign_object'    => 'purchase\supplier\Supplier',
+                'description'       => 'Supplier the contact belongs to.',
+                'store'             => true,
+                'instant'           => true
             ],
 
             'supplier_contact_id' => [
@@ -35,7 +45,8 @@ class SuppliershipContact extends IdentityContact {
                 'foreign_object'    => 'purchase\supplier\SupplierContact',
                 'description'       => 'Supplier contact from which this contact was imported.',
                 'required'          => true,
-                'ondelete'          => 'null'
+                'ondelete'          => 'null',
+                'domain'            => ['supplier_id', '=', 'object.supplier_id']
             ]
         ];
     }
