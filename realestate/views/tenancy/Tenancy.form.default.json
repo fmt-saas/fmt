@@ -56,13 +56,13 @@
                             {
                                 "columns": [
                                     {
-                                        "width": "50%",
+                                        "width": "25%",
                                         "items": [
                                             {
                                                 "type": "field",
                                                 "label": "condominium",
                                                 "value": "condo_id",
-                                                "width": "50%",
+                                                "width": "100%",
                                                 "widget": {
                                                     "header": {
                                                         "actions": {
@@ -87,6 +87,10 @@
                                     },
                                     {
                                         "width": "50%",
+                                        "items": []
+                                    },
+                                    {
+                                        "width": "25%",
                                         "align": "left",
                                         "items": [
                                             {

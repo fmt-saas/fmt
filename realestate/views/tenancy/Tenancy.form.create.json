@@ -14,7 +14,8 @@
                                         "items": [
                                             {
                                                 "type": "field",
-                                                "value": "ownership_id",
+                                                "label": "Condominium",
+                                                "value": "condo_id",
                                                 "width": "100%",
                                                 "widget": {
                                                     "header": {
@@ -26,13 +27,15 @@
                                             },
                                             {
                                                 "type": "field",
-                                                "value": "date_from",
-                                                "width": "100%"
-                                            },
-                                            {
-                                                "type": "field",
-                                                "value": "date_to",
-                                                "width": "100%"
+                                                "value": "ownership_id",
+                                                "width": "100%",
+                                                "widget": {
+                                                    "header": {
+                                                        "actions": {
+                                                            "ACTION.CREATE": false
+                                                        }
+                                                    }
+                                                }
                                             }
                                         ]
                                     },
@@ -45,16 +48,13 @@
                                         "items": [
                                             {
                                                 "type": "field",
-                                                "label": "Condominium",
-                                                "value": "condo_id",
-                                                "width": "100%",
-                                                "widget": {
-                                                    "header": {
-                                                        "actions": {
-                                                            "ACTION.CREATE": false
-                                                        }
-                                                    }
-                                                }
+                                                "value": "date_from",
+                                                "width": "100%"
+                                            },
+                                            {
+                                                "type": "field",
+                                                "value": "date_to",
+                                                "width": "100%"
                                             }
                                         ]
                                     }
