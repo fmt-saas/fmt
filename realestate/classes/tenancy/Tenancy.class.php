@@ -25,6 +25,16 @@ class Tenancy extends \equal\orm\Model {
                 'store'             => true
             ],
 
+            'code' => [
+                'type'              => 'computed',
+                'result_type'       => 'string',
+                'function'          => 'calcTenancyCode',
+                'store'             => true,
+                'description'       => "Code of the ownership.",
+                'help'              => "Code is assigned automatically and cannot be changed, and is intended to internal use.",
+                'readonly'          => true
+            ],
+
             'condo_id' => [
                 'type'              => 'many2one',
                 'description'       => "The condominium the tenancy relates to.",
@@ -131,6 +141,30 @@ class Tenancy extends \equal\orm\Model {
             }
             if(strlen($name) > 0) {
                 $result[$id] = $name;
+            }
+        }
+        return $result;
+    }
+
+    protected static function calcTenancyCode($self, $orm) {
+        $result = [];
+        $self->read(['state', 'condo_id']);
+        foreach($self as $id => $tenancy) {
+            if($tenancy['state'] != 'instance') {
+                continue;
+            }
+
+            if(!$tenancy['condo_id']) {
+                continue;
+            }
+
+            $tenancies_ids = $orm->search(self::class, [
+                ['condo_id', '=', $tenancy['condo_id']],
+                ['id', '<>', $id]
+            ]);
+
+            if(is_array($tenancies_ids)) {
+                $result[$id] = sprintf('%05d', count($tenancies_ids) + 1);
             }
         }
         return $result;

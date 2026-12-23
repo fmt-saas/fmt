@@ -1,24 +1,7 @@
 {
     "name": "Tenancy",
     "description": "Tenancy form.",
-    "routes": [
-        {
-            "id": "route.import.tenants",
-            "type": "entry",
-            "label": "Import Tenant",
-            "icon": "drive_folder_upload",
-            "description": "Import tenancy data from XLS file.",
-            "context": {
-                "view": "form.import",
-                "entity": "fmt\\import\\DataImport",
-                "purpose": "create",
-                "domain": [
-                    ["import_type", "=", "tenant_import"],
-                    ["condo_id", "=", "object.condo_id"],
-                    ["tenancy_id", "=", "object.id"]
-                ]
-            }
-        },
+    "actions": [
         {
             "id": "action.validate",
             "label": "Validate",
@@ -42,6 +25,25 @@
                 "entity": "realestate\\tenancy\\Tenancy",
                 "permanent": true,
                 "ids": []
+            }
+        }
+    ],
+    "routes": [
+        {
+            "id": "route.import.tenants",
+            "type": "entry",
+            "label": "Import Tenant",
+            "icon": "drive_folder_upload",
+            "description": "Import tenancy data from XLS file.",
+            "context": {
+                "view": "form.import",
+                "entity": "fmt\\import\\DataImport",
+                "purpose": "create",
+                "domain": [
+                    ["import_type", "=", "tenant_import"],
+                    ["condo_id", "=", "object.condo_id"],
+                    ["tenancy_id", "=", "object.id"]
+                ]
             }
         }
     ],
