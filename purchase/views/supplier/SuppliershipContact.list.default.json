@@ -27,6 +27,12 @@
             },
             {
                 "type": "field",
+                "value": "suppliership_id",
+                "width": "0%",
+                "visible": false
+            },
+            {
+                "type": "field",
                 "value": "supplier_contact_id",
                 "width": "25%"
             },
