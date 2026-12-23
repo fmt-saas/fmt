@@ -1,0 +1,42 @@
+{
+    "name": "Property lot tenancy",
+    "plural": "Property lot tenancies",
+    "description": "Link between a property lot and a tenancy for a given period.",
+    "model": {
+        "condo_id": {
+            "label": "Condominium",
+            "description": "Condominium to which the property lot belongs.",
+            "help": "Select the condominium before choosing the lot."
+        },
+        "property_lot_id": {
+            "label": "Property lot",
+            "description": "Property lot associated with the tenancy.",
+            "help": "Select a lot in the chosen condominium."
+        },
+        "tenancy_id": {
+            "label": "Tenancy",
+            "description": "Tenancy associated with the property lot.",
+            "help": "Select the tenancy to link to the lot."
+        },
+        "date_from": {
+            "label": "Start date",
+            "description": "Date from which the lot is associated with the tenancy.",
+            "help": "Enter the first day the link applies."
+        },
+        "date_to": {
+            "label": "End date",
+            "description": "End date of the link between the lot and the tenancy.",
+            "help": "Leave blank if the link is still active."
+        }
+    },
+    "view": {
+        "form.default": {
+            "name": "Property lot tenancy",
+            "description": "Link between a property lot and a tenancy for a given period."
+        },
+        "list.default": {
+            "name": "Property lot tenancies",
+            "description": "Tenancy history for property lots."
+        }
+    }
+}

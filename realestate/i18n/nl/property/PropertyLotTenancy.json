@@ -1,0 +1,42 @@
+{
+    "name": "Koppeling tussen een kavel en een huurdossier",
+    "plural": "Koppelingen tussen kavels en huurdossiers",
+    "description": "Koppeling tussen een privatieve kavel en een huurdossier voor een bepaalde periode.",
+    "model": {
+        "condo_id": {
+            "label": "Mede-eigendom",
+            "description": "Mede-eigendom waartoe de kavel behoort.",
+            "help": "Selecteer de mede-eigendom voordat u de kavel kiest."
+        },
+        "property_lot_id": {
+            "label": "Privatieve kavel",
+            "description": "Kavel die aan het huurdossier is gekoppeld.",
+            "help": "Selecteer een kavel in de gekozen mede-eigendom."
+        },
+        "tenancy_id": {
+            "label": "Huurdossier",
+            "description": "Huurdossier dat aan de kavel is gekoppeld.",
+            "help": "Selecteer het huurdossier dat u aan de kavel wilt koppelen."
+        },
+        "date_from": {
+            "label": "Begindatum",
+            "description": "Begindatum van de koppeling tussen kavel en huurdossier.",
+            "help": "Voer de eerste dag van de koppeling in."
+        },
+        "date_to": {
+            "label": "Einddatum",
+            "description": "Einddatum van de koppeling tussen kavel en huurdossier.",
+            "help": "Laat dit veld leeg als de koppeling nog actief is."
+        }
+    },
+    "view": {
+        "form.default": {
+            "name": "Koppeling tussen een kavel en een huurdossier",
+            "description": "Koppeling tussen een privatieve kavel en een huurdossier voor een bepaalde periode."
+        },
+        "list.default": {
+            "name": "Verhuurgeschiedenis per kavel",
+            "description": "Geschiedenis van de huurdossiers die aan kavels zijn gekoppeld."
+        }
+    }
+}

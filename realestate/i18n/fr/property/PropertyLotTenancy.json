@@ -1,0 +1,42 @@
+{
+    "name": "Lien entre un lot et un dossier de location",
+    "plural": "Liens entre lots et dossiers de location",
+    "description": "Lien entre un lot privatif et un dossier de location pour une période donnée.",
+    "model": {
+        "condo_id": {
+            "label": "Copropriété",
+            "description": "Copropriété à laquelle appartient le lot.",
+            "help": "Sélectionnez la copropriété avant de choisir le lot."
+        },
+        "property_lot_id": {
+            "label": "Lot privatif",
+            "description": "Lot associé au dossier de location.",
+            "help": "Sélectionnez un lot de la copropriété choisie."
+        },
+        "tenancy_id": {
+            "label": "Dossier de location",
+            "description": "Dossier de location associé au lot.",
+            "help": "Sélectionnez le dossier de location à associer au lot."
+        },
+        "date_from": {
+            "label": "Date de début",
+            "description": "Date de début du lien entre le lot et le dossier.",
+            "help": "Indiquez le premier jour du rattachement."
+        },
+        "date_to": {
+            "label": "Date de fin",
+            "description": "Date de fin du lien entre le lot et le dossier.",
+            "help": "Laissez ce champ vide si le rattachement est toujours actif."
+        }
+    },
+    "view": {
+        "form.default": {
+            "name": "Lien entre un lot et un dossier de location",
+            "description": "Lien entre un lot privatif et un dossier de location pour une période donnée."
+        },
+        "list.default": {
+            "name": "Historique des locations par lot",
+            "description": "Historique des dossiers de location associés aux lots."
+        }
+    }
+}
