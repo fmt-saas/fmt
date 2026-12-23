@@ -1,214 +1,111 @@
 {% set statement = consumption_statement %}
 
-{% set lines = [
-    'Bonjour,',
-    '',
-    'En vue de l’établissement du décompte des consommations de la copropriété reprise en objet, veuillez trouver ci-dessous les informations relatives à la période concernée.',
-    '',
-    'Période : du '
-        ~ statement.date_from|date('d/m/Y')
-        ~ ' au '
-        ~ statement.date_to|date('d/m/Y'),
-    '',
-    'RÈGLES DE RÉPARTITION'
-] %}
+<p>Bonjour,</p>
 
-{% for rule in allocation_rules %}
-    {% set lines = lines|merge([
-        '- ' ~ rule.label ~ ' : ' ~ rule.fixed_share ~ ' % fixe / '
-        ~ rule.variable_share ~ ' % variable'
-    ]) %}
-{% endfor %}
+<p>En vue de l’établissement du décompte des consommations de la copropriété reprise en objet, veuillez trouver ci-dessous les informations relatives à la période concernée.</p>
 
-{% set lines = lines|merge([
-    '',
-    'FRAIS À RÉPARTIR'
-]) %}
+<p><strong>Période :</strong> du {{ statement.date_from|date('d/m/Y') }} au {{ statement.date_to|date('d/m/Y') }}</p>
 
-{% for line in submission_lines %}
+<h3>Règles de répartition</h3>
+{% if allocation_rules %}
+    <ul>
+        {% for rule in allocation_rules %}
+            <li><strong>{{ rule.label }}</strong> : {{ rule.fixed_share }} % fixe / {{ rule.variable_share }} % variable</li>
+        {% endfor %}
+    </ul>
+{% endif %}
 
-    {% set text = '- ' ~ line.label %}
-
-    {% if line.category_label and line.category_label != line.label %}
-        {% set text = text ~ ' — ' ~ line.category_label %}
-    {% endif %}
-
-    {% set text = text ~ ' : ' %}
-
-    {% if line.calculation_method == 'unit_price' %}
-
-        {% set text = text
-            ~ line.unit_price|number_format(5, ',', ' ')
-            ~ ' €/' ~ line.unit_label %}
-
-    {% else %}
-
-        {% set text = text
-            ~ line.amount|number_format(2, ',', ' ')
-            ~ ' €' %}
-
-    {% endif %}
-
-    {% if line.quantity is not null and line.quantity > 0 %}
-        {% set text = text
-            ~ ' ('
-            ~ line.quantity|number_format(2, ',', ' ')
-            ~ ' ' ~ line.unit_label ~ ')' %}
-    {% endif %}
-
-    {% set lines = lines|merge([text]) %}
-
-    {% if line.allocation_method_label %}
-
-        {% set lines = lines|merge([
-            '  Répartition : '
-            ~ line.allocation_method_label
-        ]) %}
-
-    {% endif %}
-
-    {% if line.hot_water_share_percent is not null %}
-
-        {% set lines = lines|merge([
-            '  Part affectée à la chauffe de l’eau : '
-            ~ line.hot_water_share_percent ~ ' %'
-        ]) %}
-
-    {% endif %}
-
-    {% if line.description %}
-        {% set lines = lines|merge([
-            '  ' ~ line.description
-        ]) %}
-    {% endif %}
-
-{% endfor %}
+<h3>Frais à répartir</h3>
+{% if submission_lines %}
+    <ul>
+        {% for line in submission_lines %}
+            <li>
+                <strong>{{ line.label }}</strong>
+                {% if line.category_label and line.category_label != line.label %}
+                    — {{ line.category_label }}
+                {% endif %}
+                :
+                {% if line.calculation_method == 'unit_price' %}
+                    {{ line.unit_price|number_format(5, ',', ' ') }} €/{{ line.unit_label }}
+                {% else %}
+                    {{ line.amount|number_format(2, ',', ' ') }} €
+                {% endif %}
+                {% if line.quantity is not null and line.quantity > 0 %}
+                    ({{ line.quantity|number_format(2, ',', ' ') }} {{ line.unit_label }})
+                {% endif %}
+                {% if line.allocation_method_label %}
+                    <br />Répartition : {{ line.allocation_method_label }}
+                {% endif %}
+                {% if line.hot_water_share_percent is not null %}
+                    <br />Part affectée à la chauffe de l’eau : {{ line.hot_water_share_percent }} %
+                {% endif %}
+                {% if line.description %}
+                    <br />{{ line.description|nl2br }}
+                {% endif %}
+            </li>
+        {% endfor %}
+    </ul>
+{% endif %}
 
 {% if statement.has_collective_hot_water %}
-
-    {% set lines = lines|merge([
-        '',
-        'PRODUCTION D’EAU CHAUDE'
-    ]) %}
-
+    <h3>Production d’eau chaude</h3>
     {% if statement.hot_water_cost_method == 'provider_calculated' %}
-
-        {% set lines = lines|merge([
-            'Merci de déterminer la part des dépenses énergétiques communes affectable à la production d’eau chaude.'
-        ]) %}
-
+        <p>Merci de déterminer la part des dépenses énergétiques communes affectable à la production d’eau chaude.</p>
     {% elseif statement.hot_water_cost_method == 'energy_share' %}
-
-        {% set lines = lines|merge([
-            'Merci d’appliquer les proportions indiquées pour les dépenses énergétiques concernées.'
-        ]) %}
-
+        <p>Merci d’appliquer les proportions indiquées pour les dépenses énergétiques concernées.</p>
     {% elseif statement.hot_water_cost_method == 'unit_price' %}
-
-        {% set lines = lines|merge([
-            'Coût de chauffe de l’eau : '
-            ~ statement.hot_water_unit_price|number_format(5, ',', ' ')
-            ~ ' €/' ~ hot_water_unit_label ~ ' (hors fourniture d’eau).'
-        ]) %}
-
+        <p>Coût de chauffe de l’eau : {{ statement.hot_water_unit_price|number_format(5, ',', ' ') }} €/{{ hot_water_unit_label }} (hors fourniture d’eau).</p>
     {% endif %}
-
 {% else %}
-
-    {% set lines = lines|merge([
-        '',
-        'Pas de production collective d’eau chaude.'
-    ]) %}
-
+    <p>Pas de production collective d’eau chaude.</p>
 {% endif %}
 
 {% if ownership_transfers or tenancy_transfers %}
-
-    {% set lines = lines|merge([
-        '',
-        'MUTATIONS'
-    ]) %}
-
-    {% for property_lot_id, transfer in ownership_transfers %}
-        {% set lot = property_lots[property_lot_id] %}
-        {% set lines = lines|merge([
-            '- Changement de propriétaire au ' ~ transfer.date|date('d/m/Y'),
-            '  Lot : ' ~ lot.name,
-            '  Votre référence : ' ~ lot.extref,
-            '  Notre référence : ' ~ transfer.name
-        ]) %}
-
-        {% for contact in transfer.contacts %}
-            {% set lines = lines|merge([
-                '  Coordonnées : ' ~ contact
-            ]) %}
+    <h3>Mutations</h3>
+    <ul>
+        {% for property_lot_id, transfer in ownership_transfers %}
+            {% set lot = property_lots[property_lot_id] %}
+            <li>
+                <strong>Changement de propriétaire au {{ transfer.date|date('d/m/Y') }}</strong>
+                <br />Lot : {{ lot.name }}
+                <br />Votre référence : {{ lot.extref }}
+                {% for contact in transfer.contacts %}
+                    <br />Coordonnées : {{ contact }}
+                {% endfor %}
+            </li>
         {% endfor %}
-    {% endfor %}
 
-    {% for property_lot_id, transfer in tenancy_transfers %}
-        {% set lot = property_lots[property_lot_id] %}
-        {% set lines = lines|merge([
-            '- Changement de locataire au ' ~ transfer.date|date('d/m/Y'),
-            '  Lot : ' ~ lot.name,
-            '  Votre référence : ' ~ lot.extref
-        ]) %}
-
-        {% if transfer.ownership_name %}
-            {% set lines = lines|merge([
-                '  Notre référence : ' ~ transfer.ownership_name
-            ]) %}
-        {% endif %}
-
-        {% set lines = lines|merge([
-            '  Locataire(s) : ' ~ transfer.name
-        ]) %}
-
-        {% for contact in transfer.contacts %}
-            {% set lines = lines|merge([
-                '  Coordonnées : ' ~ contact
-            ]) %}
+        {% for property_lot_id, transfer in tenancy_transfers %}
+            {% set lot = property_lots[property_lot_id] %}
+            <li>
+                <strong>Changement de locataire au {{ transfer.date|date('d/m/Y') }}</strong>
+                <br />Lot : {{ lot.name }}
+                <br />Votre référence : {{ lot.extref }}
+                <br />Locataire(s) : {{ transfer.name }}
+                {% for contact in transfer.contacts %}
+                    <br />Coordonnées : {{ contact }}
+                {% endfor %}
+            </li>
         {% endfor %}
-    {% endfor %}
-
+    </ul>
 {% endif %}
 
 {% if statement.submission_description|default('') %}
-
-    {% set lines = lines|merge([
-        '',
-        'INFORMATIONS COMPLÉMENTAIRES',
-        statement.submission_description
-    ]) %}
-
+    <h3>Informations complémentaires</h3>
+    <p>{{ statement.submission_description|nl2br }}</p>
 {% endif %}
 
-{% set lines = lines|merge([
-    '',
-    'Merci d’ajouter vos propres frais au décompte.'
-]) %}
+<p>
+    Merci d’ajouter vos propres frais au décompte.
+    {% if statement.has_deduct_advances %}
+        <br />Merci de déduire les provisions lors de l’établissement du décompte.
+    {% else %}
+        <br />Merci de ne pas déduire les provisions.
+    {% endif %}
+</p>
 
-{% if statement.has_deduct_advances %}
+<p>Merci d’avance pour votre collaboration.</p>
 
-    {% set lines = lines|merge([
-        'Merci de déduire les provisions lors de l’établissement du décompte.'
-    ]) %}
+<p>Bien cordialement,</p>
 
-{% else %}
-
-    {% set lines = lines|merge([
-        'Merci de ne pas déduire les provisions.'
-    ]) %}
-
-{% endif %}
-
-{% set lines = lines|merge([
-    '',
-    'Merci d’avance pour votre collaboration.',
-    '',
-    'Bien cordialement,',
-    '',
-    sender_name,
-    sender_company
-]) %}
-
-{{- lines|join("\n") -}}
+<p>{{ sender_name }}<br />{{ sender_company }}</p>

@@ -216,8 +216,10 @@ $propertyLots = PropertyLot::ids(array_keys($map_property_lots_ids))
         'property_lot_tenancies_ids' => [
             'date_from',
             'date_to',
-            'name',
-            'tenants_ids' => ['name', 'address', 'display_email', 'phone', 'phone_alt', 'mobile']
+            'tenancy_id' => [
+                'name',
+                'tenants_ids' => ['name', 'address', 'display_email', 'phone', 'phone_alt', 'mobile']
+            ]
         ]
     ]);
 
@@ -268,25 +270,11 @@ foreach($propertyLots as $property_lot_id => $propertyLot) {
         if($propertyLotTenancy['date_from'] >= $consumptionStatement['date_from']
             && $propertyLotTenancy['date_from'] <= $consumptionStatement['date_to']
         ) {
-            $ownershipName = '';
-            foreach($propertyLot['property_lot_ownerships_ids'] ?? [] as $propertyLotOwnership) {
-                if($propertyLotOwnership['date_from'] > $propertyLotTenancy['date_from']) {
-                    continue;
-                }
-                if($propertyLotOwnership['date_to']
-                    && $propertyLotOwnership['date_to'] < $propertyLotTenancy['date_from']
-                ) {
-                    continue;
-                }
-
-                $ownershipName = $propertyLotOwnership['ownership_id']['name'];
-                break;
-            }
+            $tenancy = $propertyLotTenancy['tenancy_id'];
 
             $map_property_lot_tenancy_transfers[$property_lot_id] = [
-                'name'           => $propertyLotTenancy['name'],
+                'name'           => $tenancy['name'],
                 'date'           => $propertyLotTenancy['date_from'],
-                'ownership_name' => $ownershipName,
                 'contacts'       => $formatContactDetails($propertyLotTenancy['tenants_ids'] ?? [])
             ];
         }
@@ -316,8 +304,7 @@ try {
         'property_lots'         => $map_property_lots_ids,
         'ownership_transfers'   => $map_property_lot_ownership_transfers,
         'tenancy_transfers'     => $map_property_lot_tenancy_transfers,
-        'hot_water_unit_label'  => $unitLabels[$consumptionStatement['hot_water_unit']]
-            ?? $consumptionStatement['hot_water_unit'],
+        'hot_water_unit_label'  => $unitLabels[$consumptionStatement['hot_water_unit']] ?? $consumptionStatement['hot_water_unit'],
         'sender_name'           => $user['name'] ?? '',
         'sender_company'        => $organisation['name'] ?? ''
     ]);
