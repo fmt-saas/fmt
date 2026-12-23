@@ -5,7 +5,7 @@
 <p>En vue de l’établissement du décompte des consommations de la copropriété reprise en objet, veuillez trouver ci-dessous les informations relatives à la période concernée.</p>
 
 <p><strong>Période :</strong> du {{ statement.date_from|date('d/m/Y') }} au {{ statement.date_to|date('d/m/Y') }}</p>
-
+<br />
 <strong>Règles de répartition</strong>
 {% if allocation_rules %}
     <ul>
@@ -13,6 +13,7 @@
             <li><strong>{{ rule.label }}</strong> : {{ rule.fixed_share }} % fixe / {{ rule.variable_share }} % variable</li>
         {% endfor %}
     </ul>
+    <br />
 {% endif %}
 
 <strong>Frais à répartir</strong>
@@ -45,6 +46,7 @@
             </li>
         {% endfor %}
     </ul>
+    <br />
 {% endif %}
 
 {% if statement.has_collective_hot_water %}
@@ -88,11 +90,13 @@
             </li>
         {% endfor %}
     </ul>
+    <br />
 {% endif %}
 
 {% if statement.submission_description|default('') %}
     <strong>Informations complémentaires</strong>
     <p>{{ statement.submission_description|nl2br }}</p>
+    <br />
 {% endif %}
 
 <p>
@@ -106,6 +110,5 @@
 
 <p>Merci d’avance pour votre collaboration.</p>
 
-<p>Bien cordialement,</p>
-
-<p>{{ sender_name }}<br />{{ sender_company }}</p>
+<p>Bien cordialement,<br />
+{{ sender_name }}<br />{{ sender_company }}</p>
