@@ -148,7 +148,11 @@
                                                         "selection": false,
                                                         "actions": {
                                                             "ACTION.SELECT": false,
-                                                            "ACTION.CREATE": true
+                                                            "ACTION.CREATE": false,
+                                                            "ACTION.CREATE_INLINE": {
+                                                                "view": true,
+                                                                "edit": true
+                                                            }
                                                         }
                                                     }
                                                 }

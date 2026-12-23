@@ -55,7 +55,10 @@ class Tenancy extends \equal\orm\Model {
                 'foreign_object'    => 'realestate\property\PropertyLotTenancy',
                 'foreign_field'     => 'tenancy_id',
                 'description'       => 'Links of property lots currently assigned to this ownership.',
-                'domain'            => ['condo_id', '=', 'object.condo_id']
+                'domain'            => [
+                    ['condo_id', '=', 'object.condo_id'],
+                    ['date_from', '=', 'object.date_from']
+                ]
             ],
 
             'tenants_ids' => [
@@ -129,8 +132,11 @@ class Tenancy extends \equal\orm\Model {
 
     protected static function calcName($self) {
         $result = [];
-        $self->read(['tenants_ids' => ['name']]);
+        $self->read(['state', 'code', 'tenants_ids' => ['name']]);
         foreach($self as $id => $tenancy) {
+            if($tenancy['state'] === 'draft') {
+                continue;
+            }
             $names = [];
             foreach($tenancy['tenants_ids'] as $tenant_id => $tenant) {
                 $names[] = $tenant['name'];
@@ -139,8 +145,9 @@ class Tenancy extends \equal\orm\Model {
             if(strlen($name) > 128) {
                 $name = substr($name, 0, 128) . '...';
             }
+            $result[$id] = $tenancy['code'];
             if(strlen($name) > 0) {
-                $result[$id] = $name;
+                $result[$id] .= ' - ' . $name;
             }
         }
         return $result;
