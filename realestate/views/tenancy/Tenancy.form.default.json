@@ -145,8 +145,6 @@
                                                 "widget": {
                                                     "header": {
                                                         "layout": "inline",
-                                                        "pagination": "compact",
-                                                        "selection": false,
                                                         "actions": {
                                                             "ACTION.SELECT": false,
                                                             "ACTION.CREATE": false,
