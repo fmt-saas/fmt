@@ -18,6 +18,31 @@
                     ["tenancy_id", "=", "object.id"]
                 ]
             }
+        },
+        {
+            "id": "action.validate",
+            "label": "Validate",
+            "description": "Validate the Tenancy.",
+            "controller": "core_model_transition",
+            "params": {
+                "entity": "realestate\\tenancy\\Tenancy",
+                "transition": "validate",
+                "ids": []
+            },
+            "confirm": false
+        },
+        {
+            "id": "action.remove",
+            "label": "Remove",
+            "description": "Remove the tenancy. This action cannot be undone.",
+            "controller": "core_model_delete",
+            "confirm": true,
+            "visible": ["status", "=", "pending"],
+            "params": {
+                "entity": "realestate\\tenancy\\Tenancy",
+                "permanent": true,
+                "ids": []
+            }
         }
     ],
     "layout": {

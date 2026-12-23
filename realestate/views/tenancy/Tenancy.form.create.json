@@ -14,12 +14,6 @@
                                         "items": [
                                             {
                                                 "type": "field",
-                                                "label": "Property Lot",
-                                                "value": "property_lot_id",
-                                                "width": "100%"
-                                            },
-                                            {
-                                                "type": "field",
                                                 "value": "date_from",
                                                 "width": "100%"
                                             },

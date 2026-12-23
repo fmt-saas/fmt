@@ -60,20 +60,6 @@ class Ownership extends \equal\orm\Model {
                 'store'             => true
             ],
 
-            // #memo - this does not consider the date_from and date_to stored in propertyLotOwnership
-            /*
-            'property_lots_ids' => [
-                'type'              => 'many2many',
-                'foreign_object'    => 'realestate\property\PropertyLot',
-                'foreign_field'     => 'ownerships_ids',
-                'rel_table'         => 'realestate_ownership_ownership_rel_property_lot',
-                'rel_foreign_key'   => 'property_lot_id',
-                'rel_local_key'     => 'ownership_id',
-                'description'       => 'Property lots that are assigned to this ownership.',
-                'domain'            => ['condo_id', '=', 'object.condo_id']
-            ],
-            */
-
             'property_lots_ids' => [
                 'type'              => 'one2many',
                 'foreign_object'    => 'realestate\property\PropertyLot',

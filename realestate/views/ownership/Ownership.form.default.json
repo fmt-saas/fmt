@@ -22,6 +22,7 @@
             "visible": ["status", "=", "pending"],
             "params": {
                 "entity": "realestate\\ownership\\Ownership",
+                "permanent": true,
                 "ids": []
             }
         },

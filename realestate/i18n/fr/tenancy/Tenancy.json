@@ -32,16 +32,6 @@
             "label": "Fin de bail",
             "description": "Date de sortie (si connue).",
             "help": ""
-        },
-        "prev_tenancy_id": {
-            "label": "Contrat précédent",
-            "description": "Contrat de location précédant celui-ci.",
-            "help": ""
-        },
-        "next_tenancy_id": {
-            "label": "Contrat suivant",
-            "description": "Contrat de location suivant celui-ci.",
-            "help": ""
         }
     },
     "view": {

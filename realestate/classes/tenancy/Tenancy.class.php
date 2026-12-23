@@ -40,6 +40,14 @@ class Tenancy extends \equal\orm\Model {
                 'domain'            => ['condo_id', '=', 'object.condo_id']
             ],
 
+            'property_lot_tenancies_ids' => [
+                'type'              => 'one2many',
+                'foreign_object'    => 'realestate\property\PropertyLotTenancy',
+                'foreign_field'     => 'tenancy_id',
+                'description'       => 'Links of property lots currently assigned to this ownership.',
+                'domain'            => ['condo_id', '=', 'object.condo_id']
+            ],
+
             'tenants_ids' => [
                 'type'              => 'one2many',
                 'description'       => "The identity of the person holding the tenant.",
@@ -61,18 +69,6 @@ class Tenancy extends \equal\orm\Model {
                 'type'              => 'date',
                 'description'       => 'The date from which the tenancy is valid.',
                 'help'              => "Unlike Ownership, a tenancy cannot be updated with different lots. It is fixed for a given tenant and set of lots.",
-            ],
-
-            'prev_tenancy_id' => [
-                'type'              => 'many2one',
-                'description'       => "The previous tenancy.",
-                'foreign_object'    => 'realestate\tenancy\Tenancy'
-            ],
-
-            'next_tenancy_id' => [
-                'type'              => 'many2one',
-                'description'       => "The next tenancy.",
-                'foreign_object'    => 'realestate\tenancy\Tenancy'
             ],
 
             'status' => [
