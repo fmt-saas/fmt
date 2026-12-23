@@ -6,7 +6,7 @@
 
 <p><strong>Période :</strong> du {{ statement.date_from|date('d/m/Y') }} au {{ statement.date_to|date('d/m/Y') }}</p>
 
-<h3>Règles de répartition</h3>
+<strong>Règles de répartition</strong>
 {% if allocation_rules %}
     <ul>
         {% for rule in allocation_rules %}
@@ -15,7 +15,7 @@
     </ul>
 {% endif %}
 
-<h3>Frais à répartir</h3>
+<strong>Frais à répartir</strong>
 {% if submission_lines %}
     <ul>
         {% for line in submission_lines %}
@@ -48,7 +48,7 @@
 {% endif %}
 
 {% if statement.has_collective_hot_water %}
-    <h3>Production d’eau chaude</h3>
+    <strong>Production d’eau chaude</strong>
     {% if statement.hot_water_cost_method == 'provider_calculated' %}
         <p>Merci de déterminer la part des dépenses énergétiques communes affectable à la production d’eau chaude.</p>
     {% elseif statement.hot_water_cost_method == 'energy_share' %}
@@ -61,7 +61,7 @@
 {% endif %}
 
 {% if ownership_transfers or tenancy_transfers %}
-    <h3>Mutations</h3>
+    <strong>Mutations</strong>
     <ul>
         {% for property_lot_id, transfer in ownership_transfers %}
             {% set lot = property_lots[property_lot_id] %}
@@ -91,7 +91,7 @@
 {% endif %}
 
 {% if statement.submission_description|default('') %}
-    <h3>Informations complémentaires</h3>
+    <strong>Informations complémentaires</strong>
     <p>{{ statement.submission_description|nl2br }}</p>
 {% endif %}
 
