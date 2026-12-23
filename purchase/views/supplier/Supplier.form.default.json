@@ -37,6 +37,38 @@
                     }
                 ]
             },
+            "section.identity_contacts": {
+                "attributes": {
+                    "visible": [ ["state", "<>", "draft"], ["type", "<>", "IN"] ],
+                    "rows": [
+                        {
+                            "columns": [
+                                {
+                                    "width": "100%",
+                                    "items": [
+                                        {
+                                            "widget": {
+                                                "view": "list.default",
+                                                "header": {
+                                                    "layout": "inline",
+                                                    "actions": {
+                                                        "ACTION.SELECT": false,
+                                                        "ACTION.CREATE": false,
+                                                        "ACTION.CREATE_INLINE": {
+                                                            "view": true,
+                                                            "edit": true
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ]
+                }
+            },
             "item.bank_accounts_ids": {
                 "attributes": {
                     "widget": {

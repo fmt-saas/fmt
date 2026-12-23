@@ -1,0 +1,44 @@
+{
+    "name": "Suppliership contacts",
+    "description": "View contacts assigned to a suppliership.",
+    "actions": [
+        {
+            "id": "action.remove",
+            "inline": true,
+            "label": "Remove",
+            "icon": "delete",
+            "description": "Permanently remove this contact from the suppliership.",
+            "controller": "core_model_delete",
+            "confirm": true,
+            "params": {
+                "entity": "purchase\\supplier\\SupplierContact",
+                "id": "object.id",
+                "permanent": true
+            }
+        }
+    ],
+    "layout": {
+        "items": [
+            {
+                "type": "field",
+                "value": "name",
+                "width": "25%"
+            },
+            {
+                "type": "field",
+                "value": "type",
+                "width": "20%"
+            },
+            {
+                "type": "field",
+                "value": "email",
+                "width": "20%"
+            },
+            {
+                "type": "field",
+                "value": "phone",
+                "width": "16%"
+            }
+        ]
+    }
+}

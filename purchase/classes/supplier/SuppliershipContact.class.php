@@ -34,7 +34,7 @@ class SuppliershipContact extends IdentityContact {
                 'type'              => 'many2one',
                 'foreign_object'    => 'purchase\supplier\SupplierContact',
                 'description'       => 'Supplier contact from which this contact was imported.',
-                'readonly'          => true,
+                'required'          => true,
                 'ondelete'          => 'null'
             ]
         ];
@@ -44,6 +44,26 @@ class SuppliershipContact extends IdentityContact {
         return [
             ['suppliership_id', 'supplier_contact_id']
         ];
+    }
+
+    public static function onchange($event): array {
+        $supplier_contact_id = $event['supplier_contact_id'] ?? null;
+        if(!$supplier_contact_id) {
+            return [];
+        }
+
+        $fields = ['name', 'is_primary', 'email', 'email_alt', 'phone', 'phone_alt', 'type'];
+        $contact = SupplierContact::id($supplier_contact_id)->read($fields)->first();
+
+        if(!$contact) {
+            return [];
+        }
+
+        $result = [];
+        foreach($fields as $field) {
+            $result[$field] = $contact[$field];
+        }
+        return $result;
     }
 
 }
