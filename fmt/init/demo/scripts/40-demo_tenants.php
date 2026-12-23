@@ -3,7 +3,7 @@
 use identity\Identity;
 use realestate\ownership\Owner;
 use realestate\ownership\Ownership;
-use realestate\property\Tenant;
+use realestate\tenancy\Tenant;
 
 ['orm' => $orm] = eQual::inject(['orm']);
 

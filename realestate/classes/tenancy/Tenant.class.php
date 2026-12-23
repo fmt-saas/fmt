@@ -4,7 +4,7 @@
     (c) 2025-2026 Yesbabylon SA
     Licensed under the GNU AGPL v3 License - https://www.gnu.org/licenses/agpl-3.0.html
 */
-namespace realestate\property;
+namespace realestate\tenancy;
 
 use identity\Identity;
 
@@ -27,6 +27,12 @@ class Tenant extends Identity {
     public static function getColumns() {
 
         return [
+            'object_class' => [
+                'type'              => 'string',
+                'description'       => 'Class of the current entity.',
+                'help'              => 'This is required in order to display the relational fields accordingly.',
+                'default'           => self::class
+            ],
 
             'name' => [
                 'type'              => 'computed',
@@ -44,27 +50,21 @@ class Tenant extends Identity {
                 'required'          => true
             ],
 
-            'object_class' => [
-                'type'              => 'string',
-                'description'       => 'Class of the current entity.',
-                'help'              => 'This is required in order to display the relational fields accordingly.',
-                'default'           => 'realestate\property\Tenant'
-            ],
-
-            'property_lot_id' => [
-                'type'              => 'computed',
-                'result_type'       => 'many2one',
-                'foreign_object'    => 'realestate\property\PropertyLot',
-                'description'       => "The Property Lot the tenancy relates to.",
-                'relation'          => ['tenancy_id' => 'property_lot_id'],
-                'store'             => false
-            ],
-
             'tenancy_id' => [
                 'type'              => 'many2one',
-                'foreign_object'    => 'realestate\property\Tenancy',
+                'foreign_object'    => 'realestate\tenancy\Tenancy',
                 'description'       => "The Tenancy the tenant relates to.",
                 'domain'            => ['condo_id', '=', 'object.condo_id']
+            ],
+
+            'date_to' => [
+                'type'              => 'computed',
+                'result_type'       => 'date',
+                'relation'          => ['tenancy_id' => 'date_to'],
+                'store'             => true,
+                'instant'           => true,
+                'description'       => "Date at which the last owned lot was sold by the owners.",
+                'help'              => "If set, targeted owner no longer own any lot in the condominium. But we keep it for consistency and historical purposes.",
             ]
 
         ];

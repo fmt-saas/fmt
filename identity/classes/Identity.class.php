@@ -19,7 +19,7 @@ use purchase\supplier\Supplier;
 use realestate\management\ManagingAgent;
 use realestate\ownership\Owner;
 use realestate\property\Condominium;
-use realestate\property\Tenant;
+use realestate\tenancy\Tenant;
 
 /**
  * This class is meant to be used as an interface for other entities (organisation and partner).
@@ -749,7 +749,7 @@ class Identity extends Model {
 
             'tenant_id' => [
                 'type'              => 'many2one',
-                'foreign_object'    => 'realestate\ownership\Owner',
+                'foreign_object'    => Tenant::class,
                 'description'       => 'The Tenant the identity refers to.',
                 'onupdate'          => 'onupdateTenantId'
             ],

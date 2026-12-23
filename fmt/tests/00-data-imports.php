@@ -32,7 +32,7 @@ use realestate\property\PropertyEntrance;
 use realestate\property\PropertyLot;
 use realestate\property\PropertyLotApportionmentShare;
 use realestate\property\PropertyLotOwnership;
-use realestate\property\Tenant;
+use realestate\tenancy\Tenant;
 
 /**
  * @var \equal\orm\ObjectManager $orm

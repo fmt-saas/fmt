@@ -384,7 +384,7 @@
                         "icon": "supervisor_account",
                         "description": "List tenants and rental contracts.",
                         "context": {
-                            "entity": "realestate\\property\\Tenancy",
+                            "entity": "realestate\\tenancy\\Tenancy",
                             "view": "list.default"
                         }
                     },

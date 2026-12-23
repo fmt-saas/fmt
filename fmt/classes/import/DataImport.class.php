@@ -88,7 +88,7 @@ class DataImport extends \equal\orm\Model {
             'tenancy_id' => [
                 'type'              => 'many2one',
                 'description'       => "Optional tenancy for which the import is made.",
-                'foreign_object'    => 'realestate\property\Tenancy',
+                'foreign_object'    => 'realestate\tenancy\Tenancy',
                 'visible'           => ['import_type', '=', 'tenancy_import']
             ],
 

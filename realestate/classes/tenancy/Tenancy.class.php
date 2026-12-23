@@ -4,9 +4,13 @@
     (c) 2025-2026 Yesbabylon SA
     Licensed under the GNU AGPL v3 License - https://www.gnu.org/licenses/agpl-3.0.html
 */
-namespace realestate\property;
+namespace realestate\tenancy;
 
 class Tenancy extends \equal\orm\Model {
+
+    public static function getModelTable() {
+        return 'realestate_property_tenancy';
+    }
 
     public static function getColumns() {
 
@@ -28,12 +32,6 @@ class Tenancy extends \equal\orm\Model {
                 'required'          => true
             ],
 
-            'property_lot_id' => [
-                'type'              => 'many2one',
-                'foreign_object'    => 'realestate\property\PropertyLot',
-                'description'       => "The Property Lot the tenancy relates to.",
-            ],
-
             'property_lots_ids' => [
                 'type'              => 'one2many',
                 'foreign_object'    => 'realestate\property\PropertyLot',
@@ -45,11 +43,10 @@ class Tenancy extends \equal\orm\Model {
             'tenants_ids' => [
                 'type'              => 'one2many',
                 'description'       => "The identity of the person holding the tenant.",
-                'foreign_object'    => 'realestate\property\Tenant',
+                'foreign_object'    => 'realestate\tenancy\Tenant',
                 'foreign_field'     => 'tenancy_id',
                 'domain'            => [
-                    ['condo_id', '=', 'object.condo_id'],
-                    ['property_lot_id', '=', 'object.property_lot_id']
+                    ['condo_id', '=', 'object.condo_id']
                 ]
             ],
 
@@ -69,13 +66,13 @@ class Tenancy extends \equal\orm\Model {
             'prev_tenancy_id' => [
                 'type'              => 'many2one',
                 'description'       => "The previous tenancy.",
-                'foreign_object'    => 'realestate\property\Tenancy'
+                'foreign_object'    => 'realestate\tenancy\Tenancy'
             ],
 
             'next_tenancy_id' => [
                 'type'              => 'many2one',
                 'description'       => "The next tenancy.",
-                'foreign_object'    => 'realestate\property\Tenancy'
+                'foreign_object'    => 'realestate\tenancy\Tenancy'
             ],
 
             'status' => [

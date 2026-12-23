@@ -20,7 +20,7 @@
             "description": "",
             "icon": "key",
             "context": {
-                "entity": "realestate\\property\\Tenancy",
+                "entity": "realestate\\tenancy\\Tenancy",
                 "view": "list.default",
                 "domain": ["condo_id", "=", "object.id"]
             }

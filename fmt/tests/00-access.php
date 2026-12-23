@@ -34,8 +34,8 @@ use realestate\property\PropertyLotApportionmentShare;
 use realestate\property\PropertyLotOwnership;
 use realestate\property\PropertyLotStatutoryQuota;
 use realestate\property\PropertyLotSuppliershipReference;
-use realestate\property\Tenancy;
-use realestate\property\Tenant;
+use realestate\tenancy\Tenancy;
+use realestate\tenancy\Tenant;
 
 $providers = eQual::inject(['context', 'orm', 'auth', 'access']);
 

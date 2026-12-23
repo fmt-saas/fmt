@@ -6,7 +6,7 @@ use fmt\import\DataImport;
 use identity\Identity;
 use identity\IdentityType;
 use realestate\property\Condominium;
-use realestate\property\Tenant;
+use realestate\tenancy\Tenant;
 
 [$params, $providers] = eQual::announce([
     'description'   => "Checks a tenant data import.",

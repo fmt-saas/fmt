@@ -124,6 +124,13 @@ class PropertyLot extends \equal\orm\Model {
                 'relation'           => ['nature_id' => 'name']
             ],
 
+            // #todo
+            'building_id' => [
+                'type'              => 'many2one',
+                'description'       => "Rental Unit which current unit belongs to, if any.",
+                'foreign_object'    => 'realestate\RentalUnit',
+            ],
+
             'has_tenancy' => [
                 'type'              => 'boolean',
                 'description'       => "Flag to mark the lot as being rented.",
@@ -133,24 +140,17 @@ class PropertyLot extends \equal\orm\Model {
             'active_tenancy_id' => [
                 'type'              => 'many2one',
                 'description'       => "Current tenancy, if applicable.",
-                'foreign_object'    => 'realestate\property\Tenancy',
+                'foreign_object'    => 'realestate\tenancy\Tenancy',
                 'visible'           => ['has_tenancy', '=', true],
                 'domain'            => ['condo_id', '=', 'object.condo_id']
             ],
 
             'property_lot_tenancies_ids' => [
                 'type'              => 'one2many',
-                'foreign_object'    => 'realestate\property\Tenancy',
+                'foreign_object'    => 'realestate\property\PropertyLotTenancy',
                 'foreign_field'     => 'property_lot_id',
                 'description'       => 'Tenancies associated with this property lot.',
                 'domain'            => ['condo_id', '=', 'object.condo_id']
-            ],
-
-            // #todo
-            'building_id' => [
-                'type'              => 'many2one',
-                'description'       => "Rental Unit which current unit belongs to, if any.",
-                'foreign_object'    => 'realestate\RentalUnit',
             ],
 
             'active_ownership_id' => [
@@ -158,6 +158,14 @@ class PropertyLot extends \equal\orm\Model {
                 'foreign_object'    => 'realestate\ownership\Ownership',
                 'description'       => "Current ownership of the property lot.",
                 'dependents'        => ['name'],
+                'domain'            => ['condo_id', '=', 'object.condo_id']
+            ],
+
+            'property_lot_ownerships_ids' => [
+                'type'              => 'one2many',
+                'foreign_object'    => 'realestate\property\PropertyLotOwnership',
+                'foreign_field'     => 'property_lot_id',
+                'description'       => 'Property lots that are assigned to this ownership.',
                 'domain'            => ['condo_id', '=', 'object.condo_id']
             ],
 
@@ -169,27 +177,6 @@ class PropertyLot extends \equal\orm\Model {
                 'rel_foreign_key'   => 'transfer_id',
                 'rel_local_key'     => 'lot_id',
                 'description'       => 'Property Lots that are part of the ownership transfer.'
-            ],
-
-            /*
-            'ownerships_ids' => [
-                'type'              => 'many2many',
-                'foreign_object'    => 'realestate\ownership\Ownership',
-                'foreign_field'     => 'property_lots_ids',
-                'rel_table'         => 'realestate_ownership_ownership_rel_property_lot',
-                'rel_foreign_key'   => 'ownership_id',
-                'rel_local_key'     => 'property_lot_id',
-                'description'       => 'Ownerships to which this property lot is assigned.',
-                'domain'            => ['condo_id', '=', 'object.condo_id']
-            ],
-            */
-
-            'property_lot_ownerships_ids' => [
-                'type'              => 'one2many',
-                'foreign_object'    => 'realestate\property\PropertyLotOwnership',
-                'foreign_field'     => 'property_lot_id',
-                'description'       => 'Property lots that are assigned to this ownership.',
-                'domain'            => ['condo_id', '=', 'object.condo_id']
             ],
 
             'apportionment_shares_ids' => [
