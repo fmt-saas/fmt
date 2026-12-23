@@ -15,6 +15,7 @@ use finance\accounting\Journal;
 use finance\accounting\MiscOperation;
 use finance\accounting\MiscOperationLine;
 use realestate\property\PropertyLotOwnership;
+use realestate\property\PropertyLotTenancy;
 
 class ConsumptionStatement extends \equal\orm\Model {
 
@@ -1018,6 +1019,8 @@ class ConsumptionStatement extends \equal\orm\Model {
 
             foreach($fileLots as $fileLot) {
                 $property_lot_id = $fileLot['property_lot_id'];
+
+                // pass-1 process PropertyLotOwnerships
                 $propertyLotOwnerships = PropertyLotOwnership::search([
                         ['condo_id', '=', $consumptionStatement['condo_id']],
                         ['property_lot_id', '=', $property_lot_id],
@@ -1054,6 +1057,57 @@ class ConsumptionStatement extends \equal\orm\Model {
                         'property_lot_id'          => $property_lot_id,
                         'property_lot_extref'      => $fileLot['property_lot_extref'],
                         'ownership_id'             => $propertyLotOwnership['ownership_id'],
+                        'date_from'                => $date_from,
+                        'date_to'                  => $date_to,
+                        'amount'                   => 0.0
+                    ]);
+                }
+
+                // pass-2 process PropertyLotTenancies
+                $propertyLotTenancies = PropertyLotTenancy::search([
+                        ['condo_id', '=', $consumptionStatement['condo_id']],
+                        ['property_lot_id', '=', $property_lot_id],
+                        ['date_from', '<=', $consumptionStatement['date_to']],
+                    ])
+                    ->read(['date_from', 'date_to', 'tenancy_id', 'ownership_id']);
+
+                foreach($propertyLotTenancies as $propertyLotTenancy) {
+                    if(
+                        $propertyLotTenancy['date_to']
+                        && $propertyLotTenancy['date_to'] < $consumptionStatement['date_from']
+                    ) {
+                        continue;
+                    }
+
+                    if(
+                        $propertyLotTenancy['date_from'] < $consumptionStatement['date_from']
+                        && $propertyLotTenancy['date_to'] > $consumptionStatement['date_to']
+                    ) {
+                        continue;
+                    }
+
+                    $date_from = max($propertyLotTenancy['date_from'], $consumptionStatement['date_from']);
+                    $date_to = $propertyLotTenancy['date_to']
+                        ? min($propertyLotTenancy['date_to'], $consumptionStatement['date_to'])
+                        : $consumptionStatement['date_to'];
+
+                    if(ConsumptionStatementCalculationLine::search([
+                            ['consumption_statement_id', '=', $id],
+                            ['property_lot_id', '=', $property_lot_id],
+                            ['tenancy_id', '=', $propertyLotTenancy['tenancy_id']],
+                            ['date_from', '=', $date_from],
+                            ['date_to', '=', $date_to]
+                        ])->count() > 0) {
+                        continue;
+                    }
+
+                    ConsumptionStatementCalculationLine::create([
+                        'condo_id'                 => $consumptionStatement['condo_id'],
+                        'consumption_statement_id' => $id,
+                        'property_lot_id'          => $property_lot_id,
+                        'property_lot_extref'      => $fileLot['property_lot_extref'],
+                        'ownership_id'             => $propertyLotTenancy['ownership_id'],
+                        'tenancy_id'               => $propertyLotTenancy['tenancy_id'],
                         'date_from'                => $date_from,
                         'date_to'                  => $date_to,
                         'amount'                   => 0.0

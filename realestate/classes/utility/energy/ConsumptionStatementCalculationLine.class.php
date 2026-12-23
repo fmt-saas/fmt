@@ -60,6 +60,12 @@ class ConsumptionStatementCalculationLine extends \equal\orm\Model {
                 'required'          => true
             ],
 
+            'tenancy_id' => [
+                'type'              => 'many2one',
+                'foreign_object'    => 'realestate\tenancy\Tenancy',
+                'description'       => 'Optional value, if the information is known.',
+            ],
+
             'property_lot_id' => [
                 'type'              => 'many2one',
                 'description'       => "Property Lot to apply the charge to.",
