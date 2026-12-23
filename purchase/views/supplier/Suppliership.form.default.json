@@ -120,6 +120,40 @@
                         ]
                     },
                     {
+                        "id": "section.contacts",
+                        "label": "Contacts",
+                        "rows": [
+                            {
+                                "columns": [
+                                    {
+                                        "width": "100%",
+                                        "items": [
+                                            {
+                                                "type": "field",
+                                                "value": "suppliership_contacts_ids",
+                                                "width": "100%",
+                                                "widget": {
+                                                    "view": "list.default",
+                                                    "header": {
+                                                        "layout": "inline",
+                                                        "actions": {
+                                                            "ACTION.SELECT": false,
+                                                            "ACTION.CREATE": false,
+                                                            "ACTION.CREATE_INLINE": {
+                                                                "view": true,
+                                                                "edit": true
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        ]
+                                    }
+                                ]
+                            }
+                        ]
+                    },
+                    {
                         "id": "section.bank_accounts",
                         "label": "Bank Accounts",
                         "rows": [

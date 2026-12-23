@@ -89,6 +89,13 @@ class Suppliership extends \equal\orm\Model {
                 'domain'            => ['condo_id', '=', 'object.condo_id']
             ],
 
+            'suppliership_contacts_ids' => [
+                'type'              => 'one2many',
+                'foreign_object'    => 'purchase\supplier\SuppliershipContact',
+                'foreign_field'     => 'suppliership_id',
+                'description'       => 'Contacts assigned to the suppliership.'
+            ],
+
             'accounting_account_id' => [
                 'type'              => 'many2one',
                 'foreign_object'    => 'finance\accounting\Account',
@@ -115,16 +122,21 @@ class Suppliership extends \equal\orm\Model {
     }
 
     protected static function onafterinstantiate($self) {
+        /*
         $self->read(['status']);
+        */
         try {
+            $self->transition('validate');
+            /*
             foreach($self as $id => $suppliership) {
                 if($suppliership['status'] != 'validated') {
                     self::id($id)->transition('validate');
                 }
             }
+            */
         }
         catch(\Exception $e) {
-            trigger_error('APP::unable to validate Suppliership after instantiation', EQ_REPORT_WARNING);
+            trigger_error('APP::unable to validate Suppliership after instantiation', EQ_REPORT_ERROR);
         }
     }
 
@@ -167,6 +179,16 @@ class Suppliership extends \equal\orm\Model {
                 'description'   => 'Import the primary bank account of the Supplier as a first Suppliership Bank Account.',
                 'policies'      => [],
                 'function'      => 'doSyncBankAccounts'
+            ],
+            'sync_contacts' => [
+                'description'   => 'Import missing contacts from the supplier.',
+                'policies'      => [],
+                'function'      => 'doSyncContacts'
+            ],
+            'remove' => [
+                'description'   => 'Permanently remove the suppliership.',
+                'policies'      => ['can_remove'],
+                'function'      => 'doRemove'
             ]
         ];
     }
@@ -176,7 +198,17 @@ class Suppliership extends \equal\orm\Model {
             'is_valid' => [
                 'description' => 'Verifies that the mandatory values are present for Condominium validation.',
                 'function'    => 'policyIsValid'
+            ],
+            'can_remove' => [
+                'description' => 'Verifies that the suppliership can be removed.',
+                'function'    => 'policyCanRemove'
             ]
+        ];
+    }
+
+    public static function getOperationPolicies(): array {
+        return [
+            EQ_R_DELETE => ['can_remove']
         ];
     }
 
@@ -195,7 +227,7 @@ class Suppliership extends \equal\orm\Model {
 
             if(!$suppliership['supplier_id']) {
                 $result[$id] = [
-                    'missing_supplier_id' => "The supplier must be provided [{$id}]."
+                    'missing_supplier_id' => 'The supplier must be provided.'
                 ];
                 continue;
             }
@@ -326,6 +358,47 @@ class Suppliership extends \equal\orm\Model {
         }
     }
 
+    protected static function doSyncContacts($self) {
+        $synced_fields = ['name', 'is_primary', 'email', 'email_alt', 'phone', 'phone_alt', 'type'];
+
+        $self->read(['supplier_id']);
+
+        foreach($self as $id => $suppliership) {
+            // Keep track of contacts that were imported and later archived.
+            $imported_contacts = SuppliershipContact::search([
+                    ['suppliership_id', '=', $id],
+                    ['supplier_contact_id', '<>', null]
+                ])
+                ->read(['supplier_contact_id']);
+
+            $imported_ids = [];
+
+            foreach($imported_contacts as $contact) {
+                $imported_ids[$contact['supplier_contact_id']] = true;
+            }
+
+            $source_contacts = SupplierContact::search(['supplier_id', '=', $suppliership['supplier_id']])
+                ->read($synced_fields);
+
+            foreach($source_contacts as $contact_id => $contact) {
+                if(isset($imported_ids[$contact_id])) {
+                    continue;
+                }
+
+                $values = [
+                    'suppliership_id'     => $id,
+                    'supplier_contact_id' => $contact_id
+                ];
+
+                foreach($synced_fields as $field) {
+                    $values[$field] = $contact[$field];
+                }
+
+                SuppliershipContact::create($values);
+            }
+        }
+    }
+
     /**
      * Upon creation of a suppliership, it is necessary to create accounts for:
      * - 440xxxxx:        suppliers
@@ -421,17 +494,25 @@ class Suppliership extends \equal\orm\Model {
     protected static function onafterValidate($self) {
         $self
             ->do('generate_accounts')
-            ->do('sync_bank_accounts');
+            ->do('sync_bank_accounts')
+            ->do('sync_contacts');
     }
 
-    public static function candelete($self) {
-        foreach($self as $id => $suppliership) {
+    protected static function doRemove($self) {
+        $self->delete(true);
+    }
+
+    protected static function policyCanRemove($self): array {
+        $result = [];
+        foreach($self->ids() as $id) {
             $count_invoices = PurchaseInvoice::search(['suppliership_id', '=', $id])->count();
             if($count_invoices) {
-                return ['id' => ['non_removable' => 'Supplier referenced in Accounting cannot be removed.']];
+                $result[$id] = [
+                    'non_removable' => 'Supplier referenced in Accounting cannot be removed.'
+                ];
             }
         }
-        return parent::candelete($self);
+        return $result;
     }
 
 }

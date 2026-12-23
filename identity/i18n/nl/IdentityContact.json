@@ -1,0 +1,119 @@
+{
+    "name": "Contactpersoon",
+    "plural": "Contactpersonen",
+    "description": "Contactpersoon die aan een identiteit is gekoppeld.",
+    "model": {
+        "name": {
+            "label": "Naam",
+            "description": "Naam van de contactpersoon.",
+            "help": "Voer de naam in die in de contactlijsten wordt weergegeven."
+        },
+        "owner_identity_id": {
+            "label": "Identiteit",
+            "description": "Identiteit waaraan de contactpersoon is gekoppeld.",
+            "help": "Selecteer de identiteit die deze contactpersoon vertegenwoordigt."
+        },
+        "type": {
+            "label": "Type contact",
+            "description": "Rol van de contactpersoon voor de identiteit.",
+            "help": "Selecteer waarvoor u deze contactpersoon doorgaans benadert.",
+            "selection": {
+                "general": "Algemeen",
+                "commercial": "Verkoop",
+                "accounting": "Boekhouding",
+                "technical": "Technisch",
+                "customer_support": "Klantenservice"
+            }
+        },
+        "is_primary": {
+            "label": "Hoofdcontact",
+            "description": "Geeft aan of dit een hoofdcontact is.",
+            "help": "Vink dit aan als u deze contactpersoon als eerste wilt benaderen."
+        },
+        "email": {
+            "label": "E-mail",
+            "description": "Primair e-mailadres van de contactpersoon.",
+            "help": "Voer het gewenste adres voor correspondentie in."
+        },
+        "email_alt": {
+            "label": "Alternatief e-mailadres",
+            "description": "Secundair e-mailadres van de contactpersoon.",
+            "help": "Voer indien beschikbaar een ander e-mailadres in."
+        },
+        "phone": {
+            "label": "Telefoon",
+            "description": "Primair telefoonnummer van de contactpersoon.",
+            "help": "Voeg het landnummer toe voor internationale oproepen."
+        },
+        "phone_alt": {
+            "label": "Alternatief telefoonnummer",
+            "description": "Secundair telefoonnummer van de contactpersoon.",
+            "help": "Voer indien beschikbaar een ander telefoonnummer in."
+        },
+        "id": {
+            "label": "Identificatie",
+            "description": "Unieke identificatie van de contactpersoon.",
+            "help": "Gebruik dit nummer om naar deze contactpersoon te verwijzen."
+        },
+        "model": {
+            "label": "Model",
+            "description": "Model waartoe de contactpersoon behoort.",
+            "help": "Het systeem gebruikt deze waarde om het record te herkennen."
+        },
+        "creator": {
+            "label": "Aangemaakt door",
+            "description": "Gebruiker die de contactpersoon heeft aangemaakt.",
+            "help": "Bekijk wie het record heeft aangemaakt."
+        },
+        "created": {
+            "label": "Aangemaakt op",
+            "description": "Datum en tijd waarop de contactpersoon is aangemaakt.",
+            "help": "Bekijk wanneer het record is aangemaakt."
+        },
+        "modifier": {
+            "label": "Gewijzigd door",
+            "description": "Gebruiker die de contactpersoon als laatste heeft gewijzigd.",
+            "help": "Bekijk wie het record als laatste heeft bijgewerkt."
+        },
+        "modified": {
+            "label": "Gewijzigd op",
+            "description": "Datum en tijd van de laatste wijziging.",
+            "help": "Bekijk wanneer het record voor het laatst is bijgewerkt."
+        },
+        "locked": {
+            "label": "Vergrendeld op",
+            "description": "Datum en tijd waarop het record is vergrendeld.",
+            "help": "Deze waarde wordt ingesteld bij een bewerkingsvergrendeling."
+        },
+        "lock": {
+            "label": "Vergrendelingstoken",
+            "description": "Token voor de exclusieve vergrendeling van het record.",
+            "help": "Het systeem gebruikt dit token om de vergrendeling te beheren."
+        },
+        "deleted": {
+            "label": "Verwijderd",
+            "description": "Geeft aan of de contactpersoon is verwijderd.",
+            "help": "Verwijderde contactpersonen blijven buiten de gewone lijsten."
+        },
+        "state": {
+            "label": "Status",
+            "description": "Status van het record.",
+            "help": "Bekijk of het record een concept, actief of gearchiveerd is.",
+            "selection": {
+                "draft": "Concept",
+                "instance": "Actief",
+                "archive": "Gearchiveerd"
+            }
+        }
+    },
+    "view": {
+        "form.default": {
+            "name": "Contactpersoon",
+            "description": "Bekijk en bewerk een contactpersoon."
+        },
+        "list.default": {
+            "name": "Contactpersonen",
+            "description": "Bekijk de contactpersonen die aan identiteiten zijn gekoppeld."
+        }
+    }
+}

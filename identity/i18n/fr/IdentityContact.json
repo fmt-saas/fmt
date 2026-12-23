@@ -1,0 +1,74 @@
+{
+    "name": "Contact d’identité",
+    "plural": "Contacts d’identité",
+    "description": "Contact rattaché à une identité.",
+    "model": {
+        "name": {
+            "label": "Nom",
+            "description": "Nom du contact.",
+            "help": "Saisissez le nom à afficher dans les listes de contacts."
+        },
+        "owner_identity_id": {
+            "label": "Identité",
+            "description": "Identité à laquelle le contact est rattaché.",
+            "help": "Sélectionnez l’identité que ce contact représente."
+        },
+        "type": {
+            "label": "Type de contact",
+            "description": "Rôle du contact auprès de cette identité.",
+            "help": "Choisissez le motif principal pour joindre ce contact.",
+            "selection": {
+                "general": "Général",
+                "commercial": "Commercial",
+                "accounting": "Comptabilité",
+                "technical": "Technique",
+                "customer_support": "Service client"
+            }
+        },
+        "is_primary": {
+            "label": "Contact principal",
+            "description": "Indique si le contact est principal.",
+            "help": "Cochez cette case si ce contact est à joindre en priorité."
+        },
+        "email": {
+            "label": "E-mail",
+            "description": "Adresse e-mail principale du contact.",
+            "help": "Saisissez l’adresse à privilégier pour les échanges."
+        },
+        "email_alt": {
+            "label": "E-mail secondaire",
+            "description": "Adresse e-mail secondaire du contact.",
+            "help": "Indiquez une autre adresse si elle est disponible."
+        },
+        "phone": {
+            "label": "Téléphone",
+            "description": "Numéro de téléphone principal du contact.",
+            "help": "Ajoutez l’indicatif du pays pour les appels internationaux."
+        },
+        "phone_alt": {
+            "label": "Téléphone secondaire",
+            "description": "Numéro de téléphone secondaire du contact.",
+            "help": "Indiquez un autre numéro s’il est disponible."
+        },
+        "locked": {
+            "label": "Verrouillé le",
+            "description": "Date et heure de verrouillage du contact.",
+            "help": "Cette valeur est définie lors du verrouillage de la fiche."
+        },
+        "lock": {
+            "label": "Jeton de verrouillage",
+            "description": "Jeton du verrouillage exclusif du contact.",
+            "help": "Le système utilise ce jeton pour gérer le verrou de la fiche."
+        }
+    },
+    "view": {
+        "form.default": {
+            "name": "Contact d’identité",
+            "description": "Consulter et modifier un contact d’identité."
+        },
+        "list.default": {
+            "name": "Contacts d’identité",
+            "description": "Consulter les contacts rattachés aux identités."
+        }
+    }
+}

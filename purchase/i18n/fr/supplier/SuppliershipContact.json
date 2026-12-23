@@ -1,0 +1,17 @@
+{
+    "name": "Contact fournisseur",
+    "plural": "Contacts fournisseur",
+    "description": "Contact rattaché à un fournisseur de la copropriété.",
+    "view": {
+        "form.default": {
+            "name": "Contact fournisseur",
+            "description": "Consulter et modifier un contact fournisseur de la copropriété.",
+            "actions": {
+                "action.remove": {
+                    "label": "Supprimer",
+                    "description": "Supprimer définitivement ce contact de la fiche fournisseur."
+                }
+            }
+        }
+    }
+}

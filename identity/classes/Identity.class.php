@@ -365,7 +365,7 @@ class Identity extends Model {
                 'foreign_field'     => 'parent_id',
                 'domain'            => [ ['id', '<>', 'object.id'], ['type', '<>', 'IN'] ],
                 'description'       => 'Children departments of the organization, if any.',
-                'visible'           => [ ['type', '<>', 'IN'], ['object_class', '=', 'identity\Identity'] ]
+                'visible'           => [ ['type', '<>', 'IN'], ['object_class', '=', 'identity\Identity'], ['has_parent', '=', false] ]
             ],
 
             'has_parent' => [
@@ -412,11 +412,11 @@ class Identity extends Model {
 
             'contacts_ids' => [
                 'type'              => 'one2many',
-                'foreign_object'    => 'identity\Contact',
+                'foreign_object'    => 'identity\IdentityContact',
                 'foreign_field'     => 'owner_identity_id',
                 'description'       => 'List of contacts related to the organization, if any.',
                 'help'              => 'A contact is an arbitrary relation between two identities. Any Identity can have several contacts.',
-                'visible'           => ['object_class', '=', 'identity\Identity']
+                'visible'           => [ ['type', '<>', 'IN'], ['object_class', '=', 'identity\Identity'] ]
             ],
 
             'bank_accounts_ids' => [

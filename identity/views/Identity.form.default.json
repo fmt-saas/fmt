@@ -394,7 +394,7 @@
                     {
                         "label": "Contacts",
                         "id": "section.identity_contacts",
-                        "visible": ["state", "<>", "draft"],
+                        "visible": [ ["state", "<>", "draft"], ["type", "<>", "IN"] ],
                         "rows": [
                             {
                                 "columns": [
@@ -415,7 +415,7 @@
                     {
                         "label": "Departments & Subsidiaries",
                         "id": "section.departments",
-                        "visible": [["type", "<>", "IN"], ["has_parent", "=", false]],
+                        "visible": [ ["state", "<>", "draft"], ["type", "<>", "IN"], ["object_class", "=", "identity\\Identity"], ["has_parent", "=", false] ],
                         "rows": [
                             {
                                 "columns": [

@@ -1,0 +1,38 @@
+{
+    "name": "Identity contacts",
+    "description": "View contacts linked to identities.",
+    "layout": {
+        "items": [
+            {
+                "type": "field",
+                "value": "name",
+                "width": "20%"
+            },
+            {
+                "type": "field",
+                "value": "owner_identity_id",
+                "width": "20%"
+            },
+            {
+                "type": "field",
+                "value": "type",
+                "width": "14%"
+            },
+            {
+                "type": "field",
+                "value": "email",
+                "width": "22%"
+            },
+            {
+                "type": "field",
+                "value": "phone",
+                "width": "14%"
+            },
+            {
+                "type": "field",
+                "value": "is_primary",
+                "width": "10%"
+            }
+        ]
+    }
+}

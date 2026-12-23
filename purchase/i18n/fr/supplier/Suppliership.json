@@ -43,6 +43,11 @@
             "description": "Coordonnées bancaires dédiées à cette relation fournisseur.",
             "help": ""
         },
+        "suppliership_contacts_ids": {
+            "label": "Contacts",
+            "description": "Contacts rattachés à cette relation fournisseur.",
+            "help": "Utilisez cette liste pour retrouver les interlocuteurs de la copropriété chez ce fournisseur."
+        },
         "accounting_account_id": {
             "label": "Compte comptable",
             "description": "Compte général utilisé pour les écritures liées à ce fournisseur.",
@@ -68,6 +73,9 @@
                 },
                 "section.references": {
                     "label": "Références"
+                },
+                "section.contacts": {
+                    "label": "Contacts"
                 },
                 "section.bank_accounts": {
                     "label": "Comptes bancaires"

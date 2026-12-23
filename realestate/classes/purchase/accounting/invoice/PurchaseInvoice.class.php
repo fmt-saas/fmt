@@ -1245,7 +1245,7 @@ class PurchaseInvoice extends \purchase\accounting\invoice\PurchaseInvoice {
 
         foreach($self as $id => $purchaseInvoice) {
 
-            // pass-1 : retrieve AEL from execution line, create a funding for the ownership, and assign it to the AEL
+            // pass-1 : retrieve AEL from execution line, create a funding for the suppliership, and assign it to the AEL
             $suppliership_id = $purchaseInvoice['suppliership_id'];
 
             $suppliershipAccount = Account::search([
@@ -1326,11 +1326,10 @@ class PurchaseInvoice extends \purchase\accounting\invoice\PurchaseInvoice {
                 ])
                 ->first();
 
-            // pass-2 : attempt to balance created ownership Funding with pending fundings of opposite sign
-
+            // pass-2 : attempt to balance created suppliership Funding with pending fundings of opposite sign
             $sign = ($funding_due_amount >= 0) ? 1.0 : -1.0;
 
-            // retrieve non-empty fundings relating to the targeted ownership with opposite sign
+            // retrieve non-empty fundings relating to the targeted suppliership with opposite sign
             $fundings = Funding::search(
                     [
                         ['condo_id', '=', $purchaseInvoice['condo_id']],

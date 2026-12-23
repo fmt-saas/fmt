@@ -1,0 +1,74 @@
+{
+    "name": "Identity contact",
+    "plural": "Identity contacts",
+    "description": "A contact linked to an identity.",
+    "model": {
+        "name": {
+            "label": "Name",
+            "description": "Name of the contact.",
+            "help": "Enter the name to display in contact lists."
+        },
+        "owner_identity_id": {
+            "label": "Identity",
+            "description": "Identity the contact belongs to.",
+            "help": "Select the identity this contact represents."
+        },
+        "type": {
+            "label": "Contact type",
+            "description": "Role of the contact for the identity.",
+            "help": "Select the main reason to reach this contact.",
+            "selection": {
+                "general": "General",
+                "commercial": "Sales",
+                "accounting": "Accounting",
+                "technical": "Technical",
+                "customer_support": "Customer support"
+            }
+        },
+        "is_primary": {
+            "label": "Primary contact",
+            "description": "Indicates whether this is a primary contact.",
+            "help": "Select this if the contact should be approached first."
+        },
+        "email": {
+            "label": "Email",
+            "description": "Main email address of the contact.",
+            "help": "Enter the preferred address for correspondence."
+        },
+        "email_alt": {
+            "label": "Alternative email",
+            "description": "Secondary email address of the contact.",
+            "help": "Enter another address if available."
+        },
+        "phone": {
+            "label": "Phone",
+            "description": "Main phone number of the contact.",
+            "help": "Include the country code for international calls."
+        },
+        "phone_alt": {
+            "label": "Alternative phone",
+            "description": "Secondary phone number of the contact.",
+            "help": "Enter another number if available."
+        },
+        "locked": {
+            "label": "Locked at",
+            "description": "Date and time the contact was locked.",
+            "help": "This value is set when the record is locked for editing."
+        },
+        "lock": {
+            "label": "Lock token",
+            "description": "Token for the exclusive lock on the contact.",
+            "help": "The system uses this token to manage the edit lock."
+        }
+    },
+    "view": {
+        "form.default": {
+            "name": "Identity contact",
+            "description": "View and edit an identity contact."
+        },
+        "list.default": {
+            "name": "Identity contacts",
+            "description": "View contacts linked to identities."
+        }
+    }
+}

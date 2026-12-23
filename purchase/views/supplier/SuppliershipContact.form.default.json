@@ -1,0 +1,24 @@
+{
+    "name": "Suppliership contact",
+    "description": "View and edit a contact assigned to a suppliership.",
+    "extends": {
+        "entity": "identity\\IdentityContact",
+        "view": "form.default"
+    },
+    "actions": [
+        {
+            "id": "action.remove",
+            "label": "Remove",
+            "icon": "delete",
+            "description": "Permanently remove this contact from the suppliership.",
+            "controller": "core_model_delete",
+            "confirm": true,
+            "params": {
+                "entity": "purchase\\supplier\\SuppliershipContact",
+                "ids": [],
+                "permanent": true
+            }
+        }
+    ],
+    "layout": {}
+}
