@@ -36,6 +36,7 @@ class SuppliershipContact extends IdentityContact {
                 'result_type'       => 'many2one',
                 'foreign_object'    => 'purchase\supplier\Supplier',
                 'description'       => 'Supplier the contact belongs to.',
+                'relation'          => ['suppliership_id' => 'supplier_id'],
                 'store'             => true,
                 'instant'           => true
             ],
