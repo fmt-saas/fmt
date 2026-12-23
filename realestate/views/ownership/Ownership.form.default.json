@@ -280,6 +280,7 @@
                                                 "width": "100%",
                                                 "widget": {
                                                     "header": {
+                                                        "pagination": "compact",
                                                         "selection": false,
                                                         "actions": {
                                                             "ACTION.SELECT": false,
