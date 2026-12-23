@@ -89,6 +89,10 @@
                 "action.sync_bank_accounts": {
                     "label": "Synchro des comptes bancaires",
                     "description": "Importer/Synchroniser les comptes bancaires du fournisseur."
+                },
+                "action.sync_contacts": {
+                    "label": "Synchroniser les contacts",
+                    "description": "Importer les contacts manquants du fournisseur."
                 }
             }
         },

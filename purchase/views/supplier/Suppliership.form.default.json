@@ -28,6 +28,18 @@
             },
             "confirm": false,
             "visible": ["admins", "in", "user.groups"]
+        },
+        {
+            "id": "action.sync_contacts",
+            "label": "Sync contacts",
+            "description": "Import missing contacts from the supplier.",
+            "controller": "core_model_do",
+            "params": {
+                "entity": "purchase\\supplier\\Suppliership",
+                "action": "sync_contacts",
+                "ids": []
+            },
+            "confirm": false
         }
     ],
     "layout": {
