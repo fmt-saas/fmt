@@ -34,6 +34,7 @@
             {
                 "type": "field",
                 "value": "supplier_contact_id",
+                "label": "Supplier Contact",
                 "width": "25%"
             },
             {
