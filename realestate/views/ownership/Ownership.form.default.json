@@ -6,12 +6,13 @@
             "label": "Validate",
             "description": "Validate & Generate accounting accounts.",
             "controller": "core_model_transition",
+            "confirm": false,
+            "visible": ["status", "=", "pending"],
             "params": {
                 "entity": "realestate\\ownership\\Ownership",
                 "transition": "validate",
                 "ids": []
-            },
-            "confirm": false
+            }
         },
         {
             "id": "action.remove",

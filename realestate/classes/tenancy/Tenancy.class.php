@@ -115,6 +115,22 @@ class Tenancy extends \equal\orm\Model {
         ];
     }
 
+    public static function getActions() {
+        return array_merge(parent::getActions(), [
+            'refresh_name' => [
+                'description' => 'Recompute and store the tenancy name.',
+                'policies'    => [],
+                'function'    => 'doRefreshName'
+            ]
+        ]);
+    }
+
+    protected static function doRefreshName($self) {
+        $self
+            ->update(['name' => null])
+            ->read(['name']);
+    }
+
     public static function getWorkflow() {
         return [
             'pending' => [
@@ -124,6 +140,7 @@ class Tenancy extends \equal\orm\Model {
                     'validate' => [
                         'description' => 'Update the Tenancy to `validated`.',
                         'policies'    => [/* #todo */],
+                        'onafter'     => 'onafterValidate',
                         'status'      => 'validated'
                     ]
                 ]
@@ -140,6 +157,10 @@ class Tenancy extends \equal\orm\Model {
                 ]
             ]
         ];
+    }
+
+    protected static function onafterValidate($self) {
+        $self->do('refresh_name');
     }
 
     protected static function calcName($self) {
