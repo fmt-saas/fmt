@@ -10,7 +10,7 @@
                             {
                                 "columns": [
                                     {
-                                        "width": "100%",
+                                        "width": "50%",
                                         "items": [
                                             {
                                                 "type": "field",
@@ -20,7 +20,7 @@
                                             {
                                                 "type": "field",
                                                 "value": "condo_id",
-                                                "width": "100%",
+                                                "width": "50%",
                                                 "widget": {
                                                     "header": {
                                                         "actions": {
@@ -31,18 +31,8 @@
                                             },
                                             {
                                                 "type": "field",
-                                                "value": "property_lot_id",
-                                                "width": "100%"
-                                            },
-                                            {
-                                                "type": "field",
                                                 "value": "tenancy_id",
-                                                "width": "100%"
-                                            },
-                                            {
-                                                "type": "field",
-                                                "value": "tenant_identity_id",
-                                                "width": "100%"
+                                                "width": "50%"
                                             }
                                         ]
                                     }

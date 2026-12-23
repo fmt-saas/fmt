@@ -41,7 +41,7 @@ class PropertyLotOwnership extends \equal\orm\Model {
 
             'ownership_id' => [
                 'type'              => 'many2one',
-                'description'       => "The condominium the property lot belongs to.",
+                'description'       => "The ownership the property lot belongs to.",
                 'foreign_object'    => 'realestate\ownership\Ownership'
             ],
 

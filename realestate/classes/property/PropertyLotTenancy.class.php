@@ -31,13 +31,25 @@ class PropertyLotTenancy extends \equal\orm\Model {
                 'type'              => 'many2one',
                 'foreign_object'    => 'realestate\property\PropertyLot',
                 'description'       => "The Property Lot the tenancy file relates to.",
-                'domain'            => ['condo_id', '=', 'object.condo_id']
+                'domain'            => [
+                    ['condo_id', '=', 'object.condo_id'],
+                    ['active_ownership_id', '=', 'object.ownership_id']
+                ]
             ],
 
             'tenancy_id' => [
                 'type'              => 'many2one',
                 'description'       => "The condominium the property lot belongs to.",
                 'foreign_object'    => 'realestate\tenancy\Tenancy'
+            ],
+
+            'ownership_id' => [
+                'type'              => 'computed',
+                'result_type'       => 'many2one',
+                'description'       => "The Ownership the tenancy refers to.",
+                'foreign_object'    => 'realestate\ownership\Ownership',
+                'relation'          => ['tenancy_id' => 'ownership_id'],
+                'store'             => true
             ],
 
             'date_from' => [

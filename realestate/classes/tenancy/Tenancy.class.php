@@ -42,6 +42,13 @@ class Tenancy extends \equal\orm\Model {
                 'required'          => true
             ],
 
+            'ownership_id' => [
+                'type'              => 'many2one',
+                'description'       => "The Ownership the tenancy refers to.",
+                'foreign_object'    => 'realestate\ownership\Ownership',
+                'required'          => true
+            ],
+
             'property_lots_ids' => [
                 'type'              => 'one2many',
                 'foreign_object'    => 'realestate\property\PropertyLot',
