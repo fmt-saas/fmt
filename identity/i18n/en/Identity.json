@@ -8,5 +8,6 @@
             "description": "Tenant records linked to this identity.",
             "help": "An identity can be a tenant in several tenancies."
         }
-    }
+    },
+    "view": {}
 }

@@ -8,5 +8,6 @@
             "description": "Huurdersfiches die aan deze identiteit zijn gekoppeld.",
             "help": "Een identiteit kan als huurder aan meerdere huurovereenkomsten gekoppeld zijn."
         }
-    }
+    },
+    "view": {}
 }
