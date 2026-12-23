@@ -77,6 +77,7 @@ class Tenancy extends \equal\orm\Model {
                 'description'       => "The identity of the person holding the tenant.",
                 'foreign_object'    => 'realestate\tenancy\Tenant',
                 'foreign_field'     => 'tenancy_id',
+                'dependents'        => ['name'],
                 'domain'            => [
                     ['condo_id', '=', 'object.condo_id']
                 ]
