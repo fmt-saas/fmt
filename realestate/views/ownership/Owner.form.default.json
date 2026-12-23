@@ -100,12 +100,6 @@
                                         "items": [
                                             {
                                                 "type": "field",
-                                                "value": "ownership_id",
-                                                "width": "100%",
-                                                "readonly": true
-                                            },
-                                            {
-                                                "type": "field",
                                                 "value": "condo_id",
                                                 "width": "100%",
                                                 "readonly": true,
@@ -116,6 +110,12 @@
                                                         }
                                                     }
                                                 }
+                                            },
+                                            {
+                                                "type": "field",
+                                                "value": "ownership_id",
+                                                "width": "100%",
+                                                "readonly": true
                                             }
                                         ]
                                     }

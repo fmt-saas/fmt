@@ -40,7 +40,7 @@
                 "entity": "fmt\\import\\DataImport",
                 "purpose": "create",
                 "domain": [
-                    ["import_type", "=", "tenant_import"],
+                    ["import_type", "=", "tenancy_import"],
                     ["condo_id", "=", "object.condo_id"],
                     ["tenancy_id", "=", "object.id"]
                 ]

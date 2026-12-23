@@ -167,8 +167,7 @@ $schema_controllers = [
     'suppliers_import'   => 'fmt_import_DataImport_schema_suppliers',
     'ownership_import'   => 'fmt_import_DataImport_schema_ownership',
     'condominium_import' => 'fmt_import_DataImport_schema_condominium',
-    'tenancy_import'     => 'fmt_import_DataImport_schema_tenancy',
-    'tenant_import'      => 'fmt_import_DataImport_schema_tenant'
+    'tenancy_import'     => 'fmt_import_DataImport_schema_tenancy'
 ];
 
 $schema_controller = $schema_controllers[$dataImport['import_type']] ?? null;

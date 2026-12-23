@@ -42,8 +42,7 @@ $controllers = [
     'suppliers_import'   => 'fmt_import_DataImport_check_suppliers',
     'ownership_import'   => 'fmt_import_DataImport_check_ownership',
     'condominium_import' => 'fmt_import_DataImport_check_condominium',
-    'tenancy_import'     => 'fmt_import_DataImport_check_tenancy',
-    'tenant_import'      => 'fmt_import_DataImport_check_tenant'
+    'tenancy_import'     => 'fmt_import_DataImport_check_tenancy'
 ];
 
 $controller = $controllers[$dataImport['import_type']] ?? null;

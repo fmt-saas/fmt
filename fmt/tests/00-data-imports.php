@@ -1133,7 +1133,7 @@ $tests = [
             return DataImport::create([
                     'name'        => 'Tenant fixture import test',
                     'document_id' => $document['id'],
-                    'import_type' => 'tenant_import'
+                    'import_type' => 'tenancy_import'
                 ])
                 ->read(['id'])
                 ->first();

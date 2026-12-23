@@ -31,6 +31,7 @@ $schema = [
         'owners' => [
             'zip'                       => 'string',
             'citizen_identification'    => 'string',
+            'registration_number'       => 'string',
             'shares_full_property'      => 'integer',
             'shares_bare_property'      => 'integer',
             'shares_usufruct'           => 'integer',

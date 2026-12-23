@@ -48,7 +48,7 @@ if(!$dataImport) {
     throw new Exception('unknown_data_import', EQ_ERROR_UNKNOWN_OBJECT);
 }
 
-if($dataImport['import_type'] !== 'tenant_import') {
+if($dataImport['import_type'] !== 'tenancy_import') {
     throw new Exception('invalid_data_import_type', EQ_ERROR_INVALID_PARAM);
 }
 

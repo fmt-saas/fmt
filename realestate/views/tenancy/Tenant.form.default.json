@@ -14,13 +14,26 @@
                                         "items": [
                                             {
                                                 "type": "field",
-                                                "value": "name",
-                                                "width": "100%"
-                                            },
+                                                "value": "identity_id",
+                                                "width": "50%",
+                                                "widget": {
+                                                    "readonly": true,
+                                                    "heading": true
+                                                }
+                                            }
+                                        ]
+                                    },
+                                    {
+                                        "width": "25%",
+                                        "items": []
+                                    },
+                                    {
+                                        "width": "25%",
+                                        "items": [
                                             {
                                                 "type": "field",
                                                 "value": "condo_id",
-                                                "width": "50%",
+                                                "width": "100%",
                                                 "widget": {
                                                     "header": {
                                                         "actions": {
@@ -32,7 +45,7 @@
                                             {
                                                 "type": "field",
                                                 "value": "tenancy_id",
-                                                "width": "50%"
+                                                "width": "100%"
                                             }
                                         ]
                                     }

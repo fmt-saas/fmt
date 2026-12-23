@@ -58,8 +58,7 @@ class DataImport extends \equal\orm\Model {
                     'suppliers_import',
                     'condominium_import',
                     'ownership_import',
-                    'tenancy_import',
-                    'tenant_import'
+                    'tenancy_import'
                 ],
                 'description'       => 'Targeted type of the import.',
                 'required'          => true
