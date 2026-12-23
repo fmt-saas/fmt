@@ -730,15 +730,6 @@ class Identity extends Model {
                 'onupdate'          => 'onupdateManagingAgentId'
             ],
 
-            /*
-            'owner_id' => [
-                'type'              => 'many2one',
-                'foreign_object'    => 'realestate\ownership\Owner',
-                'description'       => 'The Owner the identity refers to.',
-                'onupdate'          => 'onupdateOwnerId'
-            ],
-            */
-
             'owners_ids' => [
                 'type'              => 'one2many',
                 'foreign_object'    => 'realestate\ownership\Owner',
@@ -747,11 +738,12 @@ class Identity extends Model {
                 'help'              => 'An owner always relates to an ownership. So there can be several owners for a given identity.',
             ],
 
-            'tenant_id' => [
-                'type'              => 'many2one',
+            'tenants_ids' => [
+                'type'              => 'one2many',
                 'foreign_object'    => Tenant::class,
-                'description'       => 'The Tenant the identity refers to.',
-                'onupdate'          => 'onupdateTenantId'
+                'foreign_field'     => 'identity_id',
+                'description'       => 'The Tenants that relate to the identity.',
+                'help'              => 'An identity can be a tenant in several tenancies.'
             ],
 
             'broadcasts_ids' => [
@@ -1215,7 +1207,7 @@ class Identity extends Model {
     }
 
     final protected static function updateField($self, $field) {
-        $self->read([$field, 'identity_id', 'user_id', 'contact_id', 'employee_id', 'customer_id', 'condominium_id', 'supplier_id', 'organisation_id', 'managing_agent_id', 'tenant_id', 'owners_ids']);
+        $self->read([$field, 'identity_id', 'user_id', 'contact_id', 'employee_id', 'customer_id', 'condominium_id', 'supplier_id', 'organisation_id', 'managing_agent_id', 'tenants_ids', 'owners_ids']);
         $orm = Container::getInstance()->get(['orm']);
         // prevent loop update propagation
         $events = $orm->disableEvents();
@@ -1260,8 +1252,8 @@ class Identity extends Model {
             if($identity['managing_agent_id']) {
                 ManagingAgent::id($identity['managing_agent_id'])->update([$field => $identity[$field]]);
             }
-            if($identity['tenant_id']) {
-                Tenant::id($identity['tenant_id'])->update([$field => $identity[$field]]);
+            if(count($identity['tenants_ids'])) {
+                Tenant::ids($identity['tenants_ids'])->update([$field => $identity[$field]]);
             }
             if(count($identity['owners_ids'])) {
                 Owner::ids($identity['owners_ids'])->update([$field => $identity[$field]]);
@@ -1287,7 +1279,7 @@ class Identity extends Model {
     }
 
     protected static function onupdateUuid($self, $orm) {
-        $self->read(['object_class', 'uuid', 'user_id', 'contact_id', 'tenant_id', 'employee_id', 'managing_agent_id', 'customer_id', 'supplier_id', 'condominium_id', 'organisation_id']);
+        $self->read(['object_class', 'uuid', 'user_id', 'contact_id', 'tenants_ids', 'employee_id', 'managing_agent_id', 'customer_id', 'supplier_id', 'condominium_id', 'organisation_id']);
         $events = $orm->disableEvents();
         foreach($self as $id => $object) {
             if($object['object_class'] !== 'identity\\Identity') {
@@ -1317,8 +1309,8 @@ class Identity extends Model {
             if($object['managing_agent_id']) {
                 ManagingAgent::id($object['managing_agent_id'])->update(['identity_uuid' => $object['uuid']]);
             }
-            if($object['tenant_id']) {
-                Tenant::id($object['tenant_id'])->update(['identity_uuid' => $object['uuid']]);
+            if(count($object['tenants_ids'])) {
+                Tenant::ids($object['tenants_ids'])->update(['identity_uuid' => $object['uuid']]);
             }
         }
         $orm->enableEvents($events);
@@ -1568,18 +1560,6 @@ class Identity extends Model {
         }
     }
     */
-
-    protected static function onupdateTenantId($self) {
-        $self->read(['tenant_id', 'identity_id']);
-        foreach($self as $id => $identity) {
-            if(!$identity['tenant_id']) {
-                continue;
-            }
-            if(!$identity['identity_id']) {
-                Tenant::id($identity['tenant_id'])->update(['identity_id' => $id]);
-            }
-        }
-    }
 
     /**
      * Signature for single object change from views.

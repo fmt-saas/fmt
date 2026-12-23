@@ -6,7 +6,6 @@ use fmt\import\DataImport;
 use identity\Identity;
 use identity\IdentityType;
 use realestate\property\Condominium;
-use realestate\tenancy\Tenant;
 
 [$params, $providers] = eQual::announce([
     'description'   => "Checks a tenant data import.",
@@ -366,22 +365,13 @@ foreach($tenancies_data as $index => $tenant_row) {
         $identity_key = 'identity_row:' . $type_code . '|' . strtolower($firstname) . '|' . strtolower($lastname) . '|' . strtolower((string) ($tenant_row['zip'] ?? '')) . '|' . strtoupper((string) ($tenant_row['country'] ?? ''));
     }
 
+    $identity_key = ($condominium['id'] ?? $row_condo_code) . '|' . $identity_key;
     if(isset($identity_rows[$identity_key])) {
         ++$result['errors'];
         $result['logs'][] = "ERR - duplicate tenant identity in tenancy import sheet at rows {$identity_rows[$identity_key]} and $row_index";
     }
     else {
         $identity_rows[$identity_key] = $row_index;
-    }
-
-    if($identity && $condominium) {
-        $tenant = Tenant::search(['identity_id', '=', $identity['id']])
-            ->read(['id', 'condo_id'])
-            ->first();
-        if($tenant && (int) $tenant['condo_id'] !== (int) $condominium['id']) {
-            ++$result['errors'];
-            $result['logs'][] = "ERR - identity id {$identity['id']} is already assigned to tenant id {$tenant['id']} in another condominium at row $row_index";
-        }
     }
 
     if(isset($tenant_row['lang']) && $tenant_row['lang'] !== null && $tenant_row['lang'] !== '' && !in_array(strtolower($tenant_row['lang']), ['en', 'fr', 'nl'], true)) {

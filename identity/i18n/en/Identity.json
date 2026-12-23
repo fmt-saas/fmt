@@ -1,0 +1,12 @@
+{
+    "name": "Identity",
+    "plural": "Identities",
+    "description": "A person or organization.",
+    "model": {
+        "tenants_ids": {
+            "label": "Tenant records",
+            "description": "Tenant records linked to this identity.",
+            "help": "An identity can be a tenant in several tenancies."
+        }
+    }
+}

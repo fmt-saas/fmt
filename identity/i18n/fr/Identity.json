@@ -8,6 +8,11 @@
             "description": "Nom d'affichage de l'identité.",
             "help": ""
         },
+        "tenants_ids": {
+            "label": "Fiches locataire",
+            "description": "Fiches locataire rattachées à cette identité.",
+            "help": "Une identité peut être locataire dans plusieurs baux."
+        },
         "uuid": {
             "label": "UUID",
             "description": "Identifiant global fourni par l'instance maître.",

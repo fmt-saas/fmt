@@ -147,15 +147,13 @@ try {
 
             $tenant = null;
             if($identity) {
-                $tenant = Tenant::search(['identity_id', '=', $identity['id']])
-                    ->read(['id', 'condo_id'])
+                $tenant = Tenant::search([
+                        ['identity_id', '=', $identity['id']],
+                        ['condo_id', '=', $condominium['id']],
+                        ['tenancy_id', '=', $dataImport['tenancy_id']]
+                    ])
+                    ->read(['id'])
                     ->first();
-
-                if($tenant && (int) $tenant['condo_id'] !== (int) $condominium['id']) {
-                    ++$result['errors'];
-                    $result['logs'][] = "ERR - identity id {$identity['id']} is already linked to a tenant in another condominium at row $row_index.";
-                    continue;
-                }
             }
 
             $identity_values = [];
@@ -297,7 +295,6 @@ try {
                 $result['logs'][] = "INFO- updated tenant id {$tenant['id']} for identity id {$identity['id']} from tenancy import sheet at row $row_index";
             }
 
-            Identity::id($identity['id'])->update(['tenant_id' => $tenant['id']]);
             Tenant::id($tenant['id'])->do('sync_from_identity');
         }
         catch(Exception $e) {

@@ -1,0 +1,12 @@
+{
+    "name": "Identiteit",
+    "plural": "Identiteiten",
+    "description": "Een persoon of organisatie.",
+    "model": {
+        "tenants_ids": {
+            "label": "Huurdersfiches",
+            "description": "Huurdersfiches die aan deze identiteit zijn gekoppeld.",
+            "help": "Een identiteit kan als huurder aan meerdere huurovereenkomsten gekoppeld zijn."
+        }
+    }
+}

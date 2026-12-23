@@ -43,6 +43,34 @@ class Tenant extends Identity {
                 'store'             => true
             ],
 
+            'vat_number' => [
+                'type'              => 'string',
+                'usage'             => 'text/plain:14{10,14}',
+                'description'       => 'Value Added Tax identification number, if any.',
+                'visible'           => [ ['has_vat', '=', true], ['type', '<>', 'IN'], ['has_parent', '=', false] ],
+                'onupdate'          => 'onupdateVatNumber',
+                'unique'            => false
+            ],
+
+            'registration_number' => [
+                'type'              => 'string',
+                'description'       => 'Organization registration number (company number).',
+                'visible'           => [ ['type', '<>', 'IN'] ],
+                'unique'            => false,
+                'dependents'        => ['hash_sha256'],
+                'onupdate'          => 'onupdateRegistrationNumber'
+            ],
+
+            'citizen_identification' => [
+                'type'              => 'string',
+                'usage'             => 'text/plain:30',
+                'description'       => 'Citizen registration number, if any.',
+                'visible'           => [ ['type', '=', 'IN'] ],
+                'unique'            => false,
+                'dependents'        => ['hash_sha256'],
+                'onupdate'          => 'onupdateCitizenIdentification'
+            ],
+
             'condo_id' => [
                 'type'              => 'many2one',
                 'description'       => "The condominium the tenancy relates to.",
@@ -68,14 +96,5 @@ class Tenant extends Identity {
             ]
 
         ];
-    }
-
-    protected static function onupdateIdentityId($self) {
-        $self->read(['identity_id']);
-        foreach($self as $id => $owner) {
-            if($owner['identity_id']) {
-                Identity::id($owner['identity_id'])->update(['tenant_id' => $id]);
-            }
-        }
     }
 }

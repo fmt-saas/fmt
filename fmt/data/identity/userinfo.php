@@ -122,7 +122,7 @@ $user = User::id($user_id)
     ->read([
         'id', 'name', 'login', 'validated', 'language',
         'groups_ids' => ['name', 'display_name'],
-        'identity_id' => ['id', 'firstname', 'lastname', 'owners_ids', 'tenant_id'],
+        'identity_id' => ['id', 'firstname', 'lastname', 'owners_ids', 'tenants_ids'],
         'instance_id' => ['url'],
         'organisation_id',
         'employee_id',

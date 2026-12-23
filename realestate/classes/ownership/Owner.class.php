@@ -451,15 +451,5 @@ class Owner extends Identity {
         }
     }
 
-    protected static function onupdateIdentityId($self) {
-        $self->read(['identity_id']);
-        foreach($self as $id => $owner) {
-            if($owner['identity_id']) {
-                Identity::id($owner['identity_id'])->update(['owner_id' => $id]);
-            }
-        }
-        $self->do('refresh_roles');
-    }
-
 }
 

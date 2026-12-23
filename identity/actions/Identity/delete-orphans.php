@@ -24,18 +24,28 @@ use identity\Identity;
  */
 ['context' => $context] = $providers;
 
-Identity::search([
-    ['user_id', 'is', null],
-    ['customer_id', 'is', null],
-    ['condominium_id', 'is', null],
-    ['supplier_id', 'is', null],
-    ['contact_id', 'is', null],
-    ['employee_id', 'is', null],
-    ['organisation_id', 'is', null],
-    ['managing_agent_id', 'is', null],
-    ['tenant_id', 'is', null]
-])
-    ->delete(true);
+$identities = Identity::search([
+        ['user_id', 'is', null],
+        ['customer_id', 'is', null],
+        ['condominium_id', 'is', null],
+        ['supplier_id', 'is', null],
+        ['contact_id', 'is', null],
+        ['employee_id', 'is', null],
+        ['organisation_id', 'is', null],
+        ['managing_agent_id', 'is', null]
+    ])
+    ->read(['owners_ids', 'tenants_ids']);
+
+$orphan_ids = [];
+foreach($identities as $id => $identity) {
+    if(empty($identity['tenants_ids']) && empty($identity['owners_ids'])) {
+        $orphan_ids[] = $id;
+    }
+}
+
+if($orphan_ids) {
+    Identity::ids($orphan_ids)->delete(true);
+}
 
 $context
     ->httpResponse()
