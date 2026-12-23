@@ -3,6 +3,19 @@
     "description": "View contacts assigned to a suppliership.",
     "actions": [
         {
+            "id": "action.sync_suppliership_contacts",
+            "inline": true,
+            "label": "Sync linked contacts",
+            "icon": "sync",
+            "description": "Synchronize shared fields on linked suppliership contacts.",
+            "controller": "core_model_do",
+            "params": {
+                "entity": "purchase\\supplier\\SupplierContact",
+                "action": "sync_suppliership_contacts",
+                "ids": []
+            }
+        },
+        {
             "id": "action.remove",
             "inline": true,
             "label": "Remove",

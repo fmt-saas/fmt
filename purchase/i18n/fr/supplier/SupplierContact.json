@@ -1,0 +1,17 @@
+{
+    "name": "Contact du fournisseur",
+    "plural": "Contacts du fournisseur",
+    "description": "Contact rattaché directement au fournisseur.",
+    "view": {
+        "list.default": {
+            "name": "Contacts du fournisseur",
+            "description": "Consulter les contacts rattachés directement au fournisseur.",
+            "actions": {
+                "action.sync_suppliership_contacts": {
+                    "label": "Synchroniser les contacts liés",
+                    "description": "Mettre à jour les champs communs des contacts liés aux fiches fournisseur des copropriétés."
+                }
+            }
+        }
+    }
+}

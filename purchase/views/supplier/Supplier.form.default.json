@@ -39,7 +39,7 @@
             },
             "section.identity_contacts": {
                 "attributes": {
-                    "visible": [ ["state", "<>", "draft"], ["type", "<>", "IN"] ],
+                    "visible": [ ["state", "<>", "draft"] ],
                     "rows": [
                         {
                             "columns": [
@@ -47,6 +47,9 @@
                                     "width": "100%",
                                     "items": [
                                         {
+                                            "type": "field",
+                                            "value": "contacts_ids",
+                                            "width": "100%",
                                             "widget": {
                                                 "view": "list.default",
                                                 "header": {

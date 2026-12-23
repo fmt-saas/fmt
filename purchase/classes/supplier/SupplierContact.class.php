@@ -21,4 +21,36 @@ class SupplierContact extends IdentityContact {
         ];
     }
 
+    public static function getActions() {
+        return array_merge(parent::getActions(), [
+            'sync_suppliership_contacts' => [
+                'description'   => 'Synchronize shared fields on linked suppliership contacts.',
+                'policies'      => [],
+                'function'      => 'doSyncSuppliershipContacts'
+            ]
+        ]);
+    }
+
+    public static function onafterupdate($self, $values) {
+        $self->do('sync_suppliership_contacts');
+    }
+
+    protected static function doSyncSuppliershipContacts($self) {
+        $fields = ['name', 'email', 'email_alt', 'phone', 'phone_alt', 'type'];
+        $self->read($fields);
+        foreach($self as $id => $contact) {
+            $updates = [];
+            foreach($fields as $field) {
+                $updates[$field] = $contact[$field];
+            }
+
+            // Include drafts and archived contacts, and preserve their current state.
+            SuppliershipContact::search([
+                    ['supplier_contact_id', '=', $id],
+                    ['state', 'in', ['draft', 'instance', 'archive']]
+                ])
+                ->write($updates);
+        }
+    }
+
 }
