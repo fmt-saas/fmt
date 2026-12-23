@@ -1020,6 +1020,9 @@ class ConsumptionStatement extends \equal\orm\Model {
             foreach($fileLots as $fileLot) {
                 $property_lot_id = $fileLot['property_lot_id'];
 
+                // #todo - on doit faire ceci en plusieurs passes car il faut considérer une période de location comme faisant partie de la déclaration au owner
+                // mais en cas de changement sur la période il faut potentiellement plusieurs ConsumptionStatementCalculationLine liées aux tenant_id
+
                 // pass-1 process PropertyLotOwnerships
                 $propertyLotOwnerships = PropertyLotOwnership::search([
                         ['condo_id', '=', $consumptionStatement['condo_id']],
