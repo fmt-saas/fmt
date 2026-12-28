@@ -286,3 +286,4 @@ workflows:
     jobs:
       - php_8-3
       - php_8-5
+      - php_8-6
