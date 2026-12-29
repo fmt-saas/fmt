@@ -197,8 +197,8 @@ jobs:
     working_directory: ~/repo
     steps:
       # Install dependencies
-      - run: apt-get update && apt-get -y install git libzip-dev libicu-dev default-mysql-client
-      - run: docker-php-ext-install pdo pdo_mysql mysqli zip intl
+      - run: apt-get update && apt-get -y install git libzip-dev libicu-dev libonig-dev default-mysql-client
+      - run: docker-php-ext-install pdo pdo_mysql mysqli zip intl mbstring
       - run: docker-php-ext-enable mysqli
       # install equal
       - run:
