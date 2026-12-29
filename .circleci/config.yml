@@ -205,7 +205,7 @@ jobs:
           name: Clone equal (#todo - use dockerhub image)
           command: |
             git clone https://github.com/equalframework/equal.git ~/repo
-            git checkout 2.0.4
+            git checkout allow-usage-of-sequence-in-transitions-for-mysql
             mv ~/repo/packages ~/repo/packages.core
       - checkout:
           path: ~/repo/packages
