@@ -189,11 +189,11 @@ jobs:
           path: /tmp/dumps
   php_8-6:
     docker:
-      - image: php:8.6-apache
-      - image: mysql:5.7
-        environment:
-          MYSQL_ROOT_PASSWORD: test
-          MYSQL_DATABASE: equal
+    - image: php:8.6-apache
+    - image: mysql:5.7
+      environment:
+        MYSQL_ROOT_PASSWORD: test
+        MYSQL_DATABASE: equal
     working_directory: ~/repo
     steps:
       # Install dependencies
