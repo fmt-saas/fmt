@@ -21,7 +21,7 @@ jobs:
           name: Clone equal (#todo - use dockerhub image)
           command: |
             git clone https://github.com/equalframework/equal.git ~/repo
-            git checkout 2.0.3
+            git checkout 2.0.4
             mv ~/repo/packages ~/repo/packages.core
       - checkout:
           path: ~/repo/packages
@@ -113,7 +113,99 @@ jobs:
           name: Clone equal (#todo - use dockerhub image)
           command: |
             git clone https://github.com/equalframework/equal.git ~/repo
-            git checkout 2.0.3
+            git checkout 2.0.4
+            mv ~/repo/packages ~/repo/packages.core
+      - checkout:
+          path: ~/repo/packages
+      - run:
+          name: Copy core package
+          command: |
+            cp -r ~/repo/packages.core/core ~/repo/packages/
+      - run:
+          name: List files in config directory
+          command: ls -la ~/repo/config/
+      # Install Composer
+      - run: curl -sS https://getcomposer.org/installer | php
+      - run: mv composer.phar /usr/local/bin/composer
+      # Run equal commands for testing and initialization
+      - run: php run.php --do=core_config_generate
+      - run: php run.php --do=init_fs
+      - run: php run.php --do=test_fs-consistency
+      - run: php run.php --do=test_db-connectivity
+      - run: php run.php --do=init_db
+      - run: php run.php --do=init_package --package=core --ignore_platform=true
+      # add FMT-specific constants while preserving the generated secrets
+      - run: |
+          php -r '
+          $path = "config/config.json";
+          $config = json_decode(file_get_contents($path), true, 512, JSON_THROW_ON_ERROR);
+          $config["DEBUG_LEVEL"] = "EQ_REPORT_WARNING | EQ_REPORT_ERROR | EQ_REPORT_FATAL";
+          $config["DEFAULT_LANG"] = "fr";
+          $config["FMT_INSTANCE_TYPE"] = "global";
+          $config["FMT_EMAIL_DOMAIN_FILTER_ENABLED"] = 0;
+          $config["FMT_EMAIL_DOMAIN_ALLOWED"] = "";
+          $config["FMT_API_URL_EDMS"] = "http://localhost/";
+          file_put_contents($path, json_encode($config, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES).PHP_EOL, LOCK_EX);
+          '
+      - run: php run.php --do=init_package --package=fmt --import=true --ignore_platform=true
+      # add FMT-specific services after the package has been initialized
+      - run: |
+          php -r '
+          $path = "config/config.json";
+          $config = json_decode(file_get_contents($path), true, 512, JSON_THROW_ON_ERROR);
+          $config["SERVICE_ORM_COLLECTION_CLASS"] = "fmt\\orm\\Collection";
+          $config["SERVICE_ACCESS_ACCESSCONTROLLER"] = "fmt\\access\\AccessController";
+          file_put_contents($path, json_encode($config, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES).PHP_EOL, LOCK_EX);
+          '
+      # import demo data
+      # - run: php run.php --do=init_package --package=fmt --force=true --import=false --demo=true
+      # import test data
+      - run: php run.php --do=init_package --package=fmt --force=true --import=false --test=true
+      # Run static analysis
+      - run: ~/repo/vendor/bin/phpstan analyse --no-progress --level=3 --memory-limit=-1 --configuration=packages/phpstan.neon
+      # Run package consistency check
+      # - run: php run.php --do=test_package-consistency --level=error --package=automation
+      - run: php run.php --do=test_package-consistency --level=error --package=communication
+      - run: php run.php --do=test_package-consistency --level=error --package=documents
+      - run: php run.php --do=test_package-consistency --level=error --package=finance
+      - run: php run.php --do=test_package-consistency --level=error --package=fmt
+      - run: php run.php --do=test_package-consistency --level=error --package=hr
+      - run: php run.php --do=test_package-consistency --level=error --package=identity
+      - run: php run.php --do=test_package-consistency --level=error --package=infra
+      - run: php run.php --do=test_package-consistency --level=error --package=purchase
+      - run: php run.php --do=test_package-consistency --level=error --package=realestate
+      - run: php run.php --do=test_package-consistency --level=error --package=sale
+      - run: php run.php --do=test_package-consistency --level=error --package=stats
+      - run: php run.php --do=test_package-consistency --level=error --package=tracking
+      # Run tests
+      - run: php run.php --do=test_package --package=fmt
+      # export logs on failure
+      - run:
+          command: |
+            mkdir -p /tmp/dumps
+            cp ~/repo/log/equal.log /tmp/dumps
+          when: on_fail
+      - store_artifacts:
+          path: /tmp/dumps
+  php_8-6:
+    docker:
+    - image: php:8.6-apache
+    - image: mysql:5.7
+      environment:
+        MYSQL_ROOT_PASSWORD: test
+        MYSQL_DATABASE: equal
+    working_directory: ~/repo
+    steps:
+      # Install dependencies
+      - run: apt-get update && apt-get -y install git libzip-dev libicu-dev libonig-dev default-mysql-client
+      - run: docker-php-ext-install pdo pdo_mysql mysqli zip intl mbstring
+      - run: docker-php-ext-enable mysqli
+      # install equal
+      - run:
+          name: Clone equal (#todo - use dockerhub image)
+          command: |
+            git clone https://github.com/equalframework/equal.git ~/repo
+            git checkout 2.0.4
             mv ~/repo/packages ~/repo/packages.core
       - checkout:
           path: ~/repo/packages
@@ -194,3 +286,4 @@ workflows:
     jobs:
       - php_8-3
       - php_8-5
+      - php_8-6
