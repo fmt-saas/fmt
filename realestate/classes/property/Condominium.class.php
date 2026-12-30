@@ -667,7 +667,7 @@ class Condominium extends Identity {
         $user_id = $auth->userId();
 
         $self->read(['creator']);
-        $authorized_roles = ['director', 'manager', 'condo_manager'];
+        $authorized_roles = ['director', 'manager', 'accountant', 'condo_manager'];
 
         foreach($self as $id => $condominium) {
             if($condominium['creator'] === $user_id) {
